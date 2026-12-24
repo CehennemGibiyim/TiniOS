@@ -1,0 +1,28 @@
+# Bağımlılıklar ve derleme
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# Ortam değişkenleri ve sırlar
+.env
+.env.local
+.env.*.local
+
+# Günlükler ve düzenleyiciler
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# Sistem ve düzenleyici
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Geçici test çıktıları
+/tmp/
+shots/
+*.webm
