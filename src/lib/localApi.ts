@@ -2,7 +2,7 @@ import { seed } from "@/data/species";
 import lineageData from "@/data/lineage.json";
 import { isDocClass, classOfLineage } from "./doc-classes";
 import { GROUPS } from "./groups";
-import { STATIK, STATIK_NOTU, yolda } from "./mode";
+import { STATIK, STATIK_NOTU, yolda, yerelAnahtar, yerelOku } from "./mode";
 import { makeSynth, PATTERNS } from "./synth";
 import type { Favorite, LibraryVideo, Measurement, Note, Organism, Provider, SpeciesVideos, VideoLang } from "./types";
 import { YasamHatasi, yasamAra, yasamDal, yasamIstatistik, yasamLiteratur, yasamTur } from "./yasam-yerel";
@@ -25,17 +25,19 @@ import { ATLAS_GROUPS } from "./groups";
  * sürümde de aynı `Response` nesnesini görür.
  */
 
+// Kişisel kayıt anahtarları oturum sahibinin kapsamını taşır (bkz. mode.yerelAnahtar):
+// iki hesap aynı tarayıcıda kendi not/favori/ölçüm/videolarını görür, birbirininkini değil.
 const K = {
-  notes: "tinios-yerel-notlar",
-  favorites: "tinios-yerel-favoriler",
-  measurements: "tinios-yerel-olcumler",
-  organisms: "tinios-yerel-canlilar",
-  videos: "tinios-yerel-videolar",
-} as const;
+  get notes() { return yerelAnahtar("tinios-yerel-notlar"); },
+  get favorites() { return yerelAnahtar("tinios-yerel-favoriler"); },
+  get measurements() { return yerelAnahtar("tinios-yerel-olcumler"); },
+  get organisms() { return yerelAnahtar("tinios-yerel-canlilar"); },
+  get videos() { return yerelAnahtar("tinios-yerel-videolar"); },
+};
 
 function oku<T>(key: string): T[] {
   try {
-    const v = JSON.parse(localStorage.getItem(key) ?? "[]") as unknown;
+    const v = JSON.parse(yerelOku(key) ?? "[]") as unknown;
     return Array.isArray(v) ? (v as T[]) : [];
   } catch {
     return [];

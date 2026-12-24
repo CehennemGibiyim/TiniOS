@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { STATIK, yolda, yerelHesap, yerelHesapYaz } from "@/lib/mode";
+import { STATIK, yolda, yerelGiris, yerelHesapYaz, yerelKayitOl, yerelMisafirVerisiniTasi } from "@/lib/mode";
 
 type Mode = "giris" | "kayit" | "unuttum" | "sifirla";
 
@@ -66,12 +66,15 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
         setNotice("E-posta sistemde kayıtlıysa başında şifre sıfırlama bağlantısı olan bir e-posta gönderildi. Bağlantı 1 saat geçerlidir.");
         return;
       }
-      // GitHub Pages gibi sunucusuz sürümde hesap yalnızca bu tarayıcıda tutulur.
+      // GitHub Pages gibi sunucusuz sürümde hesap yalnızca bu tarayıcıda tutulur:
+      // kayıt defterinde ad + şifre özeti saklanır, giriş şifreyi doğrular.
+      // Çıkış yalnızca oturumu kapatır; adınız ve verileriniz bu tarayıcıda kalır.
       if (STATIK) {
-        const onceki = yerelHesap();
         const eposta = email.trim();
-        const ad = mode === "kayit" ? name.trim() : onceki && !onceki.guest && onceki.email.toLocaleLowerCase("tr") === eposta.toLocaleLowerCase("tr") ? onceki.name : eposta.split("@")[0] || "Kullanıcı";
-        yerelHesapYaz({ name: ad, email: eposta, guest: false });
+        const r = mode === "kayit" ? await yerelKayitOl(name, eposta, password) : await yerelGiris(eposta, password);
+        if (!r.ok) return setError(r.error);
+        yerelMisafirVerisiniTasi(eposta);
+        yerelHesapYaz({ name: r.name, email: eposta, guest: false });
         try {
           localStorage.removeItem("tinios-alan");
         } catch {}

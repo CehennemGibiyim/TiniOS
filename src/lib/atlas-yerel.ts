@@ -4,6 +4,7 @@ import { ATLAS_GROUPS } from "./groups";
 import { allowedMedia } from "./media-hosts";
 import type { WorldSound } from "./types";
 import { YasamHatasi, getJson, inatSounds } from "./yasam-yerel";
+import { yerelAnahtar, yerelOku } from "./mode";
 
 /**
  * Frekans Atlası ölçümünün tarayıcıdan karşılığı.
@@ -25,7 +26,7 @@ export type AtlasRow = {
 
 const I = "https://api.inaturalist.org/v1";
 const OPEN = "cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa,cc-by-nd,cc-by-nc-nd";
-const KEY = "tinios-atlas-olcumler";
+const KEY = "tinios-atlas-olcumler"; // taban anahtar; hesap kapsamı mode.yerelAnahtar ile eklenir
 
 type TxS = {
   id: number; name: string; rank?: string; preferred_common_name?: string; iconic_taxon_name?: string;
@@ -40,7 +41,7 @@ const cap = (s?: string | null) => (s ? s.charAt(0).toLocaleUpperCase("tr") + s.
 /* ---- Yerel ölçüm deposu ---- */
 function yerelSatirlar(): AtlasRow[] {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? "[]") as unknown;
+    const v = JSON.parse(yerelOku(yerelAnahtar(KEY)) ?? "[]") as unknown;
     return Array.isArray(v) ? (v as AtlasRow[]).filter((r) => typeof r?.taxonId === "number") : [];
   } catch {
     return [];
@@ -49,7 +50,7 @@ function yerelSatirlar(): AtlasRow[] {
 function yerelKaydet(row: AtlasRow): void {
   try {
     const list = [row, ...yerelSatirlar().filter((r) => r.taxonId !== row.taxonId)].slice(0, 5000);
-    localStorage.setItem(KEY, JSON.stringify(list));
+    localStorage.setItem(yerelAnahtar(KEY), JSON.stringify(list));
   } catch {}
 }
 async function tohumSatirlari(): Promise<AtlasRow[]> {

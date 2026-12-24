@@ -15,7 +15,8 @@ dur           sesi durdur
 liste [bant]  arşivi frekansa göre diz (liste infra | ses | ultra)
 veri          küresel veri sayıları
 ağaç · belgesel · arşiv · atlas · radyo · dinle · dosyalar · ayarlar
-temizle       ekranı temizle`;
+temizle       ekranı temizle
+çıkış         oturumu kapatıp giriş ekranına dön`;
 const APPS: Record<string, AppId> = { "ağaç": "agac", agac: "agac", belgesel: "belgesel", "arşiv": "arsiv", arsiv: "arsiv", radyo: "radyo", dinle: "istasyon", dil: "dil", "hayvan dili": "dil", atlas: "atlas", dosyalar: "dosyalar", ayarlar: "ayarlar", "araştırma": "arastirma", arastirma: "arastirma" };
 
 type Line = { t: "in" | "out" | "err"; s: string };
@@ -46,6 +47,7 @@ export function Terminal() {
     if (!word) return;
     if (word === "yardım" || word === "yardim" || word === "help") return print(HELP);
     if (word === "temizle") return setLines([]);
+    if (word === "çıkış" || word === "cikis") { print("Oturum kapatılıyor…"); void os.logout(); return; }
     if (APPS[word]) return os.open(APPS[word]);
     if (word === "dur") {
       stop();

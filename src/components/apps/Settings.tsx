@@ -124,7 +124,7 @@ export function Settings() {
         </div>
         {!os.account.guest && <p className="mt-2 text-[13px] text-soft">Notlarınız, favorileriniz ve ölçümleriniz hesabınızla birlikte saklanır; başka cihazdan da giriş yapabilirsiniz.</p>}
         {!os.account.guest && !STATIK && <HesapGuvenligi />}
-        {STATIK && !os.account.guest && <p className="mt-2 text-[13px] text-soft">Statik sürümde şifre sunucuda tutulmadığından değiştirme ve oturum yönetimi yoktur.</p>}
+        {STATIK && !os.account.guest && <p className="mt-2 text-[13px] text-soft">Statik sürümde şifreniz yalnızca bu tarayıcıda özetli saklanır; şifre değiştirme yoktur. Çıkış yapsanız da kaydınız (adınız ve verileriniz) bu tarayıcıda kalır: aynı e-posta ve şifreyle yeniden girersiniz.</p>}
       </section>
       <section>
         <h2 className="text-[17px] font-bold">Duvar kağıdı</h2>
