@@ -16,6 +16,26 @@ export function Settings() {
   );
   return (
     <div className="grid content-start gap-7 p-4 @md:p-6">
+      <section aria-label="Hesap">
+        <h2 className="text-[17px] font-bold">Hesap</h2>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[17px] font-bold text-white" aria-hidden="true">
+            {os.account.name.charAt(0).toLocaleUpperCase("tr")}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold">{os.account.name}</span>
+            <span className="block truncate text-[13px] text-soft">
+              {os.account.guest ? "Misafir oturumu: verileriniz yalnızca bu tarayıcıda saklanır." : os.account.email}
+            </span>
+          </span>
+          {os.account.guest ? (
+            <a className="btn" href="/giris">Giriş yap / Kayıt ol</a>
+          ) : (
+            <button type="button" className="btn btn-line" onClick={() => void os.logout()}>Çıkış yap</button>
+          )}
+        </div>
+        {!os.account.guest && <p className="mt-2 text-[13px] text-soft">Notlarınız, favorileriniz ve ölçümleriniz hesabınızla birlikte saklanır; başka cihazdan da giriş yapabilirsiniz.</p>}
+      </section>
       <section>
         <h2 className="text-[17px] font-bold">Duvar kağıdı</h2>
         <div className="mt-2 grid grid-cols-2 gap-2 @md:grid-cols-4">

@@ -9,5 +9,5 @@ export async function GET(req: Request) {
   const latin = (p.get("latin") ?? "").replace(/[^\p{L}\s.'×-]/gu, "").trim().slice(0, 100);
   const ref = slug && /^[a-z0-9-]{1,80}$/.test(slug) ? { slug } : Number.isInteger(id) && id > 0 ? { id } : latin.length >= 2 ? { latin } : null;
   if (!ref) return Response.json({ error: "Canlı belirtilmedi." }, { status: 400 });
-  return respond(() => speciesVideos(ref, workspaceOf(req)));
+  return respond(async () => speciesVideos(ref, await workspaceOf(req)));
 }

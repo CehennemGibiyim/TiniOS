@@ -105,6 +105,26 @@ export const videos = pgTable(
   (t) => [unique("videos_workspace_provider_video_unique").on(t.workspace, t.provider, t.videoId)],
 );
 
+/** Kayıtlı kullanıcılar. Parola düz metin saklanmaz; bkz. src/lib/auth.ts (scrypt). */
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  /** Küçük harfe çevrilmiş e-posta; girişte de böyle aranır. */
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: at("created_at"),
+});
+
+/** Oturumlar: istemciye yalnızca rastgele belirtecin kendisi gider, veritabanında SHA-256 özeti durur. */
+export const sessions = pgTable("sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  createdAt: at("created_at"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
 /** Küresel veri tabanlarından gelen yanıtların önbelleği */
 export const apiCache = pgTable("api_cache", {
   key: text("key").primaryKey(),

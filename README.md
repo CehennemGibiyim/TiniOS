@@ -30,12 +30,23 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 
 ---
 
+## Hesap ve giriş
+
+Site bir **giriş sayfasıyla** açılır (`/giris`): ana sayfa oturumsuz ziyaretçiyi buraya yönlendirir; derin bağlantılar (`?canli=…` vb.) giriş sonrası korunur.
+
+- **Kayıt ol / Giriş yap** — ad, e-posta ve en az 8 karakter parola. Parolalar scrypt ile özetlenir (düz metin saklanmaz); oturum, HttpOnly çerezde taşınan rastgele belirtecin SHA-256 özetiyle veritabanında tutulur ve çıkışta iptal edilir. Hesap sistemi ek ortam değişkeni gerektirmez.
+- **Misafir olarak gez** — hesap açmadan keşif. Misafir verisi tarayıcıya bağlıdır; giriş/kayıt anında misafirin not, favori, ölçüm, eklediği canlı ve videoları hesabına **taşınır**.
+- Hesabın çalışma alanı (`kullanici-N`) yalnızca oturumdan üretilir; istemci bunu taklit edemez. Eskiden herkesin `x-workspace` başlığıyla her alanı okuyup silebilmesi bu yüzden kapatıldı.
+- Çıkış: Başlat menüsü ya da **Ayarlar → Hesap**.
+
+Yeni uçlar: `POST /api/auth/kayit`, `POST /api/auth/giris`, `POST /api/auth/cikis`, `POST /api/auth/misafir`, `GET /api/auth/oturum`.
+
 ## Kurulum
 
 ```bash
 npm install
 cp .env.example .env      # DATABASE_URL doldurun
-npm run dev               # http://localhost:3000
+npm run dev               # http://localhost:3000 → /giris sayfası açılır
 ```
 
 Üretim:
@@ -72,13 +83,14 @@ Tüm anahtarlar `.env.example` içinde açıklamalıdır. **`.env` git'e girmez.
 ```
 src/
 ├── app/               # Sayfalar ve API uçları (App Router)
-│   ├── api/           # 21 uç: canlı arama, ölçüm, belgesel, çeviri, medya aktarımı…
+│   ├── api/           # 26 uç: kimlik (giriş/kayıt/çıkış/misafir), canlı arama, ölçüm, belgesel, çeviri…
 │   └── page.tsx       # İşletim sistemi kabuğu
 ├── components/
 │   ├── os/            # Masaüstü: pencere, görev çubuğu, Başlat, açılış
 │   ├── apps/          # Uygulamalar: Arşiv, Yaşam Ağacı, Atlas, Belgesel…
 │   └── viz/           # Frekans portresi ve spektrogram
 ├── lib/
+│   ├── auth.ts        # Parola özeti (scrypt), oturum ve misafir→hesap taşıma
 │   ├── analyse.ts     # Spektrogram ve frekans ölçümü
 │   ├── audio.ts       # Web Audio motoru
 │   ├── synth.ts       # Frekans modeli sentezi
@@ -104,7 +116,7 @@ src/
 | **Pexels** | Duvar kâğıtları ve temsili grup videoları |
 | **MyMemory · DeepL · Google** | Altyazı çevirisi |
 
-Fotoğraf, ses ve videoların **lisansı her öğenin yanında** yazar (CC BY, CC BY-SA, kamu malı vb.). Yerel kayıtlar `public/ses/`, fotoğraflar `public/canlilar/`, duvar kâğıtları `public/duvar/` altındadır. Duvar kâğıtları ile *Vibrio* ve *Supersonus* temsili görselleri yapay zekâ ile üretilmiştir.
+Fotoğraf, ses ve videoların **lisansı her öğenin yanında** yazar (CC BY, CC BY-SA, kamu malı vb.). Yerel kayıtlar `public/ses/`, fotoğraflar `public/canlilar/`, duvar kâğıtları `public/duvar/` altındadır. Duvar kâğıtları (*orman*, *okyanus*, *mikro*) depoda hazırdır. **Ancak canlı fotoğrafları ve ses kayıtları (`/canlilar/`, `/ses/`) bu depoya hiç eklenmemiştir** — `npm run medya:kontrol` eksik 127 dosyayı listeler. Dosyalar yokken uygulama kırık görsel/ses göstermez (portre çizgisel desene, kayıt ses modeline döner); dosyaları `src/data/media.json` içindeki lisanslı kaynak sayfalarından indirip `public/` altına koymanız yeterlidir.
 
 Belgesellerin **bilimsel doğruluğu tek tek incelenmemiştir**; katalog elle seçildi, yalnızca oynatılabilir olduğu denetlendi.
 

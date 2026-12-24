@@ -100,6 +100,9 @@ export type Dossier = {
 export type Stats = { at: string; kingdoms: { name: string; inatId: number; known: number; recorded: number }[]; known: number; recorded: number; /** Atlasta ölçülen tür sayısı */ measured?: number };
 export type SoundKind = "kayit" | "model" | "ton";
 
+/** Giriş yapmış kullanıcı ya da misafir; işletim sistemi kabuğu bunu taşır. */
+export type Account = { name: string; email: string; guest: boolean };
+
 export type DocTarget =
   | { kind: "arsiv"; slug: string; label?: string; focus?: boolean }
   | { kind: "dunya"; id?: number; latin?: string; label?: string; focus?: boolean };

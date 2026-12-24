@@ -9,11 +9,11 @@ import type { Affected } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  return Response.json(await listOrganisms(workspaceOf(req)));
+  return Response.json(await listOrganisms(await workspaceOf(req)));
 }
 
 export async function POST(req: Request) {
-  const ws = workspaceOf(req);
+  const ws = await workspaceOf(req);
   if (!ws) return fail("Çalışma alanı bulunamadı.");
   const b = await body(req);
   const s = (k: string, n: number) => (typeof b[k] === "string" ? (b[k] as string).trim().slice(0, n) : "");

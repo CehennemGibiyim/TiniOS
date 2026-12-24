@@ -3,7 +3,7 @@ import { journalNotes } from "@/db/schema";
 import { body, ensureSeed, fail, validRef, workspaceOf } from "@/lib/server";
 
 export async function POST(req: Request) {
-  const ws = workspaceOf(req);
+  const ws = await workspaceOf(req);
   if (!ws) return fail("Çalışma alanı bulunamadı.");
   const b = await body(req);
   const text = typeof b.body === "string" ? b.body.trim() : "";

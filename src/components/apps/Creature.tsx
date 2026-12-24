@@ -41,7 +41,7 @@ export function Creature({ o }: { o: Organism }) {
               <Portrait id={o.slug} image={o.image} hz={o.peak} on={sounding} label={o.name} />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={o.image} alt={o.name} className="size-full object-cover" />
+              <img src={o.image} alt={o.name} className="size-full object-cover" onError={() => setView("portre")} />
             )}
           </div>
           <figcaption className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">

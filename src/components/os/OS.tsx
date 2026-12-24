@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { DocTarget, Favorite, Measurement, Note, Organism, Selection, Stats } from "@/lib/types";
+import type { Account, DocTarget, Favorite, Measurement, Note, Organism, Selection, Stats } from "@/lib/types";
 import { playOrganism, stop } from "@/lib/audio";
 import { AddForm } from "../apps/AddForm";
 import { Archive } from "../apps/Archive";
@@ -43,7 +43,7 @@ function workspaceId() {
   return v;
 }
 
-export function OS({ initial, deep, todaySlug }: { initial: Organism[]; deep: Selection | null; todaySlug: string }) {
+export function OS({ initial, deep, todaySlug, account }: { initial: Organism[]; deep: Selection | null; todaySlug: string; account: Account }) {
   const [organisms, setOrganisms] = useState(initial);
   const [notes, setNotes] = useState<Note[]>([]);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
@@ -67,7 +67,7 @@ export function OS({ initial, deep, todaySlug }: { initial: Organism[]; deep: Se
 
   const api = useCallback<Api>(async (url, init) => {
     ws.current ||= workspaceId();
-    const r = await fetch(url, { ...init, headers: { "content-type": "application/json", "x-workspace": ws.current } });
+    const r = await fetch(url, { ...init, credentials: "same-origin", headers: { "content-type": "application/json", "x-workspace": ws.current } });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((d as { error?: string }).error ?? "Sunucuya ulaşılamadı. Yeniden deneyin.");
     return d;
@@ -169,6 +169,18 @@ export function OS({ initial, deep, todaySlug }: { initial: Organism[]; deep: Se
       open("belgesel");
     };
     return {
+      account,
+      logout: async () => {
+        stop();
+        await fetch("/api/auth/cikis", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+        try {
+          localStorage.removeItem("tinios-alan");
+          sessionStorage.removeItem("tinios-acik");
+        } catch {}
+        // Tam sayfa yenileme kasıtlı: sunucu tarafı giriş durumu ve kişisel arşiv yeniden okunmalı.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = "/giris";
+      },
       organisms: sorted,
       notes, favorites, measurements, selection, docTarget, stats, statsError, loadStats, settings, api, open, show, openDocumentary,
       say: setToast,
@@ -256,7 +268,7 @@ export function OS({ initial, deep, todaySlug }: { initial: Organism[]; deep: Se
       resetWindows: () => setWins((w) => ({ ...fresh("ayarlar"), agac: { ...w.agac, rect: APPS.agac.rect, max: false } })),
       screensaver: () => setSaver(true),
     };
-  }, [organisms, sorted, notes, favorites, measurements, selection, docTarget, stats, statsError, loadStats, settings, api, open, patch, todaySlug]);
+  }, [account, organisms, sorted, notes, favorites, measurements, selection, docTarget, stats, statsError, loadStats, settings, api, open, patch, todaySlug]);
 
   const visible = order.filter((id) => wins[id].open && !wins[id].min);
   const focused = visible[visible.length - 1] ?? null;
