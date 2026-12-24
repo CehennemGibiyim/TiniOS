@@ -35,5 +35,5 @@ jobs:
             echo "İndirilecek yeni dosya yok."
           else
             git commit -m "Medya dosyalarını getir (Commons/Pexels/iNaturalist)"
-            git push
+            git push origin HEAD:main
           fi
