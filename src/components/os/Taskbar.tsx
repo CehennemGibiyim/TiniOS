@@ -1,0 +1,82 @@
+"use client";
+import { useState } from "react";
+import { setVolume, stop, useAudio } from "@/lib/audio";
+import { fmt } from "@/lib/freq";
+import { Icon } from "../bits";
+import { AppIcon, APPS, PINNED } from "./apps";
+import { useOs, type AppId } from "./context";
+import { useClock } from "./Desktop";
+
+type Props = { running: AppId[]; focused: AppId | null; startOpen: boolean; onStart: () => void; onHome: () => void; onApp: (id: AppId) => void };
+
+export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }: Props) {
+  const os = useOs();
+  const au = useAudio();
+  const clock = useClock();
+  const [volume, setOpen] = useState(false);
+  const icons = [...PINNED, ...running.filter((id) => !PINNED.includes(id))];
+  const btn = "grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/15";
+
+  return (
+    <footer className="relative z-[70] flex h-[60px] shrink-0 items-center gap-1 bg-[#0b1a12]/95 px-2 text-white lg:h-14">
+      <button type="button" onClick={onStart} aria-expanded={startOpen} aria-label="Başlat" className={`${btn} lg:hidden ${startOpen ? "bg-white/20" : ""}`}><Icon name="search" size={20} /></button>
+      <button type="button" onClick={onHome} aria-label="Ana ekran" className={`${btn} lg:hidden`}><Icon name="home" size={22} /></button>
+
+      <div className="hidden w-[250px] min-w-0 items-center lg:flex">
+        {au.key && <NowPlaying />}
+      </div>
+
+      <nav aria-label="Görev çubuğu" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] lg:justify-center">
+        <button type="button" onClick={onStart} aria-expanded={startOpen} aria-label="Başlat menüsü" className={`hidden h-11 shrink-0 items-center gap-2 rounded-lg px-3 font-bold hover:bg-white/15 lg:flex ${startOpen ? "bg-white/20" : "bg-white/10"}`}>
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2fa36b" /><path d="M4 16c2-9 4-9 6 0s3.500 9 5 0 2.500-9 3.700 0 2 9 3 0 1.500-7 2.300 0 1.500 4 4 0" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" /></svg>
+          <span style={{ fontStretch: "118%" }}>TınıOS</span>
+        </button>
+        <button type="button" onClick={onStart} className="hidden h-10 w-32 shrink-0 items-center gap-2 rounded-full bg-white/10 px-3 text-[13px] text-white/80 hover:bg-white/20 xl:flex" aria-label="Canlı ara">
+          <Icon name="search" size={15} /> Canlı ara
+        </button>
+        {icons.map((id) => {
+          const open = running.includes(id);
+          return (
+            <button key={id} type="button" onClick={() => onApp(id)} aria-label={APPS[id].label} title={APPS[id].label} aria-current={focused === id || undefined} className={`relative ${btn} ${focused === id ? "bg-white/15" : ""} ${open ? "" : "max-lg:hidden"}`}>
+              <AppIcon app={id} size={32} />
+              {open && <span className={`absolute bottom-0 h-[3px] rounded-full ${focused === id ? "w-5 bg-[#86dcb0]" : "w-2 bg-white/60"}`} />}
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="flex shrink-0 items-center justify-end gap-1 lg:w-[250px]">
+        {au.key && (
+          <button type="button" onClick={stop} aria-label="Sesi durdur" className="grid size-10 place-items-center rounded-full bg-needle lg:hidden"><Icon name="stop" size={15} fill /></button>
+        )}
+        <div className="relative">
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={volume} aria-label="Ses düzeyi" className={btn}><Icon name="vol" size={20} /></button>
+          {volume && (
+            <div className="absolute bottom-[54px] right-0 flex w-52 items-center gap-2 rounded-xl bg-[#0b1a12] p-3 shadow-xl ring-1 ring-white/15">
+              <input type="range" min={0} max={1} step={0.01} value={au.volume} onChange={(e) => setVolume(+e.target.value)} aria-label="Ses düzeyi" className="min-w-0 flex-1" />
+              <span className="w-9 text-right text-[12px] tabular-nums">%{Math.round(au.volume * 100)}</span>
+            </div>
+          )}
+        </div>
+        <button type="button" onClick={() => os.open("ayarlar")} className="rounded-lg px-2 py-1 text-right leading-tight hover:bg-white/15" aria-label="Saat ve ayarlar">
+          <span className="block text-[13px] font-semibold tabular-nums">{clock.time || "--:--"}</span>
+          <span className="hidden text-[11px] text-white/75 lg:block">{os.organisms.length} canlı işlendi</span>
+        </button>
+      </div>
+    </footer>
+  );
+}
+
+function NowPlaying() {
+  const os = useOs();
+  const au = useAudio();
+  return (
+    <div className="flex min-w-0 items-center gap-2 rounded-lg bg-white/10 py-1 pl-1 pr-3">
+      <button type="button" onClick={stop} aria-label="Sesi durdur" className="grid size-9 shrink-0 place-items-center rounded-full bg-needle"><Icon name="stop" size={14} fill /></button>
+      <button type="button" onClick={() => os.open("radyo")} className="min-w-0 text-left" title="Radyoda aç">
+        <span className="block truncate text-[12px] text-white/80">{au.label}</span>
+        <span className="block text-[14px] font-bold leading-tight tabular-nums">{au.hz ? fmt(au.hz) : au.loading ? "Yükleniyor" : "Kayıt çalıyor"}</span>
+      </button>
+    </div>
+  );
+}

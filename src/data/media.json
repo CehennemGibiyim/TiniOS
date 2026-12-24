@@ -1,0 +1,576 @@
+{
+ "aslan": {
+  "image": "/canlilar/aslan.jpg",
+  "thumb": "/canlilar/aslan-k.jpg",
+  "imageCredit": "Giles Laurent · CC BY-SA 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+  "recording": null
+ },
+ "afrika-fili": {
+  "image": "/canlilar/afrika-fili.jpg",
+  "thumb": "/canlilar/afrika-fili-k.jpg",
+  "imageCredit": "Giles Laurent · CC BY-SA 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg",
+  "recording": {
+   "url": "/ses/afrika-fili.mp3",
+   "credit": "தகவலுழவன்",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "Bu kayıt fil borazanı. İnfrases gürlemesini “Ses modeli”nde dinleyin. Fil türü belirtilmemiş."
+  }
+ },
+ "mavi-balina": {
+  "image": "/canlilar/mavi-balina.jpg",
+  "thumb": "/canlilar/mavi-balina-k.jpg",
+  "imageCredit": "NOAA Photo Library · Public domain",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Anim1754_-_Flickr_-_NOAA_Photo_Library.jpg",
+  "recording": {
+   "url": "/ses/mavi-balina.mp3",
+   "credit": "Recorded by NOAA",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_Whale_NE_Pacific_1x.oga",
+   "scale": 1,
+   "rate": 4,
+   "note": "NOAA kaydı. 4 kat hızlandırılarak çalınır; gerçek hızında çoğu hoparlör veremez."
+  }
+ },
+ "kurt": {
+  "image": "/canlilar/kurt.jpg",
+  "thumb": "/canlilar/kurt-k.jpg",
+  "imageCredit": "Mas3cf · CC BY-SA 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Eurasian_wolf_2.jpg",
+  "recording": {
+   "url": "/ses/kurt.mp3",
+   "credit": "Wikimedia Commons",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "Sürü uluması.",
+   "measured": 415
+  }
+ },
+ "uzun-balina": {
+  "image": "/canlilar/uzun-balina.jpg",
+  "thumb": "/canlilar/uzun-balina-k.jpg",
+  "imageCredit": "Aqqa Rosing-Asvid - Visit Greenland · CC BY 2.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Finhval_(1).jpg",
+  "recording": {
+   "url": "/ses/uzun-balina.mp3",
+   "credit": "Wikimedia Commons",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:FinWhaleAtlantic-10x.ogg",
+   "scale": 10,
+   "rate": 1,
+   "note": "Dosya zaten 10 kat hızlandırılmış.",
+   "measured": 20
+  }
+ },
+ "kambur-balina": {
+  "image": "/canlilar/kambur-balina.jpg",
+  "thumb": "/canlilar/kambur-balina-k.jpg",
+  "imageCredit": "Juan Cruzado Cortés · CC BY 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Humpback_whale_breaching_off_Cabo_San_Lucas.jpg",
+  "recording": {
+   "url": "/ses/kambur-balina.mp3",
+   "credit": "Stimpert A, Peavey L, Friedlaender A, Nowacek D",
+   "license": "CC BY 2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga",
+   "scale": 1,
+   "rate": 1,
+   "note": "Antarktika beslenme alanından şarkı bölümleri.",
+   "measured": 366
+  }
+ },
+ "kopek": {
+  "image": "/canlilar/kopek.jpg",
+  "thumb": "/canlilar/kopek-k.jpg",
+  "imageCredit": "Beyza Kaplan · Pexels",
+  "imagePage": "https://www.pexels.com/photo/portrait-of-a-kangal-shepherd-dog-18503147/",
+  "recording": {
+   "url": "/ses/kopek.mp3",
+   "credit": "Amada44",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Barking_of_a_dog_2.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "Evcil köpek havlaması; fotoğraftaki köpeğe ait değil.",
+   "measured": 886
+  }
+ },
+ "kasalot": {
+  "image": "/canlilar/kasalot.jpg",
+  "thumb": "/canlilar/kasalot-k.jpg",
+  "imageCredit": "Gabriel Barathieu · CC BY-SA 2.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Mother_and_baby_sperm_whale.jpg",
+  "recording": {
+   "url": "/ses/kasalot.mp3",
+   "credit": "National Oceanic and Atmospheric Administration",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Sperm_Whale_Normal_Clicks.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "NOAA kaydı, olağan arama tıkırtıları."
+  }
+ },
+ "kedi": {
+  "image": "/canlilar/kedi.jpg",
+  "thumb": "/canlilar/kedi-k.jpg",
+  "imageCredit": "Tuğba · Pexels",
+  "imagePage": "https://www.pexels.com/photo/close-up-portrait-of-a-curious-domestic-cat-39354385/",
+  "recording": {
+   "url": "/ses/kedi.mp3",
+   "credit": "Mysid",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Purring_cat.oga",
+   "scale": 1,
+   "rate": 1,
+   "note": "Gerçek hızında, evcil kedi.",
+   "measured": 30
+  }
+ },
+ "afalina": {
+  "image": "/canlilar/afalina.jpg",
+  "thumb": "/canlilar/afalina-k.jpg",
+  "imageCredit": "NASA · Public domain",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Tursiops_truncatus_01-cropped.jpg",
+  "recording": {
+   "url": "/ses/afalina.mp3",
+   "credit": "Felix.Blume",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:161691_felixblume_dolphin-screaming-underwater-in-caribbean-sea-mexico.wav",
+   "scale": 1,
+   "rate": 1,
+   "note": "Karayip Denizi, su altı. Kayıttaki yunusun türü belirtilmemiş."
+  }
+ },
+ "anna-sinekkusu": {
+  "image": "/canlilar/anna-sinekkusu.jpg",
+  "thumb": "/canlilar/anna-sinekkusu-k.jpg",
+  "imageCredit": "Charles J. Sharp · CC BY-SA 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Anna%27s_hummingbird_(Calypte_anna)_male_in_flight_Campbell_River.jpg",
+  "recording": {
+   "url": "/ses/anna-sinekkusu.mp3",
+   "credit": "Jonathon Jongsma",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Calypte_anna_-_Anna%27s_Hummingbird_XC109651.mp3",
+   "scale": 1,
+   "rate": 1,
+   "note": "Kur dalışı ve ötüş. Baştaki yüksek çığlığı kuyruk tüyleri çıkarır; kanat vınlaması değildir.",
+   "measured": 4257
+  }
+ },
+ "bal-arisi": {
+  "image": "/canlilar/bal-arisi.jpg",
+  "thumb": "/canlilar/bal-arisi-k.jpg",
+  "imageCredit": "Andreas Trepte · CC BY-SA 2.5",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Apis_mellifera_Western_honey_bee.jpg",
+  "recording": {
+   "url": "/ses/bal-arisi.mp3",
+   "credit": "Skinkie",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Honeybee-hive.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "Kovan içi uğultu."
+  }
+ },
+ "puhu": {
+  "image": "/canlilar/puhu.jpg",
+  "thumb": "/canlilar/puhu-k.jpg",
+  "imageCredit": "Martin Mecnarowski · CC BY-SA 3.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Bubo_bubo_3_(Martin_Mecnarowski).jpg",
+  "recording": {
+   "url": "/ses/puhu.mp3",
+   "credit": "Mirko Tomasi",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bubo_bubo_-_Eurasian_Eagle-Owl_XC461330.mp3",
+   "scale": 1,
+   "rate": 1,
+   "note": "Erkek çağrısı, Lombardiya.",
+   "measured": 423
+  }
+ },
+ "kaya-guvercini": {
+  "image": "/canlilar/kaya-guvercini.jpg",
+  "thumb": "/canlilar/kaya-guvercini-k.jpg",
+  "imageCredit": "william_stephens · CC BY 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Columba_livia_(Rock_Dove,_wild),_Duncansby_Head,_Caithness,_Scotland_1.jpg",
+  "recording": {
+   "url": "/ses/kaya-guvercini.mp3",
+   "credit": "Marie-Lan Taÿ Pamart",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Columba_livia_-_Rock_Dove_XC541143.mp3",
+   "scale": 1,
+   "rate": 1,
+   "note": "Paris’te bir pencere önü; arka planda elektrikli süpürge var.",
+   "measured": 323
+  }
+ },
+ "karatavuk": {
+  "image": "/canlilar/karatavuk.jpg",
+  "thumb": "/canlilar/karatavuk-k.jpg",
+  "imageCredit": "Andreas Trepte · CC BY-SA 2.5",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Common_Blackbird.jpg",
+  "recording": {
+   "url": "/ses/karatavuk.mp3",
+   "credit": "Oona Räisänen (Mysid)",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Turdus_merula_2.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "Güney Finlandiya ormanı.",
+   "measured": 2285
+  }
+ },
+ "guguk": {
+  "image": "/canlilar/guguk.jpg",
+  "thumb": "/canlilar/guguk-k.jpg",
+  "imageCredit": "Andy Morffew from Itchen Abbas, Hampshire, UK · CC BY 2.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Cuckoo_(51169010335).jpg",
+  "recording": {
+   "url": "/ses/guguk.mp3",
+   "credit": "Benoît Van Hecke",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cuculus_canorus_-_Common_Cuckoo_XC541195.mp3",
+   "scale": 1,
+   "rate": 1,
+   "note": "Fransa. İki nota 650 ve 539 Hz ölçülüyor.",
+   "measured": 650
+  }
+ },
+ "bulbul": {
+  "image": "/canlilar/bulbul.jpg",
+  "thumb": "/canlilar/bulbul-k.jpg",
+  "imageCredit": "Warrieboy · CC BY-SA 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Luscinia_megarhynchos_-_Common_nightingale_-_Nachtegaal_(cropped).jpg",
+  "recording": {
+   "url": "/ses/bulbul.mp3",
+   "credit": "GESHORS Yann",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Luscinia_megarhynchos_-_Common_Nightingale_XC546355.mp3",
+   "scale": 1,
+   "rate": 1,
+   "note": "xeno-canto arazi kaydı.",
+   "measured": 2256
+  }
+ },
+ "ev-faresi": {
+  "image": "/canlilar/ev-faresi.jpg",
+  "thumb": "/canlilar/ev-faresi-k.jpg",
+  "imageCredit": "Ilmari Karonen (düzenleme) · Public domain",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Mouse_white_background.jpg",
+  "recording": {
+   "url": "/ses/ev-faresi.mp3",
+   "credit": "Arriaga G, Zhou E, Jarvis E",
+   "license": "CC BY 2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:Of-Mice-Birds-and-Men-The-Mouse-Ultrasonic-Song-System-Has-Some-Features-Similar-to-Humans-and-Song-pone.0046610.s002.ogg",
+   "scale": null,
+   "rate": 1,
+   "note": "Araştırmacılar kaydı duyulabilir aralığa indirmiş; oran dosyada belirtilmemiş."
+  }
+ },
+ "cuce-yarasa": {
+  "image": "/canlilar/cuce-yarasa.jpg",
+  "thumb": "/canlilar/cuce-yarasa-k.jpg",
+  "imageCredit": "Drahkrub · CC BY-SA 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Pipistrellus_female-1.jpg",
+  "recording": {
+   "url": "/ses/cuce-yarasa.mp3",
+   "credit": "Drahkrub",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Common_Pipistrelle_Echos_2020-04-21_(dkrb).ogg",
+   "scale": 0.05,
+   "rate": 1,
+   "note": "20 kat yavaşlatılmış ultrases kaydı; ağaçlardan dönen yankı duyulur.",
+   "measured": 45000
+  }
+ },
+ "tepeli-devekusu": {
+  "image": "/canlilar/tepeli-devekusu.jpg",
+  "thumb": "/canlilar/tepeli-devekusu-k.jpg",
+  "imageCredit": "Summerdrought · CC BY-SA 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Southern_Cassowary_7071.jpg",
+  "recording": null
+ },
+ "sari-humma-sivrisinegi": {
+  "image": "/canlilar/sari-humma-sivrisinegi.jpg",
+  "thumb": "/canlilar/sari-humma-sivrisinegi-k.jpg",
+  "imageCredit": "Muhammad Mahdi Karim · GFDL 1.2",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Aedes_aegypti.jpg",
+  "recording": {
+   "url": "/ses/sari-humma-sivrisinegi.mp3",
+   "credit": "Yesthatbruce",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mosquito_attack.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "Tür belirtilmemiş bir sivrisinek."
+  }
+ },
+ "iki-benekli-cirkir": {
+  "image": "/canlilar/iki-benekli-cirkir.jpg",
+  "thumb": "/canlilar/iki-benekli-cirkir-k.jpg",
+  "imageCredit": "Arpingstone · Public domain",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:African.field.cricket.arp.jpg",
+  "recording": {
+   "url": "/ses/iki-benekli-cirkir.mp3",
+   "credit": "Rickjpelleg",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cricket_Gryllus_bimaculatus_Chirps.oga",
+   "scale": 1,
+   "rate": 1,
+   "note": "Kfar Saba’da arazi kaydı.",
+   "measured": 5125
+  }
+ },
+ "tabanca-karidesi": {
+  "image": "/canlilar/tabanca-karidesi.jpg",
+  "thumb": "/canlilar/tabanca-karidesi-k.jpg",
+  "imageCredit": "OpenCage · CC BY-SA 2.5",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Alpheus_distinguendus.jpg",
+  "recording": null
+ },
+ "amerikan-timsahi": {
+  "image": "/canlilar/amerikan-timsahi.jpg",
+  "thumb": "/canlilar/amerikan-timsahi-k.jpg",
+  "imageCredit": "Postdlf · CC BY-SA 3.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:American_Alligator.jpg",
+  "recording": {
+   "url": "/ses/amerikan-timsahi.mp3",
+   "credit": "Borisblue",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Alligatorbellowedit.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "Böğürmenin duyulabilir kısmı; infrases bileşeni hoparlörden çıkmaz.",
+   "measured": 148
+  }
+ },
+ "toprak-bombusu": {
+  "image": "/canlilar/toprak-bombusu.jpg",
+  "thumb": "/canlilar/toprak-bombusu-k.jpg",
+  "imageCredit": "Marco Almbauer · CC0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Bombus_terrestris.jpg",
+  "recording": {
+   "url": "/ses/toprak-bombusu.mp3",
+   "credit": "Mysid",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Bombus_buzz.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "Çiçekten çiçeğe uçuş, Finlandiya. Bombus türü belirtilmemiş."
+  }
+ },
+ "agustos-bocegi": {
+  "image": "/canlilar/agustos-bocegi.jpg",
+  "thumb": "/canlilar/agustos-bocegi-k.jpg",
+  "imageCredit": "Hectonichus · CC BY-SA 3.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Cicadidae_-_Cicada_orni-3.JPG",
+  "recording": {
+   "url": "/ses/agustos-bocegi.mp3",
+   "credit": "DavidDelon",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Cicada_orni.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "Hérault nehri kıyısı, Fransa.",
+   "measured": 4799
+  }
+ },
+ "palyaco-baligi": {
+  "image": "/canlilar/palyaco-baligi.jpg",
+  "thumb": "/canlilar/palyaco-baligi-k.jpg",
+  "imageCredit": "Ritiks · CC BY-SA 3.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Clown_fish_in_the_Andaman_Coral_Reef.jpg",
+  "recording": null
+ },
+ "koki-kurbagasi": {
+  "image": "/canlilar/koki-kurbagasi.jpg",
+  "thumb": "/canlilar/koki-kurbagasi-k.jpg",
+  "imageCredit": "United States Department of Agriculture · Public domain",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Common_Coqu%C3%AD.jpg",
+  "recording": {
+   "url": "/ses/koki-kurbagasi.mp3",
+   "credit": "Caballero1967",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Coqu%C3%AD.flac",
+   "scale": 1,
+   "rate": 1,
+   "note": "“Ko” 1.472 Hz, “ki” 2.807 Hz ölçülüyor.",
+   "measured": 1472
+  }
+ },
+ "cingirakli-yilan": {
+  "image": "/canlilar/cingirakli-yilan.jpg",
+  "thumb": "/canlilar/cingirakli-yilan-k.jpg",
+  "imageCredit": "Turner Brockman · CC BY-SA 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Crotalus_atrox_-_Turner_Brockman_-_703977785.jpeg",
+  "recording": {
+   "url": "/ses/cingirakli-yilan.mp3",
+   "credit": "Wikimedia Commons",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Rattlesnake.ogg",
+   "scale": 1,
+   "rate": 1,
+   "note": "Tür belirtilmemiş bir çıngıraklı yılan.",
+   "measured": 4552
+  }
+ },
+ "boga-kurbagasi": {
+  "image": "/canlilar/boga-kurbagasi.jpg",
+  "thumb": "/canlilar/boga-kurbagasi-k.jpg",
+  "imageCredit": "Carl D. Howe · CC BY-SA 2.5",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:North-American-bullfrog1.jpg",
+  "recording": null
+ },
+ "esek-cicegi": {
+  "image": "/canlilar/esek-cicegi.jpg",
+  "thumb": "/canlilar/esek-cicegi-k.jpg",
+  "imageCredit": "John Robert McPherson · CC BY-SA 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Oenthera_drummondii_Currumbin_Creek_Estuary_Palm_Beach_Gold_Coast_Queensland_1980s_IMG_0068.jpg",
+  "recording": null
+ },
+ "ekmek-mayasi": {
+  "image": "/canlilar/ekmek-mayasi.jpg",
+  "thumb": "/canlilar/ekmek-mayasi-k.jpg",
+  "imageCredit": "Mogana Das Murtey and Patchamuthu Ramasamy · CC BY 3.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Saccharomyces_cerevisiae_SEM.jpg",
+  "recording": null
+ },
+ "domates": {
+  "image": "/canlilar/domates.jpg",
+  "thumb": "/canlilar/domates-k.jpg",
+  "imageCredit": "Softeis · CC BY-SA 3.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Tomato_je.jpg",
+  "recording": null
+ },
+ "misir": {
+  "image": "/canlilar/misir.jpg",
+  "thumb": "/canlilar/misir-k.jpg",
+  "imageCredit": "Michael Fischer · Pexels",
+  "imagePage": "https://www.pexels.com/photo/brown-and-green-corn-field-614006/",
+  "recording": null
+ },
+ "insan": {
+  "image": "/canlilar/insan.jpg",
+  "thumb": "/canlilar/insan-k.jpg",
+  "imageCredit": "Yan Krukau · Pexels",
+  "imagePage": "https://www.pexels.com/photo/a-close-up-shot-of-a-woman-singing-9010063/",
+  "recording": null
+ },
+ "asma": {
+  "image": "/canlilar/asma.jpg",
+  "thumb": "/canlilar/asma-k.jpg",
+  "imageCredit": "Andrey Polstianoi · CC BY",
+  "imagePage": "https://www.inaturalist.org/taxa/79519",
+  "recording": null
+ },
+ "bugday": {
+  "image": "/canlilar/bugday.jpg",
+  "thumb": "/canlilar/bugday-k.jpg",
+  "imageCredit": "jackheijnemans · CC BY-NC",
+  "imagePage": "https://www.inaturalist.org/taxa/64161",
+  "recording": null
+ },
+ "yastik-kaktusu": {
+  "image": "/canlilar/yastik-kaktusu.jpg",
+  "thumb": "/canlilar/yastik-kaktusu-k.jpg",
+  "imageCredit": "Aurelio Molina Hernández. · CC BY-NC",
+  "imagePage": "https://www.inaturalist.org/taxa/207161",
+  "recording": null
+ },
+ "mazi": {
+  "image": "/canlilar/mazi.jpg",
+  "thumb": "/canlilar/mazi-k.jpg",
+  "imageCredit": "Donna Pomeroy · CC BY-NC",
+  "imagePage": "https://www.inaturalist.org/taxa/54037",
+  "recording": null
+ },
+ "yaprak-kesen-karinca": {
+  "image": "/canlilar/yaprak-kesen-karinca.jpg",
+  "thumb": "/canlilar/yaprak-kesen-karinca-k.jpg",
+  "imageCredit": "Santiago Jaume-Schinkel · CC BY-NC-SA",
+  "imagePage": "https://www.inaturalist.org/taxa/153974",
+  "recording": null
+ },
+ "termit": {
+  "image": "/canlilar/termit.jpg",
+  "thumb": "/canlilar/termit-k.jpg",
+  "imageCredit": "Grant Reed · CC BY-NC",
+  "imagePage": "https://www.inaturalist.org/taxa/346639",
+  "recording": null
+ },
+ "meyve-sinegi": {
+  "image": "/canlilar/meyve-sinegi.jpg",
+  "thumb": "/canlilar/meyve-sinegi-k.jpg",
+  "imageCredit": "Katja Schulz · CC BY",
+  "imagePage": "https://www.inaturalist.org/taxa/1409656",
+  "recording": null
+ },
+ "ringa": {
+  "image": "/canlilar/ringa.jpg",
+  "thumb": "/canlilar/ringa-k.jpg",
+  "imageCredit": "Joachim S. Müller · CC BY-NC-SA",
+  "imagePage": "https://www.inaturalist.org/taxa/97990",
+  "recording": null
+ },
+ "zurafa": {
+  "image": "/canlilar/zurafa.jpg",
+  "thumb": "/canlilar/zurafa-k.jpg",
+  "imageCredit": "Oumarou HAMADOU · CC BY-NC",
+  "imagePage": "https://www.inaturalist.org/taxa/42157",
+  "recording": null
+ },
+ "at": {
+  "image": "/canlilar/at.jpg",
+  "thumb": "/canlilar/at-k.jpg",
+  "imageCredit": "copper · CC BY-NC",
+  "imagePage": "https://www.inaturalist.org/taxa/209233",
+  "recording": null
+ },
+ "e-coli": {
+  "image": "/canlilar/e-coli.jpg",
+  "thumb": "/canlilar/e-coli-k.jpg",
+  "imageCredit": "Eric Erbe, Christopher Pool (USDA) · Public domain",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:E_coli_at_10000x,_original.jpg",
+  "recording": null
+ },
+ "halobakteri": {
+  "image": "/canlilar/halobakteri.jpg",
+  "thumb": "/canlilar/halobakteri-k.jpg",
+  "imageCredit": "Stan-Lotter & Fendrihan · CC BY-SA 4.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Halobacterium_salinarum_NRC-1.png",
+  "recording": null
+ },
+ "klamidomonas": {
+  "image": "/canlilar/klamidomonas.jpg",
+  "thumb": "/canlilar/klamidomonas-k.jpg",
+  "imageCredit": "Dartmouth EM Facility · Public domain",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Chlamydomonas6-1.jpg",
+  "recording": null
+ },
+ "terliksi": {
+  "image": "/canlilar/terliksi.jpg",
+  "thumb": "/canlilar/terliksi-k.jpg",
+  "imageCredit": "Barfooz · CC BY-SA 3.0",
+  "imagePage": "https://commons.wikimedia.org/wiki/File:Paramecium.jpg",
+  "recording": null
+ },
+ "vibrio": {
+  "image": "/canlilar/vibrio.jpg",
+  "thumb": "/canlilar/vibrio-k.jpg",
+  "imageCredit": "Yapay zekâ temsili görsel · TınıOS",
+  "imagePage": null,
+  "recording": null
+ },
+ "supersonus": {
+  "image": "/canlilar/supersonus.jpg",
+  "thumb": "/canlilar/supersonus-k.jpg",
+  "imageCredit": "Yapay zekâ temsili görsel · TınıOS",
+  "imagePage": null,
+  "recording": null
+ }
+}

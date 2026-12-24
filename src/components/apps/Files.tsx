@@ -1,0 +1,99 @@
+"use client";
+import { useState } from "react";
+import { fmt, short, ZONES, zoneOf } from "@/lib/freq";
+import { playTone } from "@/lib/audio";
+import { Icon, Thumb } from "../bits";
+import { selectionOf, useOs } from "../os/context";
+import { NoteItem, when } from "./parts";
+
+type Folder = "fav" | "not" | "olcum" | "ekli";
+const SOURCE = { mikrofon: "Mikrofon", dosya: "Ses dosyası", kayit: "Dünya kaydı" };
+
+export function Files() {
+  const os = useOs();
+  const [folder, setFolder] = useState<Folder>("fav");
+  const own = os.organisms.filter((o) => o.own);
+  const noteRefs = [...new Set(os.notes.map((n) => n.ref))];
+  const folders: [Folder, string, number][] = [["fav", "Favoriler", os.favorites.length], ["not", "Notlar", os.notes.length], ["olcum", "Ölçümler", os.measurements.length], ["ekli", "Eklediklerim", own.length]];
+  const openRef = (ref: string, label: string) => {
+    const s = selectionOf(ref, label);
+    if (s) os.show(s);
+  };
+  const empty = (text: string, action: string, run: () => void) => (
+    <div className="grid justify-items-start gap-3"><p className="max-w-[46ch]">{text}</p><button type="button" className="btn" onClick={run}>{action}</button></div>
+  );
+
+  return (
+    <div className="flex min-h-full flex-col @xl:flex-row">
+      <nav aria-label="Klasörler" className="flex shrink-0 gap-1 overflow-x-auto border-b border-line bg-wash p-2 @xl:w-44 @xl:flex-col @xl:border-b-0 @xl:border-r">
+        {folders.map(([id, label, n]) => (
+          <button key={id} type="button" aria-current={folder === id || undefined} onClick={() => setFolder(id)} className={`flex shrink-0 items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-[14px] font-semibold ${folder === id ? "bg-white shadow-sm" : "hover:bg-white/60"}`}>
+            {label}<span className="text-[12px] tabular-nums text-soft">{n}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="min-w-0 flex-1 p-4">
+        {folder === "fav" &&
+          (os.favorites.length ? (
+            <ul className="grid gap-2 @2xl:grid-cols-2">
+              {os.favorites.map((f) => (
+                <li key={f.ref} className="flex items-center gap-1 rounded-lg border border-line">
+                  <button type="button" onClick={() => openRef(f.ref, f.label)} className="flex min-w-0 flex-1 items-center gap-3 p-1.5 text-left hover:bg-wash">
+                    <Thumb src={f.thumb} name={f.label} size={44} />
+                    <span className="min-w-0"><span className="block truncate font-semibold">{f.label}</span><i className="block truncate text-[12px] text-soft">{f.latin}</i></span>
+                  </button>
+                  <button type="button" aria-label={`${f.label} favorilerden çıkar`} onClick={() => os.toggleFavorite(f)} className="mr-1 grid size-9 place-items-center rounded text-needle"><Icon name="star" fill /></button>
+                </li>
+              ))}
+            </ul>
+          ) : empty("Henüz favoriniz yok. Bir canlının sayfasındaki yıldıza basın.", "Yaşam Ağacı’nı aç", () => os.open("agac")))}
+
+        {folder === "not" &&
+          (noteRefs.length ? (
+            <div className="grid gap-5">
+              {noteRefs.map((ref) => {
+                const list = os.notes.filter((n) => n.ref === ref);
+                return (
+                  <section key={ref}>
+                    <button type="button" className="font-semibold hover:underline" onClick={() => openRef(ref, list[0].label)}>{list[0].label}</button>
+                    <ul className="divide-y divide-line">{list.map((n) => <NoteItem key={n.id} n={n} />)}</ul>
+                  </section>
+                );
+              })}
+            </div>
+          ) : empty("Henüz notunuz yok. Canlı sayfalarındaki “Notlarım” bölümünden yazdıklarınız burada toplanır.", "Arşivi aç", () => os.open("arsiv")))}
+
+        {folder === "olcum" &&
+          (os.measurements.length ? (
+            <ul className="divide-y divide-line">
+              {os.measurements.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
+                  <svg viewBox="0 0 96 30" preserveAspectRatio="none" className="h-12 w-32 rounded bg-wash" aria-hidden="true">
+                    {m.spectrum.map((v, i) => <rect key={i} x={(i * 96) / m.spectrum.length} y={30 - v * 28} width={0.8} height={v * 28} fill={ZONES[zoneOf(m.peak)].color} />)}
+                  </svg>
+                  <div className="min-w-0 flex-1 basis-40">
+                    <p className="truncate font-semibold">{m.label}</p>
+                    <p className="text-[13px] tabular-nums"><b style={{ color: ZONES[zoneOf(m.peak)].color }}>{fmt(m.peak)}</b> · {fmt(m.low)} – {fmt(m.high)}</p>
+                    <p className="text-[12px] text-soft">{SOURCE[m.source]} · {when(m.createdAt)}</p>
+                  </div>
+                  <button type="button" className="btn btn-line" onClick={() => playTone(m.peak, `olcum:${m.id}`, m.label)}>Tonu çal</button>
+                  {m.ref && <button type="button" className="btn btn-line" onClick={() => openRef(m.ref!, m.label)}>Aç</button>}
+                  <button type="button" aria-label="Ölçümü sil" onClick={() => os.deleteMeasurement(m.id)} className="grid size-9 place-items-center rounded text-soft hover:bg-wash"><Icon name="close" size={16} /></button>
+                </li>
+              ))}
+            </ul>
+          ) : empty("Henüz ölçümünüz yok. Dinleme İstasyonu’nda ya da bir türün dünya kaydında ölçüm kaydedin.", "Dinleme İstasyonu’nu aç", () => os.open("istasyon")))}
+
+        {folder === "ekli" &&
+          (own.length ? (
+            <ul className="grid gap-2">
+              {own.map((o) => (
+                <li key={o.id}><button type="button" onClick={() => os.show({ kind: "arsiv", slug: o.slug })} className="flex w-full items-center gap-3 rounded-lg border border-line p-1.5 text-left hover:bg-wash"><Thumb src={o.thumb} name={o.name} size={44} hz={o.peak} /><span className="min-w-0 flex-1 truncate font-semibold">{o.name}</span><span className="pr-2 text-[13px] tabular-nums text-soft">{short(o)}</span></button></li>
+              ))}
+            </ul>
+          ) : empty("Kendi canlınızı ekleyin; frekans portresi ve ses modeli kendiliğinden oluşur.", "Canlı ekle", () => os.open("ekle")))}
+        <p className="mt-6 text-[12px] text-soft">Bu klasörler bu tarayıcıya bağlıdır; başka cihazda görünmez.</p>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,59 @@
+"use client";
+import { useState } from "react";
+import { Results } from "../apps/search";
+import { Icon, Thumb } from "../bits";
+import { AppIcon, APPS, DESKTOP } from "./apps";
+import { selectionOf, useOs, type AppId } from "./context";
+
+export function StartMenu({ onClose }: { onClose: () => void }) {
+  const os = useOs();
+  const [q, setQ] = useState("");
+  const open = (id: AppId) => {
+    os.open(id);
+    onClose();
+  };
+  return (
+    <div role="dialog" aria-label="Başlat menüsü" className="absolute inset-0 z-[60] flex flex-col bg-pane lg:inset-auto lg:bottom-2 lg:left-1/2 lg:h-[min(640px,calc(100%-16px))] lg:w-[600px] lg:-translate-x-1/2 lg:rounded-2xl lg:shadow-[0_20px_60px_rgb(0_0_0/0.5)]">
+      <div className="flex items-center gap-2 p-3">
+        <input autoFocus type="search" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Her canlıyı arayın: karınca, çınar, yunus…" aria-label="Canlı ara" />
+        <button type="button" aria-label="Menüyü kapat" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-md hover:bg-wash"><Icon name="close" /></button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        {q.trim() ? (
+          <Results q={q} onPicked={onClose} />
+        ) : (
+          <div className="grid gap-5">
+            <ul className="grid grid-cols-4 gap-1 sm:grid-cols-5">
+              {DESKTOP.map((id) => (
+                <li key={id}>
+                  <button type="button" onClick={() => open(id)} className="flex w-full flex-col items-center gap-1.5 rounded-lg py-2 hover:bg-wash">
+                    <AppIcon app={id} size={44} />
+                    <span className="text-center text-[12px] font-semibold leading-tight">{APPS[id].label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {os.favorites.length > 0 && (
+              <section>
+                <h3 className="text-[13px] font-bold">Favoriler</h3>
+                <ul className="mt-1 flex flex-wrap gap-2">
+                  {os.favorites.slice(0, 12).map((f) => (
+                    <li key={f.ref}>
+                      <button type="button" onClick={() => { const s = selectionOf(f.ref, f.label); if (s) os.show(s); onClose(); }} className="flex items-center gap-2 rounded-full bg-wash py-1 pl-1 pr-3 text-[13px] font-semibold hover:bg-[#dde8e0]">
+                        <Thumb src={f.thumb} name={f.label} size={28} />{f.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="flex justify-end gap-2 border-t border-line p-2">
+        <button type="button" className="btn btn-line" onClick={() => { onClose(); os.screensaver(); }}><Icon name="screen" size={16} />Ekran koruyucu</button>
+        <button type="button" className="btn btn-line" onClick={() => { onClose(); os.reboot(); }}><Icon name="power" size={16} />Yeniden başlat</button>
+      </div>
+    </div>
+  );
+}

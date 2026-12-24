@@ -1,0 +1,93 @@
+"use client";
+import { useEffect, useState } from "react";
+import { playOrganism, stop, useAudio } from "@/lib/audio";
+import { count, short, ZONES, zoneOf } from "@/lib/freq";
+import { Icon } from "../bits";
+import { AppIcon, APPS, DESKTOP } from "./apps";
+import { useOs } from "./context";
+
+export function useClock() {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    tick();
+    const t = setInterval(tick, 10000);
+    return () => clearInterval(t);
+  }, []);
+  return {
+    time: now ? now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "",
+    date: now ? now.toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" }) : "",
+  };
+}
+
+export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext: (x: number, y: number) => void }) {
+  const os = useOs();
+  const au = useAudio();
+  const clock = useClock();
+  const today = os.organisms.find((o) => o.slug === todaySlug);
+  const { loadStats } = os;
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
+  const glass = "rounded-2xl bg-[#0b1a12]/75 text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md";
+  const playing = today && au.key?.endsWith(`:${today.slug}`);
+
+  return (
+    <div
+      className="absolute inset-0 flex flex-col gap-4 overflow-y-auto p-4 lg:flex-row lg:items-start lg:justify-between lg:overflow-hidden"
+      onContextMenu={(e) => {
+        if ((e.target as HTMLElement).closest("button, a")) return;
+        e.preventDefault();
+        onContext(e.clientX, e.clientY);
+      }}
+    >
+      <div className="order-1 text-center text-white [text-shadow:0_1px_8px_rgb(0_0_0/0.7)] lg:hidden">
+        <p className="text-[56px] font-bold leading-none tabular-nums">{clock.time || "\u00a0"}</p>
+        <p className="text-[14px]">{clock.date || "\u00a0"}</p>
+      </div>
+
+      <nav aria-label="Masaüstü uygulamaları" className="order-2 lg:order-1 lg:h-full">
+        <ul className="grid grid-cols-4 gap-y-3 lg:h-full lg:auto-cols-[92px] lg:grid-flow-col lg:grid-cols-none lg:grid-rows-[repeat(auto-fill,92px)] lg:content-start lg:gap-x-1 lg:gap-y-0">
+          {DESKTOP.map((id) => (
+            <li key={id} className="flex justify-center">
+              <button type="button" onClick={() => os.open(id)} className="flex w-[84px] flex-col items-center gap-1.5 rounded-lg px-1 py-2 text-white hover:bg-white/15 focus-visible:bg-white/15">
+                <AppIcon app={id} size={50} />
+                <span className="text-center text-[12px] font-semibold leading-tight [text-shadow:0_1px_4px_rgb(0_0_0/0.9)]">{APPS[id].label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <aside aria-label="Bileşenler" className="order-3 grid content-start gap-3 lg:order-2 lg:hidden lg:max-h-full lg:w-[288px] lg:overflow-y-auto xl:grid">
+        <div className={`${glass} hidden p-4 lg:block`}>
+          <p className="text-[48px] font-bold leading-none tabular-nums" style={{ fontStretch: "115%" }}>{clock.time || "\u00a0"}</p>
+          <p className="mt-1 text-[13px] text-white/85">{clock.date || "\u00a0"}</p>
+        </div>
+        {today && (
+          <div className={`${glass} overflow-hidden`}>
+            <button type="button" onClick={() => os.show({ kind: "arsiv", slug: today.slug })} className="block w-full text-left">
+              {today.image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={today.image} alt="" className="h-36 w-full object-cover" />
+              )}
+              <span className="block px-4 pt-3 text-[12px] text-white/80">Bugünün canlısı</span>
+              <span className="block px-4 text-[18px] font-bold leading-tight">{today.name}</span>
+            </button>
+            <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-1">
+              <span className="text-[24px] font-bold tabular-nums" style={{ color: ZONES[zoneOf(today.peak)].light }}>{short(today)}</span>
+              <button type="button" aria-label={playing ? "Sesi durdur" : `${today.name} sesini çal`} onClick={() => (playing ? stop() : playOrganism(today))} className="grid size-11 place-items-center rounded-full bg-needle">
+                <Icon name={playing ? "stop" : "play"} fill />
+              </button>
+            </div>
+          </div>
+        )}
+        <button type="button" onClick={() => os.open("agac")} className={`${glass} p-4 text-left hover:bg-[#0b1a12]/90`}>
+          <span className="block text-[12px] text-white/80">Açılabilen canlı türü adı</span>
+          <span className="block min-h-9 text-[28px] font-bold leading-tight tabular-nums">{os.stats ? count(os.stats.known) : os.statsError ? "Alınamadı" : "…"}</span>
+          <span className="block text-[12px] text-white/80">{os.stats ? `${count(os.stats.recorded)} tanesinin ses kaydı var` : "Ağaçtan karıncaya, bakteriden balinaya"}</span>
+        </button>
+      </aside>
+    </div>
+  );
+}
