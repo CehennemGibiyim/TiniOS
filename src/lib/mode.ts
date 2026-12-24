@@ -190,3 +190,29 @@ export async function yerelGiris(email: string, password: string): Promise<Hesap
   }
   return { ok: false, error: "Bu e-posta bu tarayıcıda kayıtlı değil. Kayıt ol sekmesinden hesap oluşturun." };
 }
+
+/** Statik hesapta şifre değiştirme: mevcut şifre doğrulanır, yeni özet yazılır. */
+export async function yerelSifreDegistir(email: string, eski: string, yeni: string): Promise<HesapSonucu> {
+  const key = epostaAnahtar(email);
+  if (yeni.length < 8) return { ok: false, error: "Yeni şifre en az 8 karakter olmalı." };
+  const yaz = async (name: string) => {
+    const salt = yeniSalt();
+    const m = hesaplarOku();
+    m[key] = { name, salt, hash: await ozetle(`${salt}:${yeni}`) };
+    hesaplarYaz(m);
+    return { ok: true as const, name };
+  };
+  const kayit = hesaplarOku()[key];
+  if (!kayit) {
+    // Deftere işlenmemiş eski oturum: girişteki benimsenme yoluyla önce doğrula.
+    const aktif = yerelHesap();
+    if (aktif && !aktif.guest && epostaAnahtar(aktif.email) === key) {
+      const g = await yerelGiris(email, eski);
+      if (!g.ok) return { ok: false, error: "Mevcut şifre yanlış." };
+      return yaz(g.name);
+    }
+    return { ok: false, error: "Bu e-posta bu tarayıcıda kayıtlı değil." };
+  }
+  if ((await ozetle(`${kayit.salt}:${eski}`)) !== kayit.hash) return { ok: false, error: "Mevcut şifre yanlış." };
+  return yaz(kayit.name);
+}

@@ -7,6 +7,7 @@ import {
   yerelKayitOl,
   yerelKapsam,
   yerelMisafirVerisiniTasi,
+  yerelSifreDegistir,
   yerelOku,
 } from "./mode";
 
@@ -89,5 +90,28 @@ describe("veri kapsamı", () => {
     expect(JSON.parse(v ?? "[]")).toHaveLength(1);
     expect(store.has("tinios-yerel-notlar")).toBe(false);
     expect(store.get("tinios-yerel-notlar:a@ornek.com")).toBeTruthy();
+  });
+});
+
+describe("şifre değiştirme (statik)", () => {
+  const yeni = "yeni-cok-gizli-456";
+  it("doğru mevcut şifreyle değişir; eski şifre artık geçmez", async () => {
+    await yerelKayitOl("Deniz", "d@ornek.com", sifre);
+    const r = await yerelSifreDegistir("d@ornek.com", sifre, yeni);
+    expect(r.ok).toBe(true);
+    expect((await yerelGiris("d@ornek.com", sifre)).ok).toBe(false);
+    expect((await yerelGiris("d@ornek.com", yeni)).ok).toBe(true);
+  });
+
+  it("yanlış mevcut şifre reddedilir", async () => {
+    await yerelKayitOl("Deniz", "d@ornek.com", sifre);
+    const r = await yerelSifreDegistir("d@ornek.com", "yanlis-eski-999", yeni);
+    expect(r.ok).toBe(false);
+    expect((await yerelGiris("d@ornek.com", sifre)).ok).toBe(true);
+  });
+
+  it("kısa yeni şifre reddedilir", async () => {
+    await yerelKayitOl("Deniz", "d@ornek.com", sifre);
+    expect((await yerelSifreDegistir("d@ornek.com", sifre, "kisa")).ok).toBe(false);
   });
 });
