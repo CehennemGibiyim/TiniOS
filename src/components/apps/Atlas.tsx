@@ -5,6 +5,7 @@ import { playBuffer, loadUrl, stop, useAudio } from "@/lib/audio";
 import { count, fmt, toHz, toPos, ZONES, zoneOf } from "@/lib/freq";
 import { ATLAS_GROUPS } from "@/lib/groups";
 import { proxied } from "@/lib/media-hosts";
+import { STATIK } from "@/lib/mode";
 import { Icon, Loading, Thumb } from "../bits";
 import { useOs } from "../os/context";
 
@@ -97,7 +98,7 @@ export function Atlas() {
     <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 @3xl:p-6">
       <header>
         <h2 className="text-[26px] font-bold leading-tight">Frekans Atlası</h2>
-        <p className="mt-1 max-w-[68ch] text-[14px]">Bir grup seçin; sistem sesli türlerin kayıtlarını tek tek indirip ölçer ve atlasa yazar. Atlas herkes için saklanır. Pencere açık kaldıkça sürer: tür başına birkaç saniye, günde en çok 4.000 tür.</p>
+        <p className="mt-1 max-w-[68ch] text-[14px]">Bir grup seçin; sistem sesli türlerin kayıtlarını tek tek indirip ölçer ve atlasa yazar. {STATIK ? "Statik sürümde kayıtlar sunucuda değil, bu cihazda saklanır; ölçüm yalnızca bu sekme açıkken sürer." : "Atlas herkes için saklanır. Pencere açık kaldıkça sürer: tür başına birkaç saniye, günde en çok 4.000 tür."}</p>
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -144,7 +145,7 @@ export function Atlas() {
             ))}
           </ul>
           {shown < measured.length && <button type="button" className="btn btn-line justify-self-start" onClick={() => setShown((n) => n + 100)}>Daha fazla göster ({count(measured.length - shown)})</button>}
-          <p className="text-[12px] text-soft">Değerler tek bir gönüllü kaydından otomatik ölçülür ve yayımlanmış tür değeri değildir: kayıtta başka bir canlı baskınsa yanlış çıkabilir. Sesi uğultudan ayrışmayan türler ve sunucunun açamadığı (ör. M4A) kayıtlar haritaya alınmaz.</p>
+          <p className="text-[12px] text-soft">Değerler tek bir gönüllü kaydından otomatik ölçülür ve yayımlanmış tür değeri değildir: kayıtta başka bir canlı baskınsa yanlış çıkabilir. Sesi uğultudan ayrışmayan türler ve {STATIK ? "tarayıcının" : "sunucunun"} açamadığı (ör. M4A) kayıtlar haritaya alınmaz.</p>
         </>
       )}
     </div>

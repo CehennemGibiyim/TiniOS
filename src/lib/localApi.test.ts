@@ -72,11 +72,29 @@ describe("statik yerel veri katmanı", () => {
     expect(Array.isArray(r.body.kin)).toBe(true);
   });
 
-  it("hâlâ sunucu gerektiren uçlara açıklayıcı 503 döner", async () => {
-    // Yaşam Ağacı (yasam/*) statikte tarayıcıdan doğrudan çalışır; altyazı
-    // çevirisi gibi gerçekten sunucu isteyen uçlar 503 kalır.
+  it("altyazı çevirisi statikte de çalışır: arşiv dışı kaynağa dürüst 422, bilinmeyen uca 503", async () => {
+    // YouTube altyazısı dış sitede olduğu için 422 (503 değil): uç sunucusuzdur,
+    // yalnızca bu kaynakta çeviri yapılamaz.
     const r = await j(await apiFetch("/api/video/tr?provider=youtube&id=dQw4w9WgXcQ"));
-    expect(r.status).toBe(503);
-    expect(String(r.body.error)).toContain("yalnızca sunuculu sürümde");
+    expect(r.status).toBe(422);
+    const u = await j(await apiFetch("/api/ucbu-yok"));
+    expect(u.status).toBe(503);
+    expect(String(u.body.error)).toContain("yalnızca sunuculu sürümde");
+  });
+
+  it("atlas satırları tohumdan gelir ve grup kuyruğu işlenmişleri eler", async () => {
+    const r = await j(await apiFetch("/api/atlas"));
+    expect(r.status).toBe(200);
+    const rows = r.body.rows as { taxonId: number }[];
+    expect(rows.length).toBeGreaterThan(400);
+  });
+
+  it("atlas ölçümü yereldeki satırı döndürür ve kaydeder", async () => {
+    store.set("tinios-atlas-olcumler", JSON.stringify([
+      { taxonId: 424242, latin: "Testus", name: null, iconic: null, thumb: null, status: "olculdu", peak: 500, low: 480, high: 520, sound: null },
+    ]));
+    const r = await j(await apiFetch("/api/atlas", { method: "POST", body: JSON.stringify({ taxonId: 424242, group: 3, page: 1 }) }));
+    expect(r.status).toBe(200);
+    expect(r.body.peak).toBe(500);
   });
 });
