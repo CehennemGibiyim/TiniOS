@@ -61,7 +61,7 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
           {os.account.guest ? (
             <a className="link ml-1 text-[13px] font-semibold" href={yolda("/giris")}>Giriş yap</a>
           ) : (
-            <button type="button" className="link ml-1 text-[13px] font-semibold" onClick={() => void os.logout()}>Çıkış yap</button>
+            <button type="button" className="btn btn-line ml-1" onClick={() => void os.logout()}>Çıkış yap</button>
           )}
         </span>
         <button type="button" className="btn btn-line" onClick={() => { onClose(); os.screensaver(); }}><Icon name="screen" size={16} />Ekran koruyucu</button>

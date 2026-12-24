@@ -1,0 +1,93 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  yerelAnahtar,
+  yerelGiris,
+  yerelHesapSil,
+  yerelHesapYaz,
+  yerelKayitOl,
+  yerelKapsam,
+  yerelMisafirVerisiniTasi,
+  yerelOku,
+} from "./mode";
+
+const store = new Map<string, string>();
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, String(v)),
+  removeItem: (k: string) => void store.delete(k),
+});
+
+beforeEach(() => store.clear());
+
+const sifre = "cok-gizli-sifre-123";
+
+describe("statik kayıt defteri", () => {
+  it("kayıt olan ad, çıkıştan sonra aynı e-postayla girişte aynen döner", async () => {
+    const r = await yerelKayitOl("Elif Deniz", "Elif@Ornek.COM", sifre);
+    expect(r).toEqual({ ok: true, name: "Elif Deniz" });
+    yerelHesapYaz({ name: "Elif Deniz", email: "elif@ornek.com", guest: false });
+    yerelHesapSil(); // çıkış: oturum kapanır
+    expect(store.has("tinios-hesap")).toBe(false);
+    expect(store.has("tinios-hesaplar")).toBe(true); // kayıt defteri kalır
+    const g = await yerelGiris("elif@ornek.com", sifre);
+    expect(g).toEqual({ ok: true, name: "Elif Deniz" });
+  });
+
+  it("yanlış şifre reddedilir, doğru şifre kabul edilir", async () => {
+    await yerelKayitOl("Deniz", "d@ornek.com", sifre);
+    const wrong = await yerelGiris("d@ornek.com", "yanlis-sifre-999");
+    expect(wrong.ok).toBe(false);
+    expect((await yerelGiris("d@ornek.com", sifre)).ok).toBe(true);
+  });
+
+  it("aynı e-posta ikinci kez kayıt olamaz", async () => {
+    await yerelKayitOl("Bir", "x@ornek.com", sifre);
+    const ikinci = await yerelKayitOl("İki", "X@ornek.com", sifre);
+    expect(ikinci.ok).toBe(false);
+  });
+
+  it("kayıtsız e-postayla giriş, kayıt olmaya yönlendirir", async () => {
+    const r = await yerelGiris("yok@ornek.com", sifre);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("Kayıt ol");
+  });
+
+  it("eski oturum (defter yok) girişle korunarak deftere işlenir", async () => {
+    yerelHesapYaz({ name: "Eski Kullanıcı", email: "eski@ornek.com", guest: false });
+    const r = await yerelGiris("eski@ornek.com", sifre);
+    expect(r).toEqual({ ok: true, name: "Eski Kullanıcı" });
+    expect(JSON.parse(store.get("tinios-hesaplar") ?? "{}")).toHaveProperty("eski@ornek.com");
+  });
+
+  it("geçersiz e-posta reddedilir", async () => {
+    expect((await yerelKayitOl("A", "eposta-degil", sifre)).ok).toBe(false);
+  });
+});
+
+describe("veri kapsamı", () => {
+  it("hesap kapsamı e-postadır; misafir ve oturumsuz misafir sayılır", () => {
+    expect(yerelKapsam({ name: "A", email: "A@Ornek.com", guest: false })).toBe("a@ornek.com");
+    expect(yerelKapsam({ name: "Misafir", email: "", guest: true })).toBe("misafir");
+    expect(yerelKapsam(null)).toBe("misafir");
+  });
+
+  it("misafir verisi hesaba taşınır, dolu hedef üstüne yazılmaz", () => {
+    store.set("tinios-yerel-notlar:misafir", JSON.stringify([{ id: 1, body: "misafir notu" }]));
+    store.set("tinios-yerel-favoriler:a@ornek.com", JSON.stringify([{ ref: "o:aslan" }]));
+    store.set("tinios-yerel-favoriler:misafir", JSON.stringify([{ ref: "o:kaplan" }]));
+    yerelMisafirVerisiniTasi("a@ornek.com");
+    expect(JSON.parse(store.get("tinios-yerel-notlar:a@ornek.com") ?? "[]")[0].body).toBe("misafir notu");
+    expect(JSON.parse(store.get("tinios-yerel-favoriler:a@ornek.com") ?? "[]")[0].ref).toBe("o:aslan");
+    expect(store.has("tinios-yerel-notlar:misafir")).toBe(false);
+    expect(store.has("tinios-yerel-favoriler:misafir")).toBe(false);
+  });
+
+  it("eski tekil anahtar, ilk okumada kapsama taşınır", () => {
+    yerelHesapYaz({ name: "A", email: "a@ornek.com", guest: false });
+    store.set("tinios-yerel-notlar", JSON.stringify([{ id: 7 }]));
+    const v = yerelOku(yerelAnahtar("tinios-yerel-notlar"));
+    expect(JSON.parse(v ?? "[]")).toHaveLength(1);
+    expect(store.has("tinios-yerel-notlar")).toBe(false);
+    expect(store.get("tinios-yerel-notlar:a@ornek.com")).toBeTruthy();
+  });
+});

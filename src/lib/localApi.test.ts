@@ -50,6 +50,29 @@ describe("statik yerel veri katmanı", () => {
     expect((ws2.body.notes as unknown[]).length).toBe(0);
   });
 
+  it("kişisel kayıtlar hesaba göre ayrılır (başka hesap eski veriyi görmez)", async () => {
+    const hesapYaz = (email: string) => store.set("tinios-hesap", JSON.stringify({ name: email, email, guest: false }));
+    hesapYaz("a@ornek.com");
+    await j(await apiFetch("/api/favorites", { method: "PUT", body: JSON.stringify({ ref: "o:mavi-balina", label: "Mavi balina", thumb: null, on: true }) }));
+    let ws = await j(await apiFetch("/api/workspace"));
+    expect((ws.body.favorites as unknown[]).length).toBe(1);
+    hesapYaz("b@ornek.com");
+    ws = await j(await apiFetch("/api/workspace"));
+    expect(ws.body.favorites).toEqual([]);
+    // büyük/küçük harf farkı aynı hesabı gösterir
+    store.set("tinios-hesap", JSON.stringify({ name: "A", email: "A@ORNEK.COM", guest: false }));
+    ws = await j(await apiFetch("/api/workspace"));
+    expect((ws.body.favorites as unknown[]).length).toBe(1);
+  });
+
+  it("eski tekil anahtardaki kayıtlar ilk okumada oturum sahibine taşınır", async () => {
+    store.set("tinios-hesap", JSON.stringify({ name: "A", email: "a@ornek.com", guest: false }));
+    store.set("tinios-yerel-favoriler", JSON.stringify([{ id: 3, ref: "o:kaplan", label: "Kaplan", thumb: null }]));
+    const ws = await j(await apiFetch("/api/workspace"));
+    expect((ws.body.favorites as unknown[]).length).toBe(1);
+    expect(store.has("tinios-yerel-favoriler")).toBe(false);
+  });
+
   it("canlı ve video eklemeyi yerelde tutar", async () => {
     const o = await j(await apiFetch("/api/organisms", {
       method: "POST",

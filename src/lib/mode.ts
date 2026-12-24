@@ -53,3 +53,140 @@ export function yerelHesapSil(): void {
     localStorage.removeItem(YEREL_MISAFIR_KEY);
   } catch {}
 }
+
+/* ---- Hesap kapsamı: kişisel kayıtlar oturum sahibine göre ayrılır ---- */
+
+const epostaAnahtar = (e: string) => e.trim().toLocaleLowerCase("tr");
+
+/** Oturumun veri kapsamı: hesabın e-postası ya da "misafir". */
+export const yerelKapsam = (h: YerelHesap | null = yerelHesap()): string =>
+  !h || h.guest || !h.email ? "misafir" : epostaAnahtar(h.email);
+
+/** Taban anahtarın hesap kapsamlı karşılığı: `tinios-yerel-notlar:ornek@eposta.com` */
+export const yerelAnahtar = (baz: string): string => `${baz}:${yerelKapsam()}`;
+
+/**
+ * Kapsamlı anahtarı okur; kapsam kaydı yoksa eski tekil (kapsamsız) anahtardaki
+ * veriyi bu kapsama tek seferlik taşır. Eski sürümden kalan kayıtlar kaybolmaz.
+ */
+export function yerelOku(anahtar: string): string | null {
+  try {
+    const scoped = anahtar.includes(":") ? anahtar : yerelAnahtar(anahtar);
+    const v = localStorage.getItem(scoped);
+    if (v !== null) return v;
+    const baz = scoped.slice(0, scoped.lastIndexOf(":"));
+    const legacy = localStorage.getItem(baz);
+    if (legacy !== null) {
+      localStorage.setItem(scoped, legacy);
+      localStorage.removeItem(baz);
+      return legacy;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Kişisel verilerin taban anahtarları (kapsam taşıma/migration için ortak liste). */
+export const YEREL_VERI_BAZLARI = [
+  "tinios-yerel-notlar",
+  "tinios-yerel-favoriler",
+  "tinios-yerel-olcumler",
+  "tinios-yerel-canlilar",
+  "tinios-yerel-videolar",
+  "tinios-atlas-olcumler",
+] as const;
+
+/**
+ * Misafir kapsamında biriken veriyi hesaba taşır (sunuculu sürümdeki misafir
+ * çalışma alanı aktarımının statik karşılığı). Hedef kapsamda kayıt varsa
+ * üstüne yazılmaz; misafir kopyası her durumda temizlenir.
+ */
+export function yerelMisafirVerisiniTasi(eposta: string): void {
+  const hedef = epostaAnahtar(eposta);
+  if (!hedef || hedef === "misafir") return;
+  try {
+    for (const baz of YEREL_VERI_BAZLARI) {
+      const g = `${baz}:misafir`;
+      const t = `${baz}:${hedef}`;
+      const gv = localStorage.getItem(g);
+      if (gv !== null && localStorage.getItem(t) === null) localStorage.setItem(t, gv);
+      if (gv !== null) localStorage.removeItem(g);
+    }
+  } catch {}
+}
+
+/* ---- Statik kayıt defteri: ad ve şifre özeti çıkıştan sonra da kalır ---- */
+
+export const YEREL_HESAPLAR_KEY = "tinios-hesaplar";
+type YerelKayit = { name: string; salt: string; hash: string };
+
+function hesaplarOku(): Record<string, YerelKayit> {
+  try {
+    const v = JSON.parse(localStorage.getItem(YEREL_HESAPLAR_KEY) ?? "{}") as unknown;
+    return v && typeof v === "object" ? (v as Record<string, YerelKayit>) : {};
+  } catch {
+    return {};
+  }
+}
+function hesaplarYaz(m: Record<string, YerelKayit>): void {
+  try {
+    localStorage.setItem(YEREL_HESAPLAR_KEY, JSON.stringify(m));
+  } catch {}
+}
+
+/** SHA-256 özeti (tarayıcıda); subtle yoksa yerel basit özet. Yalnızca bu cihazda doğrulama içindir. */
+async function ozetle(metin: string): Promise<string> {
+  const subtle = globalThis.crypto?.subtle;
+  if (subtle) {
+    const buf = await subtle.digest("SHA-256", new TextEncoder().encode(metin));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < metin.length; i++) {
+    const c = metin.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+}
+
+const yeniSalt = () => `${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+
+export type HesapSonucu = { ok: true; name: string } | { ok: false; error: string };
+
+/** Statik kayıtta yeni hesabı deftere işler. Aynı e-posta ikinci kez kayıt olamaz. */
+export async function yerelKayitOl(name: string, email: string, password: string): Promise<HesapSonucu> {
+  const key = epostaAnahtar(email);
+  if (!key.includes("@")) return { ok: false, error: "Geçerli bir e-posta yazın." };
+  const m = hesaplarOku();
+  if (m[key]) return { ok: false, error: "Bu e-posta zaten kayıtlı. Giriş yap sekmesini kullanın." };
+  const salt = yeniSalt();
+  m[key] = { name: name.trim() || key.split("@")[0], salt, hash: await ozetle(`${salt}:${password}`) };
+  hesaplarYaz(m);
+  return { ok: true, name: m[key].name };
+}
+
+/**
+ * Statik girişte şifreyi defterdeki özetle doğrular; adını aynen döndürür.
+ * Eski sürümde defter olmadan açılmış oturum varsa ad korunarak deftere işlenir.
+ */
+export async function yerelGiris(email: string, password: string): Promise<HesapSonucu> {
+  const key = epostaAnahtar(email);
+  const kayit = hesaplarOku()[key];
+  if (kayit) {
+    const h = await ozetle(`${kayit.salt}:${password}`);
+    if (h !== kayit.hash) return { ok: false, error: "Şifre yanlış. Kayıt olurken kullandığınız şifreyi yazın." };
+    return { ok: true, name: kayit.name };
+  }
+  const aktif = yerelHesap();
+  if (aktif && !aktif.guest && epostaAnahtar(aktif.email) === key) {
+    const salt = yeniSalt();
+    const m = hesaplarOku();
+    m[key] = { name: aktif.name, salt, hash: await ozetle(`${salt}:${password}`) };
+    hesaplarYaz(m);
+    return { ok: true, name: aktif.name };
+  }
+  return { ok: false, error: "Bu e-posta bu tarayıcıda kayıtlı değil. Kayıt ol sekmesinden hesap oluşturun." };
+}

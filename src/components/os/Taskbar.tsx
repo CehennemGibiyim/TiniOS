@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { setVolume, stop, useAudio } from "@/lib/audio";
+import { yolda } from "@/lib/mode";
 import { fmt } from "@/lib/freq";
 import { Icon } from "../bits";
 import { AppIcon, APPS, PINNED } from "./apps";
@@ -14,6 +15,7 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
   const au = useAudio();
   const clock = useClock();
   const [volume, setOpen] = useState(false);
+  const [hesapAc, setHesapAc] = useState(false);
   const icons = [...PINNED, ...running.filter((id) => !PINNED.includes(id))];
   const btn = "grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/15";
 
@@ -55,6 +57,40 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
             <div className="absolute bottom-[54px] right-0 flex w-52 items-center gap-2 rounded-xl bg-[#0b1a12] p-3 shadow-xl ring-1 ring-white/15">
               <input type="range" min={0} max={1} step={0.01} value={au.volume} onChange={(e) => setVolume(+e.target.value)} aria-label="Ses düzeyi" className="min-w-0 flex-1" />
               <span className="w-9 text-right text-[12px] tabular-nums">%{Math.round(au.volume * 100)}</span>
+            </div>
+          )}
+        </div>
+        <div className="relative mr-1">
+          <button
+            type="button"
+            onClick={() => { setHesapAc((v) => !v); setOpen(false); }}
+            aria-expanded={hesapAc}
+            aria-label={`Hesap: ${os.account.name}`}
+            className={`flex h-10 items-center gap-2 rounded-full py-1 pl-1 pr-2 sm:pr-3 ${hesapAc ? "bg-white/20" : "bg-white/10 hover:bg-white/15"}`}
+          >
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-[13px] font-bold text-white ring-1 ring-white/30" aria-hidden="true">
+              {os.account.name.charAt(0).toLocaleUpperCase("tr")}
+            </span>
+            <span className="hidden max-w-28 truncate text-[13px] font-semibold sm:block">{os.account.name}</span>
+          </button>
+          {hesapAc && (
+            <div className="absolute bottom-[54px] right-0 w-64 rounded-xl bg-[#0b1a12] p-3 shadow-[0_16px_48px_rgb(0_0_0/0.5)] ring-1 ring-white/15" role="menu" aria-label="Hesap menüsü">
+              <p className="truncate text-[15px] font-bold">{os.account.name}</p>
+              <p className="mb-2 truncate text-[12px] text-white/70">
+                {os.account.guest ? "Misafir oturumu — verileriniz yalnızca bu tarayıcıda saklanır." : os.account.email}
+              </p>
+              {os.account.guest ? (
+                <a href={yolda("/giris")} className="btn w-full justify-center" role="menuitem">Giriş yap / Kayıt ol</a>
+              ) : (
+                <div className="grid gap-2">
+                  <button type="button" className="w-full rounded-lg bg-white/10 px-3 py-2 text-[14px] font-semibold text-white hover:bg-white/15" role="menuitem" onClick={() => { setHesapAc(false); os.open("ayarlar"); }}>
+                    Hesap ayarları
+                  </button>
+                  <button type="button" className="btn w-full justify-center" role="menuitem" onClick={() => void os.logout()}>
+                    Çıkış yap
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
