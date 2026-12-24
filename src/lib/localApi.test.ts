@@ -72,8 +72,10 @@ describe("statik yerel veri katmanı", () => {
     expect(Array.isArray(r.body.kin)).toBe(true);
   });
 
-  it("sunucu gerektiren uçlara açıklayıcı 503 döner", async () => {
-    const r = await j(await apiFetch("/api/yasam/dal?id=1"));
+  it("hâlâ sunucu gerektiren uçlara açıklayıcı 503 döner", async () => {
+    // Yaşam Ağacı (yasam/*) statikte tarayıcıdan doğrudan çalışır; altyazı
+    // çevirisi gibi gerçekten sunucu isteyen uçlar 503 kalır.
+    const r = await j(await apiFetch("/api/video/tr?provider=youtube&id=dQw4w9WgXcQ"));
     expect(r.status).toBe(503);
     expect(String(r.body.error)).toContain("yalnızca sunuculu sürümde");
   });

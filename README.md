@@ -145,7 +145,8 @@ GitHub Pages **sunucuzdur**: API uçları ve PostgreSQL çalışmaz. Bu yüzden 
 
 - Çekirdek arşiv ve belgesel kataloğu gömülü gelir; arşivde gezinme, ses modeli/saf ton, radyo, portre ve spektrogram aynen çalışır.
 - Kişisel veriler (not, favori, ölçüm, eklenen canlı/videolar) `localStorage`a yazılır; giriş de bu cihazda tutulan yerel bir hesaba dönüşür (çok cihazlı hesap senkronu yoktur).
-- Sunucu gerektiren özellikler (canlı tür verileri, atlas ölçümü, makale taraması, altyazı çevirisi, canlı video arama, medya aracısı) statik sürümde kapalıdır ve bunu açıklayan bir mesaj gösterir.
+- **Yaşam Ağacı statik sürümde de çalışır**: tarayıcı, CORS'a açık herkese açık API'lere (iNaturalist, GBIF, Wikidata, Wikipedia/Wikimedia Commons, Europe PMC) doğrudan gider (`src/lib/yasam-yerel.ts`); dal açma, bütün canlılarda arama, tür dosyası, küresel istatistikler ve makale taraması sunucusuzdur — tek gereken internet bağlantısıdır. Önbellek bellek içindedir (sunucudaki gibi veritabanında saklanmaz), atlas frekansları gömülü tohumdan eklenir.
+- Gerçekten sunucu isteyen özellikler (canlı atlas ölçüm kuyruğu, altyazı çevirisi, canlı video arama, medya aracısı) statik sürümde kapalıdır ve bunu açıklayan bir mesaj gösterir.
 - Atlasın önceden ölçülmüş 454 kaydı gömülü gelir.
 
 Yerelde statik derlemeyi denemek için (sunucu uçları derleme boyunca kenara alınır, sonra geri konur):
@@ -154,7 +155,7 @@ Yerelde statik derlemeyi denemek için (sunucu uçları derleme boyunca kenara a
 npm run build:statik   # NEXT_PUBLIC_TINIOS_BASE varsayılanı /TiniOS
 ```
 
-Tam özellikli sürüm (hesaplar, canlı veriler, ölçüm) için sunuculu dağıtımı kullanın.
+Tam özellikli sürüm (çok cihazlı hesaplar, yeni atlas ölçümleri, altyazı çevirisi) için sunuculu dağıtımı kullanın.
 
 ---
 

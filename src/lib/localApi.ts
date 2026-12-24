@@ -5,15 +5,19 @@ import { GROUPS } from "./groups";
 import { STATIK, STATIK_NOTU, yolda } from "./mode";
 import { makeSynth, PATTERNS } from "./synth";
 import type { Favorite, LibraryVideo, Measurement, Note, Organism, Provider, SpeciesVideos, VideoLang } from "./types";
+import { YasamHatasi, yasamAra, yasamDal, yasamIstatistik, yasamLiteratur, yasamTur } from "./yasam-yerel";
 
 /**
  * İstemci tarafı veri katmanı.
  *
  * Sunuculu sürümde bütün çağrılar `/api/...` uçlarına gider. Statik (GitHub Pages)
  * sürümde sunucu yoktur: çekirdek arşiv gömülü tohumdan gelir, kişisel kayıtlar
- * (not/favori/ölçüm/eklenen canlı ve video) localStorage'da tutulur ve sunucu
- * gerektiren uçlar açıklayıcı bir 503 yanıtı döner. Çağıran kod iki sürümde de
- * aynı `Response` nesnesini görür.
+ * (not/favori/ölçüm/eklenen canlı ve video) localStorage'da tutulur. Yaşam Ağacı
+ * ve literatür uçları (yasam/*, istatistik, literature) sunucusuz da çalışır:
+ * tarayıcı, CORS'a açık herkese açık API'lere (iNaturalist, GBIF, Wikipedia,
+ * Europe PMC) doğrudan gider (bkz. ./yasam-yerel). Gerçekten sunucu isteyen
+ * uçlar (canlı atlas ölçümü, canlı video arama, altyazı çevirisi) açıklayıcı
+ * bir 503 yanıtı döner. Çağıran kod iki sürümde de aynı `Response` nesnesini görür.
  */
 
 const K = {
@@ -128,6 +132,17 @@ async function canliVideolari(q: URLSearchParams): Promise<Response> {
   }));
   const data: SpeciesVideos = { title: o?.name ?? latinQ ?? slug ?? "Canlı", latin: o?.latin ?? latinQ, classId, matches, kin, sources };
   return json(data);
+}
+
+/** Dış API hatalarını sunucudaki `respond()` ile aynı gövdeye çevirir. */
+async function yasamYanıt(make: () => Promise<unknown>): Promise<Response> {
+  try {
+    return json(await make());
+  } catch (e) {
+    if (e instanceof YasamHatasi) return hata(e.message, e.status);
+    if ((e as Error)?.name === "AbortError") throw e;
+    return hata("Küresel veri tabanlarına ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.", 502);
+  }
 }
 
 async function yerelYanıt(url: string, init?: RequestInit): Promise<Response> {
@@ -272,6 +287,30 @@ async function yerelYanıt(url: string, init?: RequestInit): Promise<Response> {
   if (yol === "/api/atlas" && method === "GET" && !u.searchParams.get("group")) {
     const mod = (await import("@/data/atlas-seed.json")) as unknown as { default: { rows: unknown[] } };
     return json({ rows: mod.default.rows });
+  }
+  /* Yaşam Ağacı ve literatür: tarayıcıdan doğrudan herkese açık API'lere (sunucusuz). */
+  if (yol === "/api/yasam/dal" && method === "GET") {
+    const id = Number(u.searchParams.get("id"));
+    if (!Number.isInteger(id) || id < 1) return hata("Geçersiz dal.", 400);
+    return yasamYanıt(async () => yasamDal(id, init?.signal));
+  }
+  if (yol === "/api/yasam/ara" && method === "GET") {
+    const q = (u.searchParams.get("q") ?? "").trim().slice(0, 80);
+    if (q.length < 2) return json([]);
+    return yasamYanıt(async () => yasamAra(q, init?.signal));
+  }
+  if (yol === "/api/yasam/tur" && method === "GET") {
+    const id = Number(u.searchParams.get("id"));
+    const latin = (u.searchParams.get("latin") ?? "").replace(/[^\p{L}\s.'×-]/gu, "").trim().slice(0, 100);
+    const ref = Number.isInteger(id) && id > 0 ? { id } : latin.length >= 2 ? { latin } : null;
+    if (!ref) return hata("Tür belirtilmedi.", 400);
+    return yasamYanıt(async () => yasamTur(ref, init?.signal));
+  }
+  if (yol === "/api/istatistik" && method === "GET") {
+    return yasamYanıt(async () => yasamIstatistik(init?.signal));
+  }
+  if (yol === "/api/literature" && method === "GET") {
+    return yasamYanıt(async () => yasamLiteratur(u.searchParams.get("latin") ?? "", init?.signal));
   }
   return hata(STATIK_NOTU, 503);
 }
