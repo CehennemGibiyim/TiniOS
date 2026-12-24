@@ -1,8 +1,95 @@
 "use client";
+import { useEffect, useState, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
-import { yolda } from "@/lib/mode";
+import { STATIK, yolda } from "@/lib/mode";
 import { useOs, type Wallpaper } from "../os/context";
+
+type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
+
+/** Sunuculu hesapta şifre değiştirme ve açık oturumları yönetme. */
+function HesapGuvenligi() {
+  const os = useOs();
+  const [oturumlar, setOturumlar] = useState<OturumSatiri[] | null>(null);
+  const [hata, setHata] = useState<string | null>(null);
+  const [bilgi, setBilgi] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const yukle = () =>
+    os.api<{ sessions: OturumSatiri[] }>("/api/auth/oturumlar")
+      .then((d) => setOturumlar(d.sessions))
+      .catch((e: Error) => setHata(e.message));
+  useEffect(() => {
+    yukle();
+    // yalnızca ilk açılışta
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const degistir = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setHata(null);
+    setBilgi(null);
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    try {
+      await os.api("/api/auth/sifre-degistir", { method: "POST", body: JSON.stringify({ currentPassword: fd.get("mevcut"), newPassword: fd.get("yeni") }) });
+      (e.target as HTMLFormElement).reset();
+      setBilgi("Şifreniz değiştirildi. Başka cihazlardaki oturumlar kapatıldı.");
+      void yukle();
+    } catch (err) {
+      setHata((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const iptal = async (id: string) => {
+    setHata(null);
+    try {
+      await os.api("/api/auth/oturumlar", { method: "POST", body: JSON.stringify({ id }) });
+      void yukle();
+    } catch (err) {
+      setHata((err as Error).message);
+    }
+  };
+
+  return (
+    <div className="mt-5 grid gap-5 border-t border-line pt-4">
+      <form onSubmit={degistir} className="grid gap-3">
+        <h3 className="text-[15px] font-bold">Şifreyi değiştir</h3>
+        <div className="grid gap-3 @md:grid-cols-2">
+          <label className="grid gap-1 text-[13px] font-semibold">Mevcut şifre
+            <input name="mevcut" type="password" required autoComplete="current-password" maxLength={128} className="field" />
+          </label>
+          <label className="grid gap-1 text-[13px] font-semibold">Yeni şifre
+            <input name="yeni" type="password" required minLength={8} maxLength={128} autoComplete="new-password" className="field" />
+          </label>
+        </div>
+        {hata && <p role="alert" className="rounded-lg bg-[#fbdcd3] px-3 py-2 text-[13px] text-[#8b2209]">{hata}</p>}
+        {bilgi && <p role="status" className="rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{bilgi}</p>}
+        <div><button type="submit" disabled={busy} className="btn">{busy ? "Kaydediliyor…" : "Şifreyi değiştir"}</button></div>
+      </form>
+      <div>
+        <h3 className="text-[15px] font-bold">Açık oturumlar</h3>
+        {oturumlar === null && !hata ? (
+          <p className="mt-1 text-[13px] text-soft">Oturumlar yükleniyor…</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-line border-y border-line">
+            {(oturumlar ?? []).map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center gap-2 py-2">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-semibold">{o.userAgent || "Bilinmeyen cihaz"}{o.current ? " · Bu oturum" : ""}</span>
+                  <span className="block text-[12px] text-soft">{new Date(o.createdAt).toLocaleString("tr-TR")} · bitiş {new Date(o.expiresAt).toLocaleDateString("tr-TR")}</span>
+                </span>
+                {!o.current && <button type="button" className="btn btn-line" onClick={() => void iptal(o.id)}>İptal et</button>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export const WALLS: { id: Wallpaper; label: string }[] = [{ id: "orman", label: "Orman" }, { id: "okyanus", label: "Okyanus" }, { id: "mikro", label: "Mikro dünya" }, { id: "dalga", label: "Dalgalar" }];
 
@@ -36,6 +123,8 @@ export function Settings() {
           )}
         </div>
         {!os.account.guest && <p className="mt-2 text-[13px] text-soft">Notlarınız, favorileriniz ve ölçümleriniz hesabınızla birlikte saklanır; başka cihazdan da giriş yapabilirsiniz.</p>}
+        {!os.account.guest && !STATIK && <HesapGuvenligi />}
+        {STATIK && !os.account.guest && <p className="mt-2 text-[13px] text-soft">Statik sürümde şifre sunucuda tutulmadığından değiştirme ve oturum yönetimi yoktur.</p>}
       </section>
       <section>
         <h2 className="text-[17px] font-bold">Duvar kağıdı</h2>

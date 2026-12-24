@@ -49,6 +49,11 @@ CREATE TABLE IF NOT EXISTS "sessions" (
   "token_hash" text PRIMARY KEY NOT NULL, "user_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL, "expires_at" timestamp with time zone NOT NULL
 );
+ALTER TABLE "sessions" ADD COLUMN IF NOT EXISTS "user_agent" text;
+CREATE TABLE IF NOT EXISTS "password_resets" (
+  "token_hash" text PRIMARY KEY NOT NULL, "user_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "created_at" timestamp with time zone DEFAULT now() NOT NULL, "expires_at" timestamp with time zone NOT NULL
+);
 CREATE TABLE IF NOT EXISTS "api_cache" ("key" text PRIMARY KEY NOT NULL, "value" jsonb NOT NULL, "fetched_at" timestamp with time zone DEFAULT now() NOT NULL);`);
 
 /** İlk sürümün not ve favori tablolarındaki kayıtları yeni yapıya taşır. */
@@ -171,6 +176,9 @@ export async function workspaceOf(req: Request): Promise<string | null> {
 export const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
 export async function body(req: Request): Promise<Record<string, unknown>> {
+  // Büyük gövdeler bellekte şişirilmeden reddedilir (en büyük meşru gövde: fotoğraflı canlı/favori ~1 MB)
+  const len = Number(req.headers.get("content-length") ?? 0);
+  if (len > 2_000_000) return {};
   try {
     const j: unknown = await req.json();
     return j && typeof j === "object" ? (j as Record<string, unknown>) : {};

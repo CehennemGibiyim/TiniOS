@@ -165,7 +165,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
           <div className="relative aspect-[4/3] overflow-hidden rounded-lg" style={{ background: z?.tint ?? "#e6ece8" }}>
             {d.image && (view === "foto" || !d.portraitOk) ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={proxied(d.image)} alt={title} className="size-full object-cover" />
+              <img src={proxied(d.image)} alt={title} className="size-full object-cover" onError={() => setView("portre")} />
             ) : (
               <Portrait id={`dunya:${d.latin}:${Math.round(hz ?? 0)}`} image={image} hz={hz} on={au.key === playKey} label={title} />
             )}

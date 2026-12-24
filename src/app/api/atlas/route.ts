@@ -6,7 +6,7 @@ import { decodeAudio } from "@/lib/decode";
 import { respond, UA } from "@/lib/external";
 import { searchBand } from "@/lib/bands";
 import { allowedMedia } from "@/lib/media-hosts";
-import { body, ensureSeed, fail } from "@/lib/server";
+import { body, ensureSeed, fail, sessionUserOf } from "@/lib/server";
 import { inatSounds, soundingSpecies, taxonCard } from "@/lib/taxa";
 import { ATLAS_GROUPS } from "@/lib/groups";
 
@@ -15,12 +15,18 @@ export const dynamic = "force-dynamic";
 /** Veri kaynağını yormamak için bir günde işlenecek en çok tür */
 const DAILY_LIMIT = 4000;
 
+/** Ölçüm başlatmak pahalı dış çağrılar yapar; yalnızca girişli kullanıcılar tetikleyebilir. */
+const oturumGerekli = async (req: Request) =>
+  (await sessionUserOf(req).catch(() => null)) ? null : fail("Ölçüm başlatmak için giriş yapın.", 401);
+
 /** Parametresiz: bütün atlas. ?group=3&page=1: o sayfadaki henüz işlenmemiş türler. */
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
   await ensureSeed();
   const group = ATLAS_GROUPS.find((g) => g.id === Number(p.get("group")));
   if (!group) return Response.json({ rows: await db.select().from(atlas).orderBy(asc(atlas.peak)) });
+  const reddet = await oturumGerekli(req);
+  if (reddet) return reddet;
   const page = Math.min(200, Math.max(1, Number(p.get("page")) || 1));
   return respond(async () => {
     const s = await soundingSpecies(group.id, page);
@@ -33,6 +39,8 @@ export async function GET(req: Request) {
 
 /** Bir türün kayıtlarını indirir, ölçer ve atlasa yazar. */
 export async function POST(req: Request) {
+  const reddet = await oturumGerekli(req);
+  if (reddet) return reddet;
   const input = await body(req);
   const id = Number(input.taxonId);
   const group = ATLAS_GROUPS.find((g) => g.id === Number(input.group));

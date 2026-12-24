@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   const b = await body(req);
   const email = normalizeEmail(b.email);
   const password = typeof b.password === "string" ? b.password : "";
-  if (!email || !password) return fail("E-posta ve şifre gerekli.");
+  if (!email || !password || password.length > 128) return fail("E-posta ya da şifre hatalı.", 401);
   if (tooManyAttempts(`giris:${clientKey(req)}:${email}`)) return fail("Çok fazla deneme yapıldı. Bir süre sonra yeniden deneyin.", 429);
   try {
     await ensureSeed();
@@ -17,9 +17,9 @@ export async function POST(req: Request) {
     const ok = await verifyPassword(password, user?.passwordHash ?? (await dummyPasswordHash()));
     if (!user || !ok) return fail("E-posta ya da şifre hatalı.", 401);
     if (typeof b.guestWorkspace === "string") await migrateGuestWorkspace(b.guestWorkspace, user.id);
-    const token = await createSession(user.id);
+    const token = await createSession(user.id, req.headers.get("user-agent"));
     const res = Response.json({ user: publicUser(user) });
-    res.headers.set("set-cookie", sessionCookie(token));
+    res.headers.set("set-cookie", sessionCookie(token, req));
     return res;
   } catch (e) {
     console.error("giris", e);

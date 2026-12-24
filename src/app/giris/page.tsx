@@ -37,7 +37,7 @@ function Icerik() {
         })}
       </svg>
       <div className="relative flex w-full justify-center py-6">
-        <LoginForm next={next} />
+        <LoginForm next={next} resetToken={params.get("sifirla")?.slice(0, 200) ?? null} />
       </div>
       <p className="absolute inset-x-0 bottom-3 px-4 text-center text-[12px] text-white/70">
         Ağaçtan karıncaya, bakteriden balinaya canlıların frekanslarını dinleyin, ölçün ve araştırın.

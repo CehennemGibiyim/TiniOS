@@ -38,9 +38,11 @@ Site bir **giriş sayfasıyla** açılır (`/giris`): ana sayfa oturumsuz ziyare
 - **Misafir olarak gez** — hesap açmadan keşif. Misafir verisi tarayıcıya bağlıdır; giriş/kayıt anında misafirin not, favori, ölçüm, eklediği canlı ve videoları hesabına **taşınır**.
 - Hesabın çalışma alanı (`kullanici-N`) yalnızca oturumdan üretilir; istemci bunu taklit edemez. Eskiden herkesin `x-workspace` başlığıyla her alanı okuyup silebilmesi bu yüzden kapatıldı.
 - Çıkış: Başlat menüsü ya da **Ayarlar → Hesap**.
+- **Şifremi unuttum** — e-postaya 1 saat geçerli, tek kullanımlık bağlantı gönderilir (Resend; bkz. ortam değişkenleri). Bağlantı şifreyi sıfırlar ve bütün oturumları düşürür.
+- **Şifre değiştirme / oturumlar** — Ayarlar → Hesap bölümünden şifre değiştirilebilir (diğer oturumlar kapatılır) ve açık oturumlar cihaz bilgisiyle listelenip tek tek iptal edilebilir.
 - GitHub Pages statik sürümünde sunucu olmadığından hesap yalnızca o tarayıcıda saklanır (bkz. aşağıdaki statik sürüm notu).
 
-Yeni uçlar: `POST /api/auth/kayit`, `POST /api/auth/giris`, `POST /api/auth/cikis`, `POST /api/auth/misafir`, `GET /api/auth/oturum`.
+Yeni uçlar: `POST /api/auth/kayit`, `POST /api/auth/giris`, `POST /api/auth/cikis`, `POST /api/auth/misafir`, `GET /api/auth/oturum`, `POST /api/auth/sifremi-unuttum`, `POST /api/auth/sifre-sifirla`, `POST /api/auth/sifre-degistir`, `GET+POST /api/auth/oturumlar`.
 
 ## Kurulum
 
@@ -74,6 +76,8 @@ DATABASE_URL=postgresql://kullanici:sifre@localhost:5432/tinios npx drizzle-kit 
 | `DEEPL_API_KEY` | Hayır | Altyazı çevirisi (önerilir) |
 | `GOOGLE_TRANSLATE_KEY` | Hayır | DeepL yoksa çeviri |
 | `MYMEMORY_EMAIL` | Hayır | Anahtarsız çeviri kotasını 5.000 → 50.000 karakter/gün büyütür |
+| `RESEND_API_KEY` | Hayır | Şifre sıfırlama e-postası (Resend). Yoksa üretimde sıfırlama kapalıdır; geliştirmede bağlantı konsola yazılır |
+| `AUTH_FROM_EMAIL` | Hayır | Sıfırlama e-postasının gönderen adresi (Resend'de doğrulanmış olmalı) |
 
 Tüm anahtarlar `.env.example` içinde açıklamalıdır. **`.env` git'e girmez.**
 
@@ -84,7 +88,7 @@ Tüm anahtarlar `.env.example` içinde açıklamalıdır. **`.env` git'e girmez.
 ```
 src/
 ├── app/               # Sayfalar ve API uçları (App Router)
-│   ├── api/           # 26 uç: kimlik (giriş/kayıt/çıkış/misafir), canlı arama, ölçüm, belgesel, çeviri…
+│   ├── api/           # 30+ uç: kimlik (giriş/kayıt/şifre sıfırlama/oturumlar), canlı arama, ölçüm, belgesel, çeviri…
 │   └── page.tsx       # İşletim sistemi kabuğu
 ├── components/
 │   ├── os/            # Masaüstü: pencere, görev çubuğu, Başlat, açılış
@@ -117,7 +121,7 @@ src/
 | **Pexels** | Duvar kâğıtları ve temsili grup videoları |
 | **MyMemory · DeepL · Google** | Altyazı çevirisi |
 
-Fotoğraf, ses ve videoların **lisansı her öğenin yanında** yazar (CC BY, CC BY-SA, kamu malı vb.). Yerel kayıtlar `public/ses/`, fotoğraflar `public/canlilar/`, duvar kâğıtları `public/duvar/` altındadır. Duvar kâğıtları (*orman*, *okyanus*, *mikro*) depoda hazırdır. **Ancak canlı fotoğrafları ve ses kayıtları (`/canlilar/`, `/ses/`) bu depoya hiç eklenmemiştir** — `npm run medya:kontrol` eksik 127 dosyayı listeler. Dosyalar yokken uygulama kırık görsel/ses göstermez (portre çizgisel desene, kayıt ses modeline döner); dosyaları `src/data/media.json` içindeki lisanslı kaynak sayfalarından indirip `public/` altına koymanız yeterlidir.
+Fotoğraf, ses ve videoların **lisansı her öğenin yanında** yazar (CC BY, CC BY-SA, kamu malı vb.). Yerel kayıtlar `public/ses/`, fotoğraflar `public/canlilar/`, duvar kâğıtları `public/duvar/` altındadır. Duvar kâğıtları (*orman*, *okyanus*, *mikro*) depoda hazırdır. **Ancak canlı fotoğrafları ve ses kayıtları (`/canlilar/`, `/ses/`) bu depoya hiç eklenmemiştir** — `npm run medya:kontrol` eksik 127 dosyayı listeler. Dosyalar yokken uygulama kırık görsel/ses göstermez (portre çizgisel desene, kayıt ses modeline döner); `npm run medya:indir` dosyaları `src/data/media.json` içindeki Wikimedia Commons kaynaklarından `public/` altına indirir (`--dry-run` yalnızca listeler).
 
 Belgesellerin **bilimsel doğruluğu tek tek incelenmemiştir**; katalog elle seçildi, yalnızca oynatılabilir olduğu denetlendi.
 
