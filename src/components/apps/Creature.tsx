@@ -4,7 +4,7 @@ import type { Organism, SoundKind } from "@/lib/types";
 import { fmt, fmtRange, heardNote, hzParts, SIGNALS, stretch, ZONES, zoneOf } from "@/lib/freq";
 import { getBuffer, playOrganism, stop, useAudio } from "@/lib/audio";
 import { EFFECT, Evidence, Icon, Seg } from "../bits";
-import { yolda } from "@/lib/mode";
+import { useResolvedImage } from "@/lib/medya-remote";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { useOs } from "../os/context";
@@ -20,6 +20,8 @@ export function Creature({ o }: { o: Organism }) {
   const playing = au.key === `${kind}:${o.slug}`;
   const sounding = !!au.key?.endsWith(`:${o.slug}`);
   const [num, unit] = hzParts(o.peak);
+  // Yerel fotoğraf dosyası yoksa aynı canlının fotoğrafı kaynağından getirilir.
+  const foto = useResolvedImage(o.image, o.imagePage, o.name);
   const kinds: { id: SoundKind; label: string }[] = [...(o.recording ? [{ id: "kayit" as const, label: "Gerçek kayıt" }] : []), { id: "model", label: "Ses modeli" }, { id: "ton", label: "Saf ton" }];
 
   return (
@@ -38,11 +40,11 @@ export function Creature({ o }: { o: Organism }) {
       <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
         <figure>
           <div className="relative aspect-[4/3] overflow-hidden rounded-lg" style={{ background: z.tint }}>
-            {view === "portre" || !o.image ? (
-              <Portrait id={o.slug} image={o.image ? yolda(o.image) : null} hz={o.peak} on={sounding} label={o.name} />
+            {view === "portre" || !o.image || foto.broken ? (
+              <Portrait id={o.slug} image={foto.src} hz={o.peak} on={sounding} label={o.name} />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={yolda(o.image)} alt={o.name} className="size-full object-cover" onError={() => setView("portre")} />
+              <img src={foto.src ?? undefined} alt={o.name} className="size-full object-cover" onError={foto.onError} />
             )}
           </div>
           <figcaption className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">

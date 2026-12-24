@@ -3,8 +3,10 @@
  * Eksik yerel medya dosyalarını lisanslı kaynaklarından indirir.
  *
  * Kaynak: src/data/media.json içindeki her öğenin `imagePage` / `recording.page`
- * (Wikimedia Commons dosya sayfası) alanı. Dosyalar doğrudan Commons API ile
- * çözülüp `public/` altındaki başvurulan yollara yazılır.
+ * alanı (Wikimedia Commons dosya sayfası, Pexels fotoğrafı ya da iNaturalist
+ * taksonu). Dosyalar kaynak API'leriyle çözülüp (Commons görselleri 1024 px
+ * küçük resim olarak) `public/` altındaki başvurulan yollara yazılır.
+ * GitHub'da tek tıkla: Actions → "Medyayı getir" iş akışı.
  *
  * Kullanım:
  *   npm run medya:indir              indirir (var olanlar atlanır)
@@ -37,9 +39,9 @@ function commonsTitle(page) {
 }
 
 const resolved = new Map();
-async function resolve(title) {
+async function resolveCommons(title) {
   if (resolved.has(title)) return resolved.get(title);
-  const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url%7Csize%7Cmime&titles=${encodeURIComponent(title)}`;
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url%7Csize%7Cmime&iiurlwidth=1024&titles=${encodeURIComponent(title)}`;
   const r = await fetch(url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error(`Commons API ${r.status}`);
   const d = await r.json();
@@ -48,6 +50,29 @@ async function resolve(title) {
   if (!info?.url) throw new Error("dosya bilgisi bulunamadı");
   resolved.set(title, info);
   return info;
+}
+
+/** Kaynak sayfasını indirilecek adrese çevirir: {url, mime}. */
+async function resolveJob(local, page) {
+  const pexelsId = page.match(/pexels\.com\//) ? page.match(/-(\d+)\/?$/)?.[1] ?? page.match(/\/(\d+)\/?$/)?.[1] : null;
+  if (pexelsId) {
+    return { url: `https://images.pexels.com/photos/${pexelsId}/pexels-photo-${pexelsId}.jpeg?auto=compress&cs=tinysrgb&w=1024`, mime: "image/jpeg" };
+  }
+  const inatId = page.match(/inaturalist\.org\/taxa\/(\d+)/)?.[1];
+  if (inatId) {
+    const r = await fetch(`https://api.inaturalist.org/v1/taxa/${inatId}`, { headers: { "user-agent": UA, accept: "application/json" }, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(`iNaturalist API ${r.status}`);
+    const photo = (await r.json())?.results?.[0]?.default_photo;
+    if (!photo) throw new Error("takson fotoğrafı bulunamadı");
+    const url = local.endsWith("-k.jpg") ? (photo.square_url ?? photo.url) : (photo.large_url ?? photo.medium_url ?? photo.url);
+    if (!url) throw new Error("takson fotoğrafı bulunamadı");
+    return { url, mime: "image/jpeg" };
+  }
+  const title = commonsTitle(page);
+  if (!title) throw new Error("tanınmayan kaynak sayfası");
+  const info = await resolveCommons(title);
+  const gorsel = local.startsWith("/canlilar") && info.thumburl;
+  return { url: gorsel ? info.thumburl : info.url, mime: gorsel ? "image/jpeg" : info.mime };
 }
 
 const MIME_EXT = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "audio/ogg": ".ogg", "audio/mpeg": ".mp3", "audio/mp4": ".m4a" };
@@ -66,22 +91,18 @@ for (const [local, page] of list) {
     console.log(`${existsSync(hedef) ? "var  " : "eksik"} ${local}  <-  ${title ?? page}`);
     continue;
   }
-  if (!title) {
-    console.error(`atlandı (Commons sayfası değil): ${local} <- ${page}`);
-    hatali++;
-    continue;
-  }
   try {
-    const info = await resolve(title);
-    if (info.size > 30_000_000) throw new Error(`${(info.size / 1e6).toFixed(1)} MB çok büyük`);
+    const info = await resolveJob(local, page);
     const beklenen = MIME_EXT[info.mime];
     if (beklenen && !local.toLowerCase().endsWith(beklenen)) {
       console.warn(`uyarı: ${local} uzantısı ${beklenen} değil (kaynak ${info.mime}); tarayıcı içeriğe bakarak açar`);
     }
     const r = await fetch(info.url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(60000) });
     if (!r.ok) throw new Error(`indirme ${r.status}`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 30_000_000) throw new Error(`${(buf.length / 1e6).toFixed(1)} MB çok büyük`);
     mkdirSync(dirname(hedef), { recursive: true });
-    writeFileSync(hedef, Buffer.from(await r.arrayBuffer()));
+    writeFileSync(hedef, buf);
     indirildi++;
   } catch (e) {
     console.error(`hata ${local}: ${e.message}`);

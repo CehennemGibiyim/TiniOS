@@ -89,7 +89,7 @@ export function Atlas() {
   const play = (r: Row) => {
     const key = `dunya:${r.sound!.url}`;
     if (au.key === key) return stop();
-    void playBuffer(key, r.name ?? r.latin, r.peak, () => loadUrl(proxied(r.sound!.url)));
+    void playBuffer(key, r.name ?? r.latin, r.peak, () => loadUrl(proxied(r.sound!.url)), 1, proxied(r.sound!.url));
   };
   const open = (r: Row) => os.show({ kind: "dunya", id: r.taxonId, label: r.name ?? r.latin });
 

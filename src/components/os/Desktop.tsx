@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { count, short, ZONES, zoneOf } from "@/lib/freq";
+import { useResolvedImage } from "@/lib/medya-remote";
 import { Icon } from "../bits";
 import { yolda } from "@/lib/mode";
 import { AppIcon, APPS, DESKTOP } from "./apps";
@@ -32,6 +33,7 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
   }, [loadStats]);
   const glass = "rounded-2xl bg-[#0b1a12]/75 text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md";
   const playing = today && au.key?.endsWith(`:${today.slug}`);
+  const todayFoto = useResolvedImage(today?.image ?? null, today?.imagePage, today?.name ?? "");
 
   return (
     <div
@@ -68,9 +70,9 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
         {today && (
           <div className={`${glass} overflow-hidden`}>
             <button type="button" onClick={() => os.show({ kind: "arsiv", slug: today.slug })} className="block w-full text-left">
-              {today.image && (
+              {todayFoto.src && !todayFoto.broken && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={yolda(today.image)} alt="" className="h-36 w-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                <img src={todayFoto.src} alt="" className="h-36 w-full object-cover" onError={todayFoto.onError} />
               )}
               <span className="block px-4 pt-3 text-[12px] text-white/80">Bugünün canlısı</span>
               <span className="block px-4 text-[18px] font-bold leading-tight">{today.name}</span>

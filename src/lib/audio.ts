@@ -1,7 +1,8 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { Organism, SoundKind } from "./types";
-import { yolda } from "./mode";
+import { STATIK, yolda } from "./mode";
+import { sesYedegi } from "./medya-remote";
 import { audibleShift, renderSynth } from "./synth";
 
 /** key: "kayit:slug" | "model:slug" | "ton:slug" | "dunya:url" | "radyo" */
@@ -27,6 +28,7 @@ let ctx: AudioContext | null = null;
 let master: GainNode;
 let analyser: AnalyserNode;
 let stopCurrent: (() => void) | null = null;
+let htmlAudio: HTMLAudioElement | null = null;
 let osc: { node: OscillatorNode; gain: GainNode } | null = null;
 let startedAt = 0;
 let duration = 0;
@@ -62,11 +64,32 @@ function memo(key: string, make: () => Promise<AudioBuffer>) {
   return p;
 }
 export const decode = (data: ArrayBuffer) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
+
+/**
+ * Kaydı çözer. Önce verilen adres (yerel dosya ya da aracı), olmazsa aynı
+ * kaydın Wikimedia Commons'taki gerçek dosyası denenir — yerel `/ses/...`
+ * dosyaları depoda yokken de kayıt çalınır. Biçim çözümlenemezse sıradaki
+ * adaya geçilir.
+ */
 export const loadUrl = (url: string) =>
   memo(url, async () => {
-    const res = await fetch(yolda(url));
-    if (!res.ok) throw new Error("Kayıt indirilemedi");
-    return decode(await res.arrayBuffer());
+    const adaylar = [yolda(url)];
+    const uzak = sesYedegi(url);
+    if (uzak) {
+      if (!STATIK) adaylar.push(yolda(`/api/medya?u=${encodeURIComponent(uzak)}`));
+      adaylar.push(uzak);
+    }
+    let sonHata: unknown = null;
+    for (const a of [...new Set(adaylar)]) {
+      try {
+        const res = await fetch(a);
+        if (!res.ok) continue;
+        return await decode(await res.arrayBuffer());
+      } catch (e) {
+        sonHata = e;
+      }
+    }
+    throw sonHata ?? new Error("Kayıt indirilemedi");
   });
 
 /** Kayıt ya da model tamponu; spektrogram da aynı tamponu okur. */
@@ -108,11 +131,13 @@ export function stop() {
   token++;
   stopCurrent?.();
   stopCurrent = null;
+  htmlAudio?.pause();
+  htmlAudio = null;
   osc = null;
   set({ key: null, hz: null, loading: false, label: "" });
 }
 
-export async function playBuffer(key: string, label: string, hz: number | null, load: () => Promise<AudioBuffer>, speed = 1) {
+export async function playBuffer(key: string, label: string, hz: number | null, load: () => Promise<AudioBuffer>, speed = 1, fallbackUrl?: string) {
   stop();
   const mine = token;
   const c = context();
@@ -133,7 +158,31 @@ export async function playBuffer(key: string, label: string, hz: number | null, 
     stopCurrent = () => fadeOut(c, g, src);
     set({ loading: false });
   } catch {
-    if (mine === token) set({ key: null, hz: null, loading: false, error: "Bu ses açılamadı. Tarayıcınız dosya biçimini desteklemiyor ya da bağlantı kesildi." });
+    if (mine !== token) return;
+    // Tarayıcı biçimi çözümleyemedi (ör. Ogg) ya da kayıt indirilemedi:
+    // kayıt yine de HTMLAudio ile çalınır; yalnızca ölçüm/spektrogram yapılamaz.
+    let caldi = false;
+    if (fallbackUrl) {
+      try {
+        htmlAudio = new Audio(fallbackUrl);
+        htmlAudio.loop = true;
+        htmlAudio.playbackRate = speed;
+        await htmlAudio.play();
+        if (mine !== token) {
+          htmlAudio.pause();
+          return;
+        }
+        duration = htmlAudio.duration || 0;
+        stopCurrent = () => htmlAudio?.pause();
+        caldi = true;
+      } catch {
+        caldi = false;
+      }
+    }
+    if (mine === token) {
+      if (caldi) set({ loading: false, error: null });
+      else set({ key: null, hz: null, loading: false, error: "Bu ses açılamadı. Kayıt bulunamadı ya da tarayıcınız bu biçimi desteklemiyor. “Ses modeli” sekmesinden model sesi dinleyebilirsiniz." });
+    }
   }
 }
 
@@ -170,7 +219,13 @@ export function sweep(hz: number) {
 
 export function playOrganism(o: Organism, kind: SoundKind = o.recording ? "kayit" : "model") {
   if (kind === "ton") return playTone(o.peak, `ton:${o.slug}`, o.name);
-  void playBuffer(`${kind}:${o.slug}`, o.name, o.peak, () => getBuffer(o, kind), kind === "kayit" ? (o.recording?.rate ?? 1) : 1);
+  const yedek =
+    kind === "kayit" && o.recording
+      ? STATIK
+        ? (sesYedegi(o.recording.url) ?? yolda(o.recording.url))
+        : yolda(o.recording.url)
+      : undefined;
+  void playBuffer(`${kind}:${o.slug}`, o.name, o.peak, () => getBuffer(o, kind), kind === "kayit" ? (o.recording?.rate ?? 1) : 1, yedek);
 }
 
 export function setVolume(v: number) {

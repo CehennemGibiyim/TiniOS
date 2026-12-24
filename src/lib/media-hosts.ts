@@ -7,6 +7,7 @@ export const MEDIA_HOSTS = new Set([
   "xeno-canto.org",
   "www.xeno-canto.org",
   "upload.wikimedia.org",
+  "commons.wikimedia.org",
   "videos.pexels.com",
   "images.pexels.com",
 ]);

@@ -1,0 +1,39 @@
+name: Medyayı getir (elle çalıştırılır)
+
+# Çekirdek arşivin fotoğraf ve ses dosyalarını lisanslı kaynaklarından
+# (Wikimedia Commons, Pexels, iNaturalist) indirip public/canlilar ve
+# public/ses altına yazar ve main'e işler. Actions sekmesinden tek tıkla
+# çalıştırılır. Dosyalar yokken uygulama zaten kaynaklardan uzak yedekle
+# çalışır; bu iş akışı yerel kopyaları depoya kalıcı getirir.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: medya-getir
+  cancel-in-progress: false
+
+jobs:
+  getir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Medya dosyalarını indir
+        run: npm run medya:indir
+      - name: Değişiklikleri main'e işle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/canlilar public/ses
+          if git diff --cached --quiet; then
+            echo "İndirilecek yeni dosya yok."
+          else
+            git commit -m "Medya dosyalarını getir (Commons/Pexels/iNaturalist)"
+            git push
+          fi

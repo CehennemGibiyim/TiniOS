@@ -572,5 +572,40 @@
   "imageCredit": "Yapay zekâ temsili görsel · TınıOS",
   "imagePage": null,
   "recording": null
+ },
+ "tavsan": {
+  "image": null,
+  "thumb": null,
+  "imageCredit": null,
+  "imagePage": "https://tr.wikipedia.org/wiki/Tav%C5%9Fan",
+  "recording": null
+ },
+ "tavuk": {
+  "image": null,
+  "thumb": null,
+  "imageCredit": null,
+  "imagePage": "https://tr.wikipedia.org/wiki/Tavuk",
+  "recording": null
+ },
+ "muhabbet-kusu": {
+  "image": null,
+  "thumb": null,
+  "imageCredit": null,
+  "imagePage": "https://tr.wikipedia.org/wiki/Muhabbet%20ku%C5%9Fu",
+  "recording": null
+ },
+ "suriye-hamsteri": {
+  "image": null,
+  "thumb": null,
+  "imageCredit": null,
+  "imagePage": "https://tr.wikipedia.org/wiki/Suriye%20hamsteri",
+  "recording": null
+ },
+ "japon-baligi": {
+  "image": null,
+  "thumb": null,
+  "imageCredit": null,
+  "imagePage": "https://tr.wikipedia.org/wiki/Japon%20bal%C4%B1%C4%9F%C4%B1",
+  "recording": null
  }
 }

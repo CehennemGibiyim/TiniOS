@@ -9,7 +9,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 ## Özellikler
 
 ### Frekans atlası
-- **51 canlı** için elle işlenmiş, kaynak bağlantıları verilmiş frekans dosyası: yarasa, yunus, fil, balina, arı, karınca, termit, bakteri, maya, bitki ve daha fazlası.
+- **56 canlı** için elle işlenmiş, kaynak bağlantıları verilmiş frekans dosyası: yarasa, yunus, fil, balina, arı, karınca, termit, bakteri, maya, bitki ve daha fazlası. Arşiv grupları: Memeli, **Evcil Hayvan**, Kuş, Böcek, **Eklembacaklı**, Amfibi, Sürüngen, **Balık**, Deniz canlısı, Bitki, Mantar, Mikroorganizma.
 - **454 tür** için gönüllü saha kayıtlarından sunucuda yapılan otomatik ölçüm (Frekans Atlası).
 - Ölçüm, kaydın her anında uğultudan ayrışan baskın sesi bulur; arka plandan ayrışmayan türler haritaya alınmaz.
 
@@ -17,6 +17,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - İnsan kulağı 20 Hz – 20 kHz aralığındadır. Bu aralığın altı (infrases) ve üstü (ultrases) için perde düşürülerek/kaldırılarak önizleme yapılır.
 - Üç ses kaynağı: **gerçek alan kaydı**, **bilgisayar modeli** ve **saf ton**. Bir canlının sesi yoksa uydurma kayıt üretilmez.
 - Frekans Radyosu 7 Hz – 1,3 MHz arasında serbest dolaşım; Dinleme İstasyonu mikrofonla veya ses dosyasıyla ölçüm yapar.
+- **Hayvan Dili** uygulaması (masaüstü simgesi): konuşmanızı seçtiğiniz hayvanın frekans aralığına perde taşıyarak dinletir; hayvanınızın sesini 5 saniye dinleyip mırlama/havlama/miyav/ötüş gibi kalıpları olasılıksal olarak yorumlar; dinle-tahmin et ve ses taklidi puanlamalı dil alıştırmaları sunar. Bunlar perde+ritim temelli eğitsel çıkarımlardır, gerçek çeviri değildir.
 
 ### Belgesel arşivi
 - **168 belgesel, 18 sınıf**: memeliler, kuşlar, böcekler, bitkiler, mantarlar, bakteriler, tek hücreliler ve daha fazlası.
@@ -121,7 +122,7 @@ src/
 | **Pexels** | Duvar kâğıtları ve temsili grup videoları |
 | **MyMemory · DeepL · Google** | Altyazı çevirisi |
 
-Fotoğraf, ses ve videoların **lisansı her öğenin yanında** yazar (CC BY, CC BY-SA, kamu malı vb.). Yerel kayıtlar `public/ses/`, fotoğraflar `public/canlilar/`, duvar kâğıtları `public/duvar/` altındadır. Duvar kâğıtları (*orman*, *okyanus*, *mikro*) depoda hazırdır. **Ancak canlı fotoğrafları ve ses kayıtları (`/canlilar/`, `/ses/`) bu depoya hiç eklenmemiştir** — `npm run medya:kontrol` eksik 127 dosyayı listeler. Dosyalar yokken uygulama kırık görsel/ses göstermez (portre çizgisel desene, kayıt ses modeline döner); `npm run medya:indir` dosyaları `src/data/media.json` içindeki Wikimedia Commons kaynaklarından `public/` altına indirir (`--dry-run` yalnızca listeler).
+Fotoğraf, ses ve videoların **lisansı her öğenin yanında** yazar (CC BY, CC BY-SA, kamu malı vb.). Yerel kayıtlar `public/ses/`, fotoğraflar `public/canlilar/`, duvar kâğıtları `public/duvar/` altındadır. Duvar kâğıtları (*orman*, *okyanus*, *mikro*) depoda hazırdır. Canlı fotoğrafları ve ses kayıtları (`/canlilar/`, `/ses/`) depoda **yerel dosya olarak bulunmasa da** uygulama bunları kaynağından getirir: görsel yüklenemezse Wikimedia Commons/Pexels/iNaturalist'teki gerçek fotoğraf (yoksa Vikipedi görseli) gösterilir; ses kaydı yerel dosyada yoksa Commons'taki gerçek kayıt çözülür (tarayıcı biçimi çözümleyemiyorsa HTMLAudio ile yine de çalınır). Yerel kopyaları depoya kalıcı getirmek için **Actions → "Medyayı getir"** iş akışını tek tıkla çalıştırın ya da yerelde `npm run medya:indir` (`--dry-run` yalnızca listeler; Commons görselleri 1024 px küçük resim olarak iner). `npm run medya:kontrol` eksik yerel dosyaları listeler.
 
 Belgesellerin **bilimsel doğruluğu tek tek incelenmemiştir**; katalog elle seçildi, yalnızca oynatılabilir olduğu denetlendi.
 

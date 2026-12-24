@@ -1,4 +1,4 @@
-export const GROUPS = ["Memeli", "Kuş", "Böcek", "Amfibi", "Sürüngen", "Deniz canlısı", "Bitki", "Mantar", "Mikroorganizma"] as const;
+export const GROUPS = ["Memeli", "Evcil Hayvan", "Kuş", "Böcek", "Eklembacaklı", "Amfibi", "Sürüngen", "Balık", "Deniz canlısı", "Bitki", "Mantar", "Mikroorganizma"] as const;
 
 /** Atlasta topluca işlenebilen gruplar (iNaturalist kimlikleri). Bitki ve mantar kayıtları ortam sesi olduğu için yok. */
 export const ATLAS_GROUPS = [

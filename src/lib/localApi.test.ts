@@ -29,11 +29,11 @@ const j = async (r: Response) => ({ status: r.status, body: (await r.json()) as 
 
 describe("statik yerel veri katmanı", () => {
   it("gömülü çekirdek arşivi sunar", async () => {
-    expect(tumCanlilar().length).toBe(51);
+    expect(tumCanlilar().length).toBe(56);
     const ws = await j(await apiFetch("/api/workspace"));
     expect(ws.status).toBe(200);
     expect(Array.isArray(ws.body.organisms)).toBe(true);
-    expect((ws.body.organisms as unknown[]).length).toBe(51);
+    expect((ws.body.organisms as unknown[]).length).toBe(56);
     expect(ws.body.notes).toEqual([]);
   });
 
