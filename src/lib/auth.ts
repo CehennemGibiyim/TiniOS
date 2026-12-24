@@ -114,13 +114,6 @@ export const findUserByEmail = async (email: string) => {
   return u ?? null;
 };
 
-/** Açık yönlendirme (open redirect) engeli: yalnızca site içi yollar kabul edilir. */
-export function safeNext(v: unknown): string {
-  if (typeof v !== "string") return "/";
-  const s = v.trim();
-  return s.startsWith("/") && !s.startsWith("//") && !s.includes("\\") ? s : "/";
-}
-
 /** İstek adresi (varsa ilk vekil adresi) — hız sınırının anahtarı. */
 export function clientKey(req: Request): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "bilinmiyor";

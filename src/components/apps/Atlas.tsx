@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/localApi";
 import { useEffect, useRef, useState } from "react";
 import { playBuffer, loadUrl, stop, useAudio } from "@/lib/audio";
 import { count, fmt, toHz, toPos, ZONES, zoneOf } from "@/lib/freq";
@@ -22,7 +23,7 @@ export function Atlas() {
 
   useEffect(() => {
     let dead = false;
-    fetch("/api/atlas")
+    apiFetch("/api/atlas")
       .then((r) => r.json())
       .then((d) => !dead && setRows(d.rows))
       .catch(() => !dead && setMessage("Atlas yüklenemedi."));
@@ -40,7 +41,7 @@ export function Atlas() {
     /** İstek sınırında bir dakika bekleyip yeniden dener. */
     const call = async (url: string, init?: RequestInit) => {
       for (;;) {
-        const res = await fetch(url, init);
+        const res = await apiFetch(url, init);
         if (res.status !== 429 || alive.current !== mine) return res;
         setRun((r) => r && { ...r, current: "iNaturalist istek sınırı: 60 saniye bekleniyor" });
         setMessage("Veri kaynağının istek sınırına gelindi. Bir dakika sonra kendiliğinden sürecek.");

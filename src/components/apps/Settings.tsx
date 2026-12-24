@@ -1,6 +1,7 @@
 "use client";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
+import { yolda } from "@/lib/mode";
 import { useOs, type Wallpaper } from "../os/context";
 
 export const WALLS: { id: Wallpaper; label: string }[] = [{ id: "orman", label: "Orman" }, { id: "okyanus", label: "Okyanus" }, { id: "mikro", label: "Mikro dünya" }, { id: "dalga", label: "Dalgalar" }];
@@ -29,7 +30,7 @@ export function Settings() {
             </span>
           </span>
           {os.account.guest ? (
-            <a className="btn" href="/giris">Giriş yap / Kayıt ol</a>
+            <a className="btn" href={yolda("/giris")}>Giriş yap / Kayıt ol</a>
           ) : (
             <button type="button" className="btn btn-line" onClick={() => void os.logout()}>Çıkış yap</button>
           )}
@@ -41,7 +42,7 @@ export function Settings() {
         <div className="mt-2 grid grid-cols-2 gap-2 @md:grid-cols-4">
           {WALLS.map((w) => (
             <button key={w.id} type="button" aria-pressed={os.settings.wallpaper === w.id} onClick={() => os.setSettings({ wallpaper: w.id })} className={`overflow-hidden rounded-lg text-left ring-offset-2 ${os.settings.wallpaper === w.id ? "ring-2 ring-needle" : "ring-1 ring-line"}`}>
-              <span className="block aspect-video bg-desk bg-cover bg-center" style={w.id === "dalga" ? { backgroundImage: "repeating-radial-gradient(circle at 50% 160%, transparent 0 9px, #2e6f55 9px 11px)" } : { backgroundImage: `url(/duvar/${w.id}-k.jpg)` }} />
+              <span className="block aspect-video bg-desk bg-cover bg-center" style={w.id === "dalga" ? { backgroundImage: "repeating-radial-gradient(circle at 50% 160%, transparent 0 9px, #2e6f55 9px 11px)" } : { backgroundImage: `url(${yolda(`/duvar/${w.id}.jpg`)})` }} />
               <span className="block px-2 py-1 text-[13px] font-semibold">{w.label}</span>
             </button>
           ))}

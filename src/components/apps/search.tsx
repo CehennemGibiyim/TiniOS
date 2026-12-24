@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/localApi";
 import { useEffect, useState } from "react";
 import type { Organism, TaxonLite } from "@/lib/types";
 import { fmt, RANKS, short, ZONES, zoneOf } from "@/lib/freq";
@@ -15,7 +16,7 @@ export function useSpeciesSearch(q: string) {
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
       try {
-        const r = await fetch(`/api/yasam/ara?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
+        const r = await apiFetch(`/api/yasam/ara?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
         const d = await r.json();
         if (!r.ok) throw new Error(d.error);
         setState({ q: term, items: d });

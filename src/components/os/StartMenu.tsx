@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { yolda } from "@/lib/mode";
 import { Results } from "../apps/search";
 import { Icon, Thumb } from "../bits";
 import { AppIcon, APPS, DESKTOP } from "./apps";
@@ -58,7 +59,7 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
             <span className="block truncate text-[11px] text-soft">{os.account.guest ? "Misafir" : os.account.email}</span>
           </span>
           {os.account.guest ? (
-            <a className="link ml-1 text-[13px] font-semibold" href="/giris">Giriş yap</a>
+            <a className="link ml-1 text-[13px] font-semibold" href={yolda("/giris")}>Giriş yap</a>
           ) : (
             <button type="button" className="link ml-1 text-[13px] font-semibold" onClick={() => void os.logout()}>Çıkış yap</button>
           )}

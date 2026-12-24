@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/localApi";
 import { useEffect, useRef, useState } from "react";
 import { speakTurkish, stopSpeech, useVoices } from "@/lib/narration";
 import type { LibraryVideo } from "@/lib/types";
@@ -24,7 +25,7 @@ export function DubPlayer({ v }: { v: LibraryVideo }) {
     let timer = 0;
     const poll = async () => {
       try {
-        const r = await fetch(`/api/video/tr?provider=${v.provider}&id=${encodeURIComponent(v.id)}`);
+        const r = await apiFetch(`/api/video/tr?provider=${v.provider}&id=${encodeURIComponent(v.id)}`);
         const d = await r.json();
         if (dead) return;
         if (r.status === 202) timer = window.setTimeout(poll, 4000);

@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { STATIK, yolda, yerelHesap, yerelHesapYaz } from "@/lib/mode";
 
 type Mode = "giris" | "kayit";
 
@@ -25,8 +26,20 @@ export function LoginForm({ next }: { next: string }) {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    // GitHub Pages gibi sunucusuz sürümde hesap yalnızca bu tarayıcıda tutulur.
+    if (STATIK) {
+      const onceki = yerelHesap();
+      const eposta = email.trim();
+      const ad = mode === "kayit" ? name.trim() : onceki && !onceki.guest && onceki.email.toLocaleLowerCase("tr") === eposta.toLocaleLowerCase("tr") ? onceki.name : eposta.split("@")[0] || "Kullanıcı";
+      yerelHesapYaz({ name: ad, email: eposta, guest: false });
+      try {
+        localStorage.removeItem("tinios-alan");
+      } catch {}
+      window.location.href = yolda(next);
+      return;
+    }
     try {
-      const r = await fetch(mode === "kayit" ? "/api/auth/kayit" : "/api/auth/giris", {
+      const r = await fetch(yolda(mode === "kayit" ? "/api/auth/kayit" : "/api/auth/giris"), {
         method: "POST",
         credentials: "same-origin",
         headers: { "content-type": "application/json" },
@@ -41,7 +54,7 @@ export function LoginForm({ next }: { next: string }) {
       try {
         localStorage.removeItem("tinios-alan");
       } catch {}
-      window.location.href = next;
+      window.location.href = yolda(next);
     } catch {
       setError("Sunucuya ulaşılamadı. Bağlantınızı denetleyip yeniden deneyin.");
     } finally {
@@ -53,9 +66,13 @@ export function LoginForm({ next }: { next: string }) {
     setBusy(true);
     setError(null);
     try {
-      const r = await fetch("/api/auth/misafir", { method: "POST", credentials: "same-origin" });
-      if (!r.ok) throw new Error("guest");
-      window.location.href = next;
+      if (STATIK) {
+        yerelHesapYaz({ name: "Misafir", email: "", guest: true });
+      } else {
+        const r = await fetch(yolda("/api/auth/misafir"), { method: "POST", credentials: "same-origin" });
+        if (!r.ok) throw new Error("guest");
+      }
+      window.location.href = yolda(next);
     } catch {
       setError("Misafir girişi açılamadı. Yeniden deneyin.");
       setBusy(false);
@@ -133,6 +150,11 @@ export function LoginForm({ next }: { next: string }) {
         Hesabınızla notlarınız, favorileriniz ve ölçümleriniz kullandığınız cihaza bağlı kalmaz.
         Misafir olarak biriktirdikleriniz, giriş yaptığınızda hesabınıza taşınır.
       </p>
+      {STATIK && (
+        <p role="note" className="mt-3 rounded-lg bg-wash px-3 py-2 text-center text-[12px] leading-relaxed text-soft">
+          Bu, GitHub Pages statik sürümüdür: sunucu olmadığından hesap yalnızca bu tarayıcıda saklanır ve verileriniz cihazınızda kalır.
+        </p>
+      )}
     </div>
   );
 }

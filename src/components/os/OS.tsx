@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Account, DocTarget, Favorite, Measurement, Note, Organism, Selection, Stats } from "@/lib/types";
 import { playOrganism, stop } from "@/lib/audio";
+import { apiFetch } from "@/lib/localApi";
+import { STATIK, yolda, yerelHesapSil } from "@/lib/mode";
 import { AddForm } from "../apps/AddForm";
 import { Archive } from "../apps/Archive";
 import { Atlas } from "../apps/Atlas";
@@ -67,7 +69,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
 
   const api = useCallback<Api>(async (url, init) => {
     ws.current ||= workspaceId();
-    const r = await fetch(url, { ...init, credentials: "same-origin", headers: { "content-type": "application/json", "x-workspace": ws.current } });
+    const r = await apiFetch(url, { ...init, credentials: "same-origin", headers: { "content-type": "application/json", "x-workspace": ws.current } });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((d as { error?: string }).error ?? "Sunucuya ulaşılamadı. Yeniden deneyin.");
     return d;
@@ -130,7 +132,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
     if (statsBusy.current) return;
     statsBusy.current = true;
     setStatsError(null);
-    fetch("/api/istatistik")
+    apiFetch("/api/istatistik")
       .then(async (r) => {
         const d = await r.json();
         if (!r.ok) throw new Error(d.error);
@@ -172,14 +174,14 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
       account,
       logout: async () => {
         stop();
-        await fetch("/api/auth/cikis", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+        if (STATIK) yerelHesapSil();
+        else await fetch(yolda("/api/auth/cikis"), { method: "POST", credentials: "same-origin" }).catch(() => undefined);
         try {
           localStorage.removeItem("tinios-alan");
           sessionStorage.removeItem("tinios-acik");
         } catch {}
-        // Tam sayfa yenileme kasıtlı: sunucu tarafı giriş durumu ve kişisel arşiv yeniden okunmalı.
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.href = "/giris";
+        // Tam sayfa yenileme kasıtlı: giriş durumu ve kişisel arşiv yeniden okunmalı.
+        window.location.href = yolda("/giris");
       },
       organisms: sorted,
       notes, favorites, measurements, selection, docTarget, stats, statsError, loadStats, settings, api, open, show, openDocumentary,
@@ -315,7 +317,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
           <h1 style={{ fontStretch: "118%" }}>TınıOS</h1>
         </div>
         <main ref={desk} className="relative min-h-0 flex-1 overflow-hidden" onPointerDown={(e) => { if (!(e.target as HTMLElement).closest("[role=menu]")) setMenu(null); }}>
-          <div className="wall absolute inset-0" aria-hidden="true">
+          <div className="wall absolute inset-0" aria-hidden="true" style={settings.wallpaper === "dalga" ? { backgroundImage: "none" } : { backgroundImage: `url(${yolda(`/duvar/${settings.wallpaper}.jpg`)})` }}>
             <Waves />
             <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/10 to-black/30" />
           </div>

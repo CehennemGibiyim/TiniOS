@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/localApi";
 import { useState } from "react";
 import type { Favorite, Note, Source } from "@/lib/types";
 import { toPos } from "@/lib/freq";
@@ -88,7 +89,7 @@ export function Literature({ latin, sources }: { latin: string; sources: Source[
     setBusy(true);
     setErr(null);
     try {
-      const r = await fetch(`/api/literature?latin=${encodeURIComponent(latin)}`);
+      const r = await apiFetch(`/api/literature?latin=${encodeURIComponent(latin)}`);
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
       setLit(d);

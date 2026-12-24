@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { count, short, ZONES, zoneOf } from "@/lib/freq";
 import { Icon } from "../bits";
+import { yolda } from "@/lib/mode";
 import { AppIcon, APPS, DESKTOP } from "./apps";
 import { useOs } from "./context";
 
@@ -69,7 +70,7 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
             <button type="button" onClick={() => os.show({ kind: "arsiv", slug: today.slug })} className="block w-full text-left">
               {today.image && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={today.image} alt="" className="h-36 w-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                <img src={yolda(today.image)} alt="" className="h-36 w-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
               )}
               <span className="block px-4 pt-3 text-[12px] text-white/80">Bugünün canlısı</span>
               <span className="block px-4 text-[18px] font-bold leading-tight">{today.name}</span>
