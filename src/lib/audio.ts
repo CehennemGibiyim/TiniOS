@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { Organism, SoundKind } from "./types";
+import { yolda } from "./mode";
 import { audibleShift, renderSynth } from "./synth";
 
 /** key: "kayit:slug" | "model:slug" | "ton:slug" | "dunya:url" | "radyo" */
@@ -63,7 +64,7 @@ function memo(key: string, make: () => Promise<AudioBuffer>) {
 export const decode = (data: ArrayBuffer) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
 export const loadUrl = (url: string) =>
   memo(url, async () => {
-    const res = await fetch(url);
+    const res = await fetch(yolda(url));
     if (!res.ok) throw new Error("Kayıt indirilemedi");
     return decode(await res.arrayBuffer());
   });

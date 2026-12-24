@@ -1,5 +1,5 @@
 import { fetchSubtitle, archiveFiles, parseSubtitle } from "@/lib/captions";
-import { cached, NotFound, UA } from "@/lib/external";
+import { cached, NotFound } from "@/lib/external";
 import { proxied } from "@/lib/media-hosts";
 import { translateCues, translatorName } from "@/lib/translate";
 
@@ -64,5 +64,5 @@ export async function GET(req: Request) {
     const message = outcome.e instanceof NotFound ? "Bu video arşivde bulunamadı." : outcome.e.message;
     return Response.json({ error: message }, { status: outcome.e instanceof NotFound ? 404 : 422 });
   }
-  return Response.json({ ...outcome.d, translatorNow: translatorName(), ua: UA ? undefined : undefined });
+  return Response.json({ ...outcome.d, translatorNow: translatorName() });
 }

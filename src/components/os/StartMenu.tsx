@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { yolda } from "@/lib/mode";
 import { Results } from "../apps/search";
 import { Icon, Thumb } from "../bits";
 import { AppIcon, APPS, DESKTOP } from "./apps";
@@ -50,7 +51,19 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
           </div>
         )}
       </div>
-      <div className="flex justify-end gap-2 border-t border-line p-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-line p-2">
+        <span className="mr-auto flex min-w-0 items-center gap-2 pl-1">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-[13px] font-bold text-white" aria-hidden="true">{os.account.name.charAt(0).toLocaleUpperCase("tr")}</span>
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-[13px] font-semibold">{os.account.name}</span>
+            <span className="block truncate text-[11px] text-soft">{os.account.guest ? "Misafir" : os.account.email}</span>
+          </span>
+          {os.account.guest ? (
+            <a className="link ml-1 text-[13px] font-semibold" href={yolda("/giris")}>Giriş yap</a>
+          ) : (
+            <button type="button" className="link ml-1 text-[13px] font-semibold" onClick={() => void os.logout()}>Çıkış yap</button>
+          )}
+        </span>
         <button type="button" className="btn btn-line" onClick={() => { onClose(); os.screensaver(); }}><Icon name="screen" size={16} />Ekran koruyucu</button>
         <button type="button" className="btn btn-line" onClick={() => { onClose(); os.reboot(); }}><Icon name="power" size={16} />Yeniden başlat</button>
       </div>

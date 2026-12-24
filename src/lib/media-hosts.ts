@@ -1,3 +1,5 @@
+import { STATIK, yolda } from "./mode";
+
 /** Ses, fotoğraf ve video aracısının erişebileceği sunucular */
 export const MEDIA_HOSTS = new Set([
   "static.inaturalist.org",
@@ -20,4 +22,4 @@ export function allowedMedia(url: string) {
   }
 }
 
-export const proxied = (url: string) => `/api/medya?u=${encodeURIComponent(url)}`;
+export const proxied = (url: string) => (STATIK ? url : yolda(`/api/medya?u=${encodeURIComponent(url)}`));

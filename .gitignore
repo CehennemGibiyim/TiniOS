@@ -26,3 +26,6 @@ Thumbs.db
 /tmp/
 shots/
 *.webm
+
+# Next.js tür dosyası (yerelde üretilir)
+next-env.d.ts

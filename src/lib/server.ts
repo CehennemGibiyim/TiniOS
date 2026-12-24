@@ -1,6 +1,7 @@
-import { asc, eq, isNull, or, sql } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { and, asc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { atlas, organisms, videos } from "@/db/schema";
+import { atlas, organisms, sessions, users, videos } from "@/db/schema";
 import videoSeed from "@/data/videos.json";
 import atlasSeed from "@/data/atlas-seed.json";
 import { seed } from "@/data/species";
@@ -39,6 +40,14 @@ CREATE TABLE IF NOT EXISTS "videos" (
   "id" serial PRIMARY KEY NOT NULL, "workspace" text DEFAULT '' NOT NULL, "provider" text NOT NULL, "video_id" text NOT NULL, "kind" text NOT NULL, "class_id" text NOT NULL,
   "title" text NOT NULL, "channel" text NOT NULL, "lang" text NOT NULL, "duration" integer, "thumb" text, "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "videos_workspace_provider_video_unique" UNIQUE("workspace","provider","video_id")
+);
+CREATE TABLE IF NOT EXISTS "users" (
+  "id" serial PRIMARY KEY NOT NULL, "name" text NOT NULL, "email" text NOT NULL, "password_hash" text NOT NULL,
+  "created_at" timestamp with time zone DEFAULT now() NOT NULL, CONSTRAINT "users_email_unique" UNIQUE("email")
+);
+CREATE TABLE IF NOT EXISTS "sessions" (
+  "token_hash" text PRIMARY KEY NOT NULL, "user_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "created_at" timestamp with time zone DEFAULT now() NOT NULL, "expires_at" timestamp with time zone NOT NULL
 );
 CREATE TABLE IF NOT EXISTS "api_cache" ("key" text PRIMARY KEY NOT NULL, "value" jsonb NOT NULL, "fetched_at" timestamp with time zone DEFAULT now() NOT NULL);`);
 
@@ -105,9 +114,58 @@ export async function listOrganisms(workspace: string | null): Promise<Organism[
   return rows.map(toOrganism);
 }
 
-export function workspaceOf(req: Request): string | null {
-  const w = req.headers.get("x-workspace");
-  return w && /^[a-z0-9-]{16,64}$/i.test(w) ? w : null;
+/** Oturum ve misafir çerezlerinin adları. Giriş sayfası ve kimlik uçları bunları kullanır. */
+export const SESSION_COOKIE = "tinios-oturum";
+export const GUEST_COOKIE = "tinios-misafir";
+
+export type SessionUser = { id: number; name: string; email: string };
+
+/** Hesabın çalışma alanı. İstemci bunu `x-workspace` ile gönderemez; yalnızca oturumdan üretilir. */
+export const userWorkspace = (userId: number) => `kullanici-${userId}`;
+
+/** Eski misafir kimliği: tarayıcıda üretilen 16 baytlık hex değer. */
+export const guestWorkspaceOf = (v: unknown): string | null =>
+  typeof v === "string" && /^[a-f0-9]{16,64}$/i.test(v) ? v.toLowerCase() : null;
+
+export function cookieOf(req: Request, name: string): string | null {
+  const raw = req.headers.get("cookie");
+  if (!raw) return null;
+  for (const part of raw.split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return null;
+}
+
+/** Belirtecin veritabanında duran SHA-256 özeti (bkz. src/lib/auth.ts). */
+export const tokenHashOf = (token: string) => createHash("sha256").update(token).digest("hex");
+
+/** Oturum belirteci geçerli ve süresi dolmamışsa kullanıcıyı döndürür. */
+export async function userByToken(token: string | null | undefined): Promise<SessionUser | null> {
+  if (!token || token.length < 32 || token.length > 128) return null;
+  await ensureSeed();
+  const [row] = await db
+    .select({ id: users.id, name: users.name, email: users.email })
+    .from(sessions)
+    .innerJoin(users, eq(sessions.userId, users.id))
+    .where(and(eq(sessions.tokenHash, tokenHashOf(token)), gt(sessions.expiresAt, new Date())));
+  return row ?? null;
+}
+
+/** İstekten oturum sahibi (varsa). */
+export const sessionUserOf = (req: Request) => userByToken(cookieOf(req, SESSION_COOKIE));
+
+/**
+ * Çalışma alanını çözer: önce oturum (hesap), sonra misafir çerezi + tarayıcının ürettiği
+ * misafir kimliği. Hesap kimliği `kullanici-N` biçimini istemci taklit edemez;
+ * eski sürümdeki gibi herkesin her alanı okuyup silmesinin önüne geçilir.
+ * Misafir verisi tanımı gereği yalnızca o tarayıcıya aittir ve korunmasızdır.
+ */
+export async function workspaceOf(req: Request): Promise<string | null> {
+  const user = await sessionUserOf(req);
+  if (user) return userWorkspace(user.id);
+  if (cookieOf(req, GUEST_COOKIE) !== "1") return null;
+  return guestWorkspaceOf(req.headers.get("x-workspace"));
 }
 
 export const fail = (error: string, status = 400) => Response.json({ error }, { status });

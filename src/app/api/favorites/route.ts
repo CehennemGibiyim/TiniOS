@@ -4,7 +4,7 @@ import { journalFavorites } from "@/db/schema";
 import { body, ensureSeed, fail, validRef, workspaceOf } from "@/lib/server";
 
 export async function PUT(req: Request) {
-  const ws = workspaceOf(req);
+  const ws = await workspaceOf(req);
   const b = await body(req);
   if (!ws || !validRef(b.ref)) return fail("Canlı bulunamadı.", 404);
   const s = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");

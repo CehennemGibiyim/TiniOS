@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/localApi";
 import { useEffect, useRef, useState } from "react";
 import type { Selection, Stats, TaxonLite } from "@/lib/types";
 import { count, fmt, short, zoneOf } from "@/lib/freq";
@@ -78,7 +79,7 @@ export function Terminal() {
       setBusy(true);
       try {
         const local = matchOrganisms(os.organisms, arg).slice(0, 6).map((o) => ({ label: `${o.name} (${o.latin}) · ${short(o)}`, sel: { kind: "arsiv", slug: o.slug } as Selection }));
-        const r = await fetch(`/api/yasam/ara?q=${encodeURIComponent(arg)}`);
+        const r = await apiFetch(`/api/yasam/ara?q=${encodeURIComponent(arg)}`);
         const d = await r.json();
         const world = r.ok ? (d as TaxonLite[]).slice(0, 10).map((t) => ({ label: `${t.name ?? t.latin} (${t.latin})${t.hz ? ` · ${fmt(t.hz)}` : ""}`, sel: (t.id ? { kind: "dunya", id: t.id, label: t.name ?? t.latin } : { kind: "dunya", latin: t.latin }) as Selection })) : [];
         found.current = [...local, ...world];
@@ -97,7 +98,7 @@ export function Terminal() {
     if (word === "veri") {
       setBusy(true);
       try {
-        const r = await fetch("/api/istatistik");
+        const r = await apiFetch("/api/istatistik");
         const s = (await r.json()) as Stats & { error?: string };
         if (!r.ok) print(s.error ?? "Alınamadı.", "err");
         else print(s.kingdoms.map((k) => `${k.name.padEnd(12)} ${count(k.known).padStart(10)} tür ${count(k.recorded).padStart(7)} sesli`).join("\n") + `\nToplam ${count(s.known)} tür adı, ${count(s.recorded)} sesli, ${count(s.measured ?? 0)} tanesi atlasta ölçüldü.`);

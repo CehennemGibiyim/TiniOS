@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/localApi";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Dossier as Data, Selection, WorldSound } from "@/lib/types";
 import { count, fmt, hzParts, RANKS, stretch, ZONES, zoneOf } from "@/lib/freq";
@@ -31,7 +32,7 @@ export function Dossier({ sel }: { sel: Extract<Selection, { kind: "dunya" }> })
     let dead = false;
     const run = async () => {
       try {
-        const r = await fetch(`/api/yasam/tur?${query}`);
+        const r = await apiFetch(`/api/yasam/tur?${query}`);
         const d = await r.json();
         if (!r.ok) throw new Error(d.error);
         if (!dead) setData(d);

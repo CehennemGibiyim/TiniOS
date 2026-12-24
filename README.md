@@ -30,12 +30,24 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 
 ---
 
+## Hesap ve giriş
+
+Site bir **giriş sayfasıyla** açılır (`/giris`): ana sayfa oturumsuz ziyaretçiyi buraya yönlendirir; derin bağlantılar (`?canli=…` vb.) giriş sonrası korunur.
+
+- **Kayıt ol / Giriş yap** — ad, e-posta ve en az 8 karakter parola. Parolalar scrypt ile özetlenir (düz metin saklanmaz); oturum, HttpOnly çerezde taşınan rastgele belirtecin SHA-256 özetiyle veritabanında tutulur ve çıkışta iptal edilir. Hesap sistemi ek ortam değişkeni gerektirmez.
+- **Misafir olarak gez** — hesap açmadan keşif. Misafir verisi tarayıcıya bağlıdır; giriş/kayıt anında misafirin not, favori, ölçüm, eklediği canlı ve videoları hesabına **taşınır**.
+- Hesabın çalışma alanı (`kullanici-N`) yalnızca oturumdan üretilir; istemci bunu taklit edemez. Eskiden herkesin `x-workspace` başlığıyla her alanı okuyup silebilmesi bu yüzden kapatıldı.
+- Çıkış: Başlat menüsü ya da **Ayarlar → Hesap**.
+- GitHub Pages statik sürümünde sunucu olmadığından hesap yalnızca o tarayıcıda saklanır (bkz. aşağıdaki statik sürüm notu).
+
+Yeni uçlar: `POST /api/auth/kayit`, `POST /api/auth/giris`, `POST /api/auth/cikis`, `POST /api/auth/misafir`, `GET /api/auth/oturum`.
+
 ## Kurulum
 
 ```bash
 npm install
 cp .env.example .env      # DATABASE_URL doldurun
-npm run dev               # http://localhost:3000
+npm run dev               # http://localhost:3000 → /giris sayfası açılır
 ```
 
 Üretim:
@@ -72,13 +84,14 @@ Tüm anahtarlar `.env.example` içinde açıklamalıdır. **`.env` git'e girmez.
 ```
 src/
 ├── app/               # Sayfalar ve API uçları (App Router)
-│   ├── api/           # 21 uç: canlı arama, ölçüm, belgesel, çeviri, medya aktarımı…
+│   ├── api/           # 26 uç: kimlik (giriş/kayıt/çıkış/misafir), canlı arama, ölçüm, belgesel, çeviri…
 │   └── page.tsx       # İşletim sistemi kabuğu
 ├── components/
 │   ├── os/            # Masaüstü: pencere, görev çubuğu, Başlat, açılış
 │   ├── apps/          # Uygulamalar: Arşiv, Yaşam Ağacı, Atlas, Belgesel…
 │   └── viz/           # Frekans portresi ve spektrogram
 ├── lib/
+│   ├── auth.ts        # Parola özeti (scrypt), oturum ve misafir→hesap taşıma
 │   ├── analyse.ts     # Spektrogram ve frekans ölçümü
 │   ├── audio.ts       # Web Audio motoru
 │   ├── synth.ts       # Frekans modeli sentezi
@@ -104,7 +117,7 @@ src/
 | **Pexels** | Duvar kâğıtları ve temsili grup videoları |
 | **MyMemory · DeepL · Google** | Altyazı çevirisi |
 
-Fotoğraf, ses ve videoların **lisansı her öğenin yanında** yazar (CC BY, CC BY-SA, kamu malı vb.). Yerel kayıtlar `public/ses/`, fotoğraflar `public/canlilar/`, duvar kâğıtları `public/duvar/` altındadır. Duvar kâğıtları ile *Vibrio* ve *Supersonus* temsili görselleri yapay zekâ ile üretilmiştir.
+Fotoğraf, ses ve videoların **lisansı her öğenin yanında** yazar (CC BY, CC BY-SA, kamu malı vb.). Yerel kayıtlar `public/ses/`, fotoğraflar `public/canlilar/`, duvar kâğıtları `public/duvar/` altındadır. Duvar kâğıtları (*orman*, *okyanus*, *mikro*) depoda hazırdır. **Ancak canlı fotoğrafları ve ses kayıtları (`/canlilar/`, `/ses/`) bu depoya hiç eklenmemiştir** — `npm run medya:kontrol` eksik 127 dosyayı listeler. Dosyalar yokken uygulama kırık görsel/ses göstermez (portre çizgisel desene, kayıt ses modeline döner); dosyaları `src/data/media.json` içindeki lisanslı kaynak sayfalarından indirip `public/` altına koymanız yeterlidir.
 
 Belgesellerin **bilimsel doğruluğu tek tek incelenmemiştir**; katalog elle seçildi, yalnızca oynatılabilir olduğu denetlendi.
 
@@ -124,13 +137,20 @@ GitHub Actions her push'ta tür, lint ve üretim derlemesini doğrular (`.github
 
 ### GitHub Pages (statik sürüm)
 
-GitHub Pages **sunucuzdur**: API uçları, PostgreSQL ve sunucu tarafındaki dış çağrılar çalışır. Bu yüzden Pages'e göndermek için veri katmanının tarayıcıya taşınması gerekir:
+GitHub Pages **sunucuzdur**: API uçları ve PostgreSQL çalışmaz. Bu yüzden aynı kod tabanından ikinci bir **statik sürüm** üretilir (`.github/workflows/pages.yml`, `main`e her göndermede `https://cehennemgibiyim.github.io/TiniOS/` adresinde yayınlanır):
 
-- Veritabanındaki kişisel veriler (not, favori, ölçüm, eklenen videolar) `localStorage`/IndexedDB'ye,
-- Tür araması ve dosya bilgisi doğrudan iNaturalist/GBIF/Archive.org'a (CORS izinli),
-- Çekirdek arşiv ve atlasta ölçülenler gömülü JSON'a,
+- Çekirdek arşiv ve belgesel kataloğu gömülü gelir; arşivde gezinme, ses modeli/saf ton, radyo, portre ve spektrogram aynen çalışır.
+- Kişisel veriler (not, favori, ölçüm, eklenen canlı/videolar) `localStorage`a yazılır; giriş de bu cihazda tutulan yerel bir hesaba dönüşür (çok cihazlı hesap senkronu yoktur).
+- Sunucu gerektiren özellikler (canlı tür verileri, atlas ölçümü, makale taraması, altyazı çevirisi, canlı video arama, medya aracısı) statik sürümde kapalıdır ve bunu açıklayan bir mesaj gösterir.
+- Atlasın önceden ölçülmüş 454 kaydı gömülü gelir.
 
-taşınmalıdır. Bu, çok kullanıcılı paylaşımı bırakıp her cihazın kendi verisini tutması anlamına gelir. Tam sürüm ile statik sürüm aynı kod tabanından iki farklı derleme olarak üretilebilir.
+Yerelde statik derlemeyi denemek için (sunucu uçları derleme boyunca kenara alınır, sonra geri konur):
+
+```bash
+npm run build:statik   # NEXT_PUBLIC_TINIOS_BASE varsayılanı /TiniOS
+```
+
+Tam özellikli sürüm (hesaplar, canlı veriler, ölçüm) için sunuculu dağıtımı kullanın.
 
 ---
 

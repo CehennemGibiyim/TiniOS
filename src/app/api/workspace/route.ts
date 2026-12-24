@@ -6,7 +6,7 @@ import { fail, listOrganisms, workspaceOf } from "@/lib/server";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  const ws = workspaceOf(req);
+  const ws = await workspaceOf(req);
   if (!ws) return fail("Çalışma alanı bulunamadı.");
   const organisms = await listOrganisms(ws);
   const [notes, favorites, measured] = await Promise.all([

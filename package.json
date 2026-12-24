@@ -1,12 +1,14 @@
 {
-  "name": "nextjs-postgresql-template",
+  "name": "tinios",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "medya:kontrol": "node scripts/medya-kontrol.mjs",
+    "build:statik": "node scripts/statik-build.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

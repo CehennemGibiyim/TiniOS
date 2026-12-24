@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/localApi";
 import { useEffect, useState } from "react";
 import type { Branch, TaxonLite } from "@/lib/types";
 import { count, fmt, RANKS, ZONES, zoneOf } from "@/lib/freq";
@@ -26,7 +27,7 @@ export function TreeOfLife() {
     let dead = false;
     const run = async () => {
       try {
-        const r = await fetch(`/api/yasam/dal?id=${id}`);
+        const r = await apiFetch(`/api/yasam/dal?id=${id}`);
         const d = await r.json();
         if (!r.ok) throw new Error(d.error);
         if (!dead) setState({ id, branch: d });

@@ -8,11 +8,11 @@ import type { VideoLang } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  return Response.json(await catalogue(workspaceOf(req)));
+  return Response.json(await catalogue(await workspaceOf(req)));
 }
 
 export async function POST(req: Request) {
-  const ws = workspaceOf(req);
+  const ws = await workspaceOf(req);
   if (!ws) return fail("Çalışma alanı bulunamadı.");
   const b = await body(req);
   if (!isDocClass(b.classId)) return fail("Videonun sınıfını seçin.");

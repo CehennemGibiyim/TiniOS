@@ -1,6 +1,8 @@
 "use client";
 import { createContext, useContext } from "react";
-import type { DocTarget, Favorite, Measurement, Note, Organism, Selection, Stats } from "@/lib/types";
+import type { Account, DocTarget, Favorite, Measurement, Note, Organism, Selection, Stats } from "@/lib/types";
+
+export type { Account };
 
 export type AppId = "agac" | "canli" | "belgesel" | "arsiv" | "radyo" | "istasyon" | "arastirma" | "dosyalar" | "atlas" | "terminal" | "ekle" | "ayarlar" | "yontem";
 export type Api = <T>(url: string, init?: RequestInit) => Promise<T>;
@@ -8,6 +10,8 @@ export type Wallpaper = "orman" | "okyanus" | "mikro" | "dalga";
 export type Settings = { wallpaper: Wallpaper; boot: boolean; calm: boolean };
 
 export type Os = {
+  account: Account;
+  logout: () => Promise<void>;
   organisms: Organism[];
   notes: Note[];
   favorites: Favorite[];

@@ -1,7 +1,8 @@
 "use client";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Affected } from "@/lib/types";
 import { LEVELS, ZONES, zoneOf } from "@/lib/freq";
+import { yolda } from "@/lib/mode";
 
 const paths = {
   play: "M7 4.500v15l12-7.500z",
@@ -48,9 +49,15 @@ export function Evidence({ level }: { level: number }) {
 
 export function Thumb({ src, name, size, hz }: { src: string | null; name: string; size: number; hz?: number }) {
   const z = ZONES[zoneOf(hz ?? 400)];
-  return src ? (
+  const [broken, setBroken] = useState(false);
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (src !== prevSrc) {
+    setPrevSrc(src);
+    setBroken(false);
+  }
+  return src && !broken ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" width={size} height={size} loading="lazy" className="shrink-0 rounded-md object-cover" style={{ width: size, height: size }} />
+    <img src={yolda(src)} alt="" width={size} height={size} loading="lazy" onError={() => setBroken(true)} className="shrink-0 rounded-md object-cover" style={{ width: size, height: size }} />
   ) : (
     <span className="grid shrink-0 place-items-center rounded-md font-bold" style={{ width: size, height: size, background: z.tint, color: z.color, fontSize: size * 0.4 }} aria-hidden="true">
       {name.charAt(0).toLocaleUpperCase("tr")}
