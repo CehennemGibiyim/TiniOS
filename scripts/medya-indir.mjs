@@ -38,19 +38,6 @@ function commonsTitle(page) {
   return m ? `File:${m[1].split("#")[0]}` : null;
 }
 
-const resolved = new Map();
-async function resolveCommons(title) {
-  if (resolved.has(title)) return resolved.get(title);
-  const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url%7Csize%7Cmime&iiurlwidth=1024&titles=${encodeURIComponent(title)}`;
-  const r = await fetch(url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(`Commons API ${r.status}`);
-  const d = await r.json();
-  const pageInfo = Object.values(d?.query?.pages ?? {})[0];
-  const info = pageInfo?.imageinfo?.[0];
-  if (!info?.url) throw new Error("dosya bilgisi bulunamadı");
-  resolved.set(title, info);
-  return info;
-}
 
 /** Kaynak sayfasını indirilecek adrese çevirir: {url, mime}. */
 async function resolveJob(local, page) {
@@ -70,9 +57,13 @@ async function resolveJob(local, page) {
   }
   const title = commonsTitle(page);
   if (!title) throw new Error("tanınmayan kaynak sayfası");
-  const info = await resolveCommons(title);
-  const gorsel = local.startsWith("/canlilar") && info.thumburl;
-  return { url: gorsel ? info.thumburl : info.url, mime: gorsel ? "image/jpeg" : info.mime };
+  // Wikimedia API'si Actions gibi paylaşımlı adreslerden 429 döndürüyor; API'ye
+  // hiç gitmeden Special:FilePath ile doğrudan dosyaya gidilir (görselde 1024px küçük resim).
+  const ad = title.replace(/^File:/, "");
+  const gorsel = local.startsWith("/canlilar");
+  const uz = (ad.match(/\.([a-z0-9]+)$/i)?.[1] ?? "").toLowerCase();
+  const mime = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", ogg: "audio/ogg", mp3: "audio/mpeg", m4a: "audio/mp4" }[uz] ?? "application/octet-stream";
+  return { url: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(ad)}${gorsel ? "?width=1024" : ""}`, mime };
 }
 
 const MIME_EXT = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "audio/ogg": ".ogg", "audio/mpeg": ".mp3", "audio/mp4": ".m4a" };
@@ -98,7 +89,14 @@ for (const [local, page] of list) {
     if (beklenen && !local.toLowerCase().endsWith(beklenen)) {
       console.warn(`uyarı: ${local} uzantısı ${beklenen} değil (kaynak ${info.mime}); tarayıcı içeriğe bakarak açar`);
     }
-    const r = await fetch(info.url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(60000) });
+    let r;
+    for (let deneme = 0; ; deneme++) {
+      r = await fetch(info.url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(60000) });
+      if (r.ok || (r.status !== 429 && r.status < 500) || deneme >= 3) break;
+      const bekle = Math.min(30, Number(r.headers.get("retry-after") ?? 5) * (deneme + 1));
+      console.warn(`uyarı: ${local} ${r.status}, ${bekle}s bekleniyor`);
+      await new Promise((res) => setTimeout(res, bekle * 1000));
+    }
     if (!r.ok) throw new Error(`indirme ${r.status}`);
     const buf = Buffer.from(await r.arrayBuffer());
     if (buf.length > 30_000_000) throw new Error(`${(buf.length / 1e6).toFixed(1)} MB çok büyük`);
