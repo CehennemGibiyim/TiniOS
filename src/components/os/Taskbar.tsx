@@ -80,7 +80,12 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
                 {os.account.guest ? "Misafir oturumu — verileriniz yalnızca bu tarayıcıda saklanır." : os.account.email}
               </p>
               {os.account.guest ? (
-                <a href={yolda("/giris")} className="btn w-full justify-center" role="menuitem">Giriş yap / Kayıt ol</a>
+                <div className="grid gap-2">
+                  <a href={yolda("/giris")} className="btn w-full justify-center" role="menuitem">Giriş yap / Kayıt ol</a>
+                  <button type="button" className="w-full rounded-lg bg-white/10 px-3 py-2 text-[14px] font-semibold text-white hover:bg-white/15" role="menuitem" onClick={() => void os.logout()}>
+                    Çıkış yap
+                  </button>
+                </div>
               ) : (
                 <div className="grid gap-2">
                   <button type="button" className="w-full rounded-lg bg-white/10 px-3 py-2 text-[14px] font-semibold text-white hover:bg-white/15" role="menuitem" onClick={() => { setHesapAc(false); os.open("ayarlar"); }}>

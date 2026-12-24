@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { createSession, findUserByEmail, hashPassword, migrateGuestWorkspace, normalizeEmail, publicUser, sessionCookie, tooManyAttempts, clientKey } from "@/lib/auth";
+import { createSession, findUserByEmail, hashPassword, migrateGuestWorkspace, normalizeEmail, publicUser, sessionCookie, tooManyAttempts, clientKey, clearGuestCookie } from "@/lib/auth";
 import { body, ensureSeed, fail } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +35,7 @@ export async function POST(req: Request) {
     const token = await createSession(user.id, req.headers.get("user-agent"));
     const res = Response.json({ user: publicUser(user) }, { status: 201 });
     res.headers.set("set-cookie", sessionCookie(token, req));
+    res.headers.append("set-cookie", clearGuestCookie(req)); // hesap girişi misafir kimliğini düşürür (veri migrateGuestWorkspace ile taşındı)
     return res;
   } catch (e) {
     console.error("kayit", e);

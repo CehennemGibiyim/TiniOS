@@ -38,6 +38,8 @@ export const sessionCookie = (token: string, req?: Request) =>
 export const clearSessionCookie = (req?: Request) =>
   `${SESSION_COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${secureSuffix(req)}`;
 export const guestCookie = (req?: Request) => `${GUEST_COOKIE}=1; HttpOnly; Path=/; SameSite=Lax; Max-Age=${GUEST_SECONDS}${secureSuffix(req)}`;
+export const clearGuestCookie = (req?: Request) =>
+  `${GUEST_COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${secureSuffix(req)}`;
 
 export const publicUser = (u: SessionUser) => ({ id: u.id, name: u.name, email: u.email });
 
