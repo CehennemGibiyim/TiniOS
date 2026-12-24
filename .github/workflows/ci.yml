@@ -1,0 +1,29 @@
+name: Doğrulama
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  dogrula:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tür tanımları
+        run: npx next typegen
+      - name: TypeScript
+        run: npx tsc --noEmit --pretty false
+      - name: ESLint
+        run: npx eslint src
+      - name: Üretim derlemesi
+        run: npm run build
+        env:
+          # Derleme sırasında sayfa sunucuda çalıştığı için veritabanına bağlanılmaz;
+          # yine de ortam değişkeninin tanımlı olması gerekir.
+          DATABASE_URL: postgresql://ci@localhost:5432/ci
