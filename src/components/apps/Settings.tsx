@@ -2,10 +2,61 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
-import { STATIK, yolda } from "@/lib/mode";
+import { STATIK, yolda, yerelSifreDegistir } from "@/lib/mode";
 import { useOs, type Wallpaper } from "../os/context";
 
 type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
+
+/** Statik hesapta şifre değiştirme: kayıt bu tarayıcıda tutulur, doğrulama yerel özetle yapılır. */
+function YerelSifreDegistir() {
+  const os = useOs();
+  const [mevcut, setMevcut] = useState("");
+  const [yeni, setYeni] = useState("");
+  const [tekrar, setTekrar] = useState("");
+  const [hata, setHata] = useState<string | null>(null);
+  const [bilgi, setBilgi] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const degistir = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setHata(null);
+    setBilgi(null);
+    if (yeni !== tekrar) {
+      setHata("Yeni şifreler birbiriyle uyuşmuyor.");
+      setBusy(false);
+      return;
+    }
+    const r = await yerelSifreDegistir(os.account.email, mevcut, yeni);
+    setBusy(false);
+    if (!r.ok) return setHata(r.error);
+    setMevcut("");
+    setYeni("");
+    setTekrar("");
+    setBilgi("Şifreniz değiştirildi. Yeni şifreniz yalnızca bu tarayıcıda özetli saklanır.");
+  };
+
+  return (
+    <form onSubmit={degistir} className="mt-4 grid max-w-sm gap-2" aria-label="Şifre değiştir">
+      <p className="text-[13px] text-soft">Şifre yalnızca bu tarayıcıda özetli saklanır. Çıkış yapsanız da kaydınız (adınız ve verileriniz) burada kalır: aynı e-posta ve şifreyle yeniden girersiniz.</p>
+      <label className="block">
+        <span className="mb-1 block text-[13px] font-semibold">Mevcut şifre</span>
+        <input type="password" required autoComplete="current-password" minLength={8} maxLength={128} className="field" value={mevcut} onChange={(e) => setMevcut(e.target.value)} />
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-[13px] font-semibold">Yeni şifre</span>
+        <input type="password" required autoComplete="new-password" minLength={8} maxLength={128} className="field" value={yeni} onChange={(e) => setYeni(e.target.value)} />
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-[13px] font-semibold">Yeni şifre (tekrar)</span>
+        <input type="password" required autoComplete="new-password" minLength={8} maxLength={128} className="field" value={tekrar} onChange={(e) => setTekrar(e.target.value)} />
+      </label>
+      {hata && <p role="alert" className="rounded-lg bg-[#fbdcd3] px-3 py-2 text-[13px] text-[#8b2209]">{hata}</p>}
+      {bilgi && <p role="status" className="rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{bilgi}</p>}
+      <button type="submit" className="btn justify-self-start" disabled={busy}>{busy ? "Değiştiriliyor…" : "Şifreyi değiştir"}</button>
+    </form>
+  );
+}
 
 /** Sunuculu hesapta şifre değiştirme ve açık oturumları yönetme. */
 function HesapGuvenligi() {
@@ -127,7 +178,7 @@ export function Settings() {
         </div>
         {!os.account.guest && <p className="mt-2 text-[13px] text-soft">Notlarınız, favorileriniz ve ölçümleriniz hesabınızla birlikte saklanır; başka cihazdan da giriş yapabilirsiniz.</p>}
         {!os.account.guest && !STATIK && <HesapGuvenligi />}
-        {STATIK && !os.account.guest && <p className="mt-2 text-[13px] text-soft">Statik sürümde şifreniz yalnızca bu tarayıcıda özetli saklanır; şifre değiştirme yoktur. Çıkış yapsanız da kaydınız (adınız ve verileriniz) bu tarayıcıda kalır: aynı e-posta ve şifreyle yeniden girersiniz.</p>}
+        {STATIK && !os.account.guest && <YerelSifreDegistir />}
       </section>
       <section>
         <h2 className="text-[17px] font-bold">Duvar kağıdı</h2>

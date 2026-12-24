@@ -111,4 +111,6 @@ for (const [local, page] of list) {
 }
 
 if (!dryRun) console.log(`\nİndirildi: ${indirildi} · atlandı (var): ${atlandi} · hata: ${hatali}`);
-process.exit(hatali ? 1 : 0);
+// Kısmi başarı hata sayılmaz: inen dosyalar işlenir, kalanlar sonraki çalıştırmada
+// (var olanlar atlanarak) tamamlanır. Uygulama eksikleri uzak yedekle karşılar.
+process.exit(!dryRun && indirildi === 0 && hatali > 0 ? 1 : 0);
