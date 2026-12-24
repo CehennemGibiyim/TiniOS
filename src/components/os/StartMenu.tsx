@@ -59,7 +59,10 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
             <span className="block truncate text-[11px] text-soft">{os.account.guest ? "Misafir" : os.account.email}</span>
           </span>
           {os.account.guest ? (
-            <a className="link ml-1 text-[13px] font-semibold" href={yolda("/giris")}>Giriş yap</a>
+            <>
+              <a className="link ml-1 text-[13px] font-semibold" href={yolda("/giris")}>Giriş yap</a>
+              <button type="button" className="btn btn-line ml-1" onClick={() => void os.logout()}>Çıkış yap</button>
+            </>
           ) : (
             <button type="button" className="btn btn-line ml-1" onClick={() => void os.logout()}>Çıkış yap</button>
           )}

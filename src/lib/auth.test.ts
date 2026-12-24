@@ -48,3 +48,23 @@ describe("isSecureRequest", () => {
     expect(auth.isSecureRequest(req)).toBe(false);
   });
 });
+
+describe("çıkış çerezleri", () => {
+  it("çıkış hem oturum hem misafir çerezini Max-Age=0 ile temizler", () => {
+    const req = new Request("http://localhost:3000/api/auth/cikis");
+    const oturum = auth.clearSessionCookie(req);
+    const misafir = auth.clearGuestCookie(req);
+    expect(oturum).toContain(`${auth.SESSION_COOKIE}=;`);
+    expect(oturum).toContain("Max-Age=0");
+    expect(misafir).toContain(`${auth.GUEST_COOKIE}=;`);
+    expect(misafir).toContain("Max-Age=0");
+    expect(misafir).toContain("HttpOnly");
+  });
+
+  it("kurulmuş misafir çerezi temizlenene dek guest=true döner; çıkış sonrası dönmez", () => {
+    const req = new Request("http://localhost:3000/");
+    expect(auth.guestCookie(req)).toContain(`${auth.GUEST_COOKIE}=1`);
+    expect(auth.guestCookie(req)).toContain("Max-Age=");
+    expect(auth.clearGuestCookie(req)).not.toContain("=1");
+  });
+});

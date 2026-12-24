@@ -117,7 +117,10 @@ export function Settings() {
             </span>
           </span>
           {os.account.guest ? (
-            <a className="btn" href={yolda("/giris")}>Giriş yap / Kayıt ol</a>
+            <>
+              <a className="btn" href={yolda("/giris")}>Giriş yap / Kayıt ol</a>
+              <button type="button" className="btn btn-line" onClick={() => void os.logout()}>Çıkış yap</button>
+            </>
           ) : (
             <button type="button" className="btn btn-line" onClick={() => void os.logout()}>Çıkış yap</button>
           )}
