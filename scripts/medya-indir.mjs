@@ -77,6 +77,7 @@ async function resolveJob(local, page) {
 
 const MIME_EXT = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "audio/ogg": ".ogg", "audio/mpeg": ".mp3", "audio/mp4": ".m4a" };
 let indirildi = 0, atlandi = 0, hatali = 0;
+const hatalar = [];
 const list = [...jobs.entries()].sort(([a], [b]) => a.localeCompare(b));
 console.log(`İş: ${list.length} dosya${dryRun ? " (kuru çalışma)" : ""}`);
 
@@ -106,11 +107,14 @@ for (const [local, page] of list) {
     indirildi++;
   } catch (e) {
     console.error(`hata ${local}: ${e.message}`);
+    hatalar.push(`${local}: ${e.message}`);
     hatali++;
   }
 }
 
 if (!dryRun) console.log(`\nİndirildi: ${indirildi} · atlandı (var): ${atlandi} · hata: ${hatali}`);
+// Hata özeti iş akışı açıklamasına da yazılır (Actions özet ekranında görünür).
+if (hatalar.length) console.log(`::error title=Medya indirilemeyen dosyalar (${hatalar.length})::${hatalar.map((h) => `- ${h}`).join("%0A")}`);
 // Kısmi başarı hata sayılmaz: inen dosyalar işlenir, kalanlar sonraki çalıştırmada
 // (var olanlar atlanarak) tamamlanır. Uygulama eksikleri uzak yedekle karşılar.
 process.exit(!dryRun && indirildi === 0 && hatali > 0 ? 1 : 0);
