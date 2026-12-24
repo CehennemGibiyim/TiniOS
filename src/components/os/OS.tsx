@@ -12,6 +12,7 @@ import { Documentary } from "../apps/Documentary";
 import { Dossier } from "../apps/Dossier";
 import { Files } from "../apps/Files";
 import { Method } from "../apps/Method";
+import { PetTalk } from "../apps/PetTalk";
 import { Radio } from "../apps/Radio";
 import { Research } from "../apps/Research";
 import { Settings as SettingsApp } from "../apps/Settings";
@@ -294,6 +295,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
     atlas: () => <Atlas />,
     radyo: () => <Radio />,
     istasyon: () => <Station />,
+    dil: () => <PetTalk />,
     arastirma: () => <Research />,
     dosyalar: () => <Files />,
     terminal: () => <Terminal />,

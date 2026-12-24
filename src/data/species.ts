@@ -100,7 +100,7 @@ const rows: Row[] = [
     synth: syn(6, 6, [{ t: 0.2, d: 4.6, f: [15, 18, 19, 16], h: [1, 0.8, 0.6, 0.35, 0.2, 0.1], a: 0.6, r: 1.2 }]),
   },
   {
-    slug: "kedi", name: "Evcil kedi", latin: "Felis catus", group: "Memeli", habitat: "Ev ve şehir", hz: [20, 28, 150],
+    slug: "kedi", name: "Evcil kedi", latin: "Felis catus", group: "Evcil Hayvan", habitat: "Ev ve şehir", hz: [20, 28, 150],
     origin: "Ses tellerindeki bağ dokusu yastıkçıkları sayesinde, hem nefes alırken hem verirken süren titreşim.",
     purpose: "Yavru ile anne arasında yakınlık. Kediler korktuklarında ve yaralandıklarında da mırlar.",
     human: [0, "yok", "“Mırlama kemik iyileştirir” kanıtlanmadı", "İddia, mırlamanın titreşim tedavisiyle aynı frekansta olmasına dayanıyor. Ancak 202 kadınla yapılan 12 aylık denemede 30 ve 90 Hz titreşim platformu kemik yoğunluğunu değiştirmedi; mırlamanın kendisi tedavi olarak sınanmadı. Rahatlatıcı bulmanız ise gayet olağan."],
@@ -127,7 +127,7 @@ const rows: Row[] = [
     synth: syn(6.5, 1, [{ t: 0.1, d: 3.6, f: [280, 430, 440, 415, 400, 300], h: [1, 0.35, 0.12], a: 0.3, r: 0.8 }, { t: 2.6, d: 3.4, f: [330, 540, 560, 520, 420], g: 0.7, h: [1, 0.3, 0.1], a: 0.4, r: 0.9 }]),
   },
   {
-    slug: "kopek", name: "Köpek", latin: "Canis familiaris", group: "Memeli", habitat: "İnsanın yanı", hz: [160, 880, 2630],
+    slug: "kopek", name: "Köpek", latin: "Canis familiaris", group: "Evcil Hayvan", habitat: "İnsanın yanı", hz: [160, 880, 2630],
     origin: "Kısa ve patlamalı havlama. Perde, köpeğin boyuna ve durumuna göre çok değişir.",
     purpose: "Uyarı, oyun daveti, yalnızlık. Yabancıya havlama ile oyun havlaması ses olarak ayrılır.",
     human: [2, "uyarı", "İnsan, havlamadan duyguyu okuyabiliyor", "Dinleyiciler havlamanın perdesi, tonu ve aralığından köpeğin saldırgan mı, korkmuş mu, oyuncu mu olduğunu ayırt edebiliyor. Bu bir iletişim yararıdır, tedavi değildir."],
@@ -307,7 +307,7 @@ const rows: Row[] = [
     synth: syn(5, 1, [{ t: 0.05, d: 2.6, f: [4550], n: 0.9, am: [38, 0.85], a: 0.4, r: 0.05 }, { t: 2.65, d: 2.2, f: [5200], n: 0.9, am: [80, 0.75], a: 0.03, r: 0.4 }], "Ortadaki sıçrama, yaklaşan birine verilen tepkiyi gösterir."),
   },
   {
-    slug: "palyaco-baligi", name: "Palyaço balığı", latin: "Amphiprion ocellaris", group: "Deniz canlısı", habitat: "Mercan resifi", hz: [450, 600, 800],
+    slug: "palyaco-baligi", name: "Palyaço balığı", latin: "Amphiprion ocellaris", group: "Balık", habitat: "Mercan resifi", hz: [450, 600, 800],
     origin: "Çeneyi hızla kapatınca dişler çarpışır; ses, kaburga ve yüzme kesesi üzerinden yayılır.",
     purpose: "Şakayığı savunma ve grupta sıralamayı bildirme. Değerler palyaço balıkları grubu için yaklaşıktır.",
     human: [0, "yok", "Kanıtlanmış bir faydası yok", NONE],
@@ -316,7 +316,7 @@ const rows: Row[] = [
     synth: syn(4, 1, [0.1, 1.3, 2.6].flatMap((s) => rep(5, 0.11, { t: 0, d: 0.03, f: [650, 550], h: [1, 0.5, 0.2], n: 0.15, a: 0.002, r: 0.02 }, s))),
   },
   {
-    slug: "tabanca-karidesi", name: "Tabanca karidesi", latin: "Alpheus distinguendus", group: "Deniz canlısı", habitat: "Resif, kumlu dip", hz: [2000, 4000, 200000],
+    slug: "tabanca-karidesi", name: "Tabanca karidesi", latin: "Alpheus distinguendus", group: "Eklembacaklı", habitat: "Resif, kumlu dip", hz: [2000, 4000, 200000],
     origin: "Kıskaç kapanınca fışkıran su bir kabarcık yaratır; ses, kabarcığın çökmesinden gelir.",
     purpose: "Av sersemletme, rakibi uyarma. Binlercesi birlikte resifin çıtırtılı arka plan sesini kurar.",
     human: [1, "dolaylı", "Resif onarımına yardım edebilir", "Bozulmuş resifte sağlıklı resif sesi çalınınca balık sayısı iki katına çıktı. Balıkçılık ve kıyı koruması için dolaylı bir umut; henüz erken."],
@@ -435,7 +435,7 @@ const rows: Row[] = [
     synth: syn(5.5, 1, [0.2, 2.9].map((t) => ({ t, d: 2.2, f: [88, 95, 92], h: [0.7, 1, 0.8, 0.5, 0.35, 0.2, 0.12], am: [5, 0.15], a: 0.35, r: 0.6 }))),
   },
   {
-    slug: "at", name: "At", latin: "Equus caballus", group: "Memeli", habitat: "Çayır, çiftlik", hz: [200, 1000, 1000],
+    slug: "at", name: "At", latin: "Equus caballus", group: "Evcil Hayvan", habitat: "Çayır, çiftlik", hz: [200, 1000, 1000],
     basis: "Kişnemede iki temel ses birlikte duyulur: yaklaşık 200 Hz ve 1.000 Hz’in üstü.",
     origin: "Pes ses ses tellerinden, tiz ses gırtlakta oluşan bir ıslıktan gelir.", purpose: "Tek çağrıda iki bilgi: heyecanın şiddeti ve duygunun olumlu mu olumsuz mu olduğu.",
     human: [1, "bilimsel", "Atın duygusunu sesinden okumak", "Araştırmalar kişnemenin duygu bilgisi taşıdığını gösteriyor; hayvan refahını izlemekte işe yarayabilir."],
@@ -492,6 +492,52 @@ const rows: Row[] = [
     human: [1, "bilimsel", "Sillerin çalışmasını anlamak", "İnsanın solunum yolunu temizleyen siller de aynı temel yapıdadır."], affected: [],
     sources: [doi("10.1039/c4ib00181h", "Paramecium yüzmesi ve sil vuruşları (Integrative Biology)")],
     synth: syn(5, 4, [{ t: 0.05, d: 4.8, f: [28, 34, 30, 26, 32], h: [1, 0.6, 0.4, 0.25], am: [7, 0.55], a: 0.5, r: 0.8 }], "Hareketin hızı sese çevrildi."),
+  },
+
+  {
+    slug: "tavsan", name: "Tavşan", latin: "Oryctolagus cuniculus", group: "Evcil Hayvan", habitat: "Ev, bahçe", hz: [80, 180, 500],
+    origin: "Çoğu zaman sessizdir; ayak yere vurma ve diş gıcırdatma titreşimleri baskın sesleridir.",
+    purpose: "Ayağı yere vurmak tehlikeyi haber verir. Diş gıcırdatma rahat da olabilir, ağrı işareti de.",
+    human: [0, "yok", "Kanıtlanmış bir faydası yok", NONE],
+    affected: [bilgi("Diğer tavşanlar", "Ayak vuruşu, görünmeyen tehlikeyi titreşimle bildirir."), iyi("Tavşanın kendisi", "Diş sesleri sakinlik ya da rahatsızlığı ele verebilir.")],
+    sources: [],
+    synth: syn(5, 1, [...rep(4, 0.5, { t: 0.1, d: 0.08, f: [90, 70], g: 0.9, h: [1, 0.5, 0.3], n: 0.2, a: 0.005, r: 0.03 }), { t: 2.2, d: 1.6, f: [180, 160], h: [1, 0.4], n: 0.3, am: [12, 0.5], a: 0.2, r: 0.3 }]),
+  },
+  {
+    slug: "tavuk", name: "Tavuk", latin: "Gallus gallus domesticus", group: "Evcil Hayvan", habitat: "Kümes, bahçe", hz: [400, 900, 2000],
+    origin: "Kısa, alçalan kesikli gıdaklamalar; yumurtlama sonrası gıdaklama özellikle uzundur.",
+    purpose: "Sürüye haber verme ve bireyleri bir arada tutma. Horoz ötüşü gün doğumuyla sınırlı değildir.",
+    human: [0, "yok", "Kanıtlanmış bir faydası yok", NONE],
+    affected: [iyi("Sürüdeki tavuklar", "Gıdaklama sürüyü yiyecek ya da tehlikeye yöneltir.")],
+    sources: [],
+    synth: syn(5, 1, [...rep(6, 0.45, { t: 0.1, d: 0.25, f: [1000, 800, 550], h: [1, 0.5, 0.2], n: 0.15, a: 0.02, r: 0.08 })]),
+  },
+  {
+    slug: "muhabbet-kusu", name: "Muhabbet kuşu", latin: "Melopsittacus undulatus", group: "Evcil Hayvan", habitat: "Ev kafesi, sürü", hz: [1500, 2500, 6000],
+    origin: "Hızlı cıvıltı ve geveleme; erkekler ses taklidiyle öğrenir.",
+    purpose: "Sürü içinde iletişim ve eş seçimi. Konuşma taklidi, anlam taşıdığını göstermez.",
+    human: [0, "yok", "Kanıtlanmış bir faydası yok", NONE],
+    affected: [iyi("Sürü arkadaşları", "Cıvıltı sürünün bir arada kalmasını sağlar.")],
+    sources: [],
+    synth: syn(5, 1, [...rep(8, 0.32, { t: 0.1, d: 0.12, f: [1800, 2600, 2200], h: [1, 0.4], a: 0.01, r: 0.05 })]),
+  },
+  {
+    slug: "suriye-hamsteri", name: "Suriye hamsteri", latin: "Mesocricetus auratus", group: "Evcil Hayvan", habitat: "Ev kafesi", hz: [800, 3000, 9000],
+    origin: "Kısa tiz ciyaklamalar; rahatsızlıkta tıslama ve ciyaklama birlikte duyulur.",
+    purpose: "Tehlike ve rahatsızlığı bildirme. Korkmuş hamster ısırmadan önce ses çıkarır.",
+    human: [0, "yok", "Kanıtlanmış bir faydası yok", NONE],
+    affected: [bilgi("Hamsterin kendisi", "Ciyaklama, tutulmaktan hoşlanılmadığının işareti olabilir.")],
+    sources: [],
+    synth: syn(5, 1, [...rep(5, 0.5, { t: 0.1, d: 0.15, f: [2200, 3400, 2600], h: [1, 0.4], a: 0.01, r: 0.05 })]),
+  },
+  {
+    slug: "japon-baligi", name: "Japon balığı", latin: "Carassius auratus", group: "Balık", habitat: "Akvaryum, durgun su", hz: [80, 220, 900],
+    origin: "Düşük frekanslı homurtu ve tıkırtılar; yüzme kesesi sesi güçlendirir.",
+    purpose: "Beslenme sırasında ve sürü içinde kısa sesler. Akvaryumda cam tıkırtısı da duyulabilir.",
+    human: [0, "yok", "Kanıtlanmış bir faydası yok", NONE],
+    affected: [bilgi("Sürüdeki balıklar", "Kısa düşük sesler yakınlık ve beslenme anını bildirir.")],
+    sources: [],
+    synth: syn(5, 1, [...rep(5, 0.6, { t: 0.1, d: 0.18, f: [220, 160], h: [1, 0.6, 0.3], n: 0.25, a: 0.02, r: 0.06 })]),
   },
 ];
 

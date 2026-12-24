@@ -119,7 +119,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
   const play = (s: WorldSound) => {
     setPicked(s);
     if (au.key === `dunya:${s.url}`) return stop();
-    void playBuffer(`dunya:${s.url}`, s.species ?? title, null, () => loadUrl(proxied(s.url)));
+    void playBuffer(`dunya:${s.url}`, s.species ?? title, null, () => loadUrl(proxied(s.url)), 1, proxied(s.url));
   };
 
   return (

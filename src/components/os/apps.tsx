@@ -10,6 +10,7 @@ export const APPS: Record<AppId, App> = {
   belgesel: { label: "Belgesel", from: "#0e8a6d", to: "#07423a", glyph: "M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2zM10 9l5 3-5 3z", rect: side(1040, 140, 20, "calc(100% - 36px)") },
   arsiv: { label: "Arşiv", from: "#bd8d32", to: "#7d5710", glyph: "M3 7c2-3 4-3 6 0s4 3 6 0 4-3 6 0M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0M3 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0", rect: side(920, 200, 28) },
   radyo: { label: "Frekans Radyosu", from: "#ec5a2f", to: "#a92a0d", glyph: "M4 17a8 8 0 0116 0M12 17l4-6M4 20h16M6 13l1.500 1M12 9v2M18 13l-1.500 1", rect: side(780, 200, 24) },
+  dil: { label: "Hayvan Dili", from: "#3db1a5", to: "#0d5c63", glyph: "M12 12.600c2.800 0 5.400 2.100 5.400 4.300 0 1.900-1.700 3.200-3.800 3.200-1.100 0-1.700-.400-1.900-.400-.200 0-.800.400-1.900.400-2.100 0-3.800-1.300-3.800-3.200 0-2.200 2.600-4.300 5.400-4.300zM6.400 8.600c.800-.300 1.700.500 2.000 1.800.300 1.200-.200 2.200-1.000 2.500-.900.300-1.800-.600-2.100-1.900-.300-1.200.200-2.100 1.100-2.400zM17.600 8.600c.900.300 1.400 1.200 1.100 2.400-.300 1.300-1.200 2.200-2.100 1.900-.800-.300-1.300-1.300-1.000-2.500.300-1.300 1.200-2.100 2.000-1.800zM9.700 4.500c.900-.200 1.800.800 2.000 2.200.200 1.300-.400 2.400-1.200 2.600-.900.200-1.800-.900-2.000-2.200-.200-1.300.300-2.400 1.200-2.600zM14.300 4.500c.900.200 1.400 1.300 1.200 2.600-.200 1.300-1.100 2.400-2.000 2.200-.800-.200-1.400-1.300-1.200-2.600.200-1.400 1.100-2.400 2.000-2.200z", rect: side(780, 220, 28) },
   istasyon: { label: "Dinleme İstasyonu", from: "#7d60cf", to: "#48309a", glyph: "M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4M9 21h6", rect: side(720, 220, 36) },
   arastirma: { label: "Araştırma", from: "#2c83bd", to: "#124f78", glyph: "M4 4v16h16M8 16v-4M12 16V8M16 16v-6", rect: side(980, 180, 32) },
   dosyalar: { label: "Dosyalarım", from: "#e3a92b", to: "#a86f06", glyph: "M3 7a2 2 0 012-2h4l2 2.500h8a2 2 0 012 2V17a2 2 0 01-2 2H5a2 2 0 01-2-2z", rect: side(760, 240, 56, "min(560px, calc(100% - 72px))") },
@@ -19,7 +20,7 @@ export const APPS: Record<AppId, App> = {
   ayarlar: { label: "Ayarlar", from: "#7a8a81", to: "#46544c", glyph: "M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4M4 12h2M10 12h10M8 10v4", rect: side(600, 280, 48, "min(640px, calc(100% - 64px))") },
   yontem: { label: "Yöntem", from: "#a5679a", to: "#6d3b66", glyph: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.500v.010", rect: side(640, 260, 48) },
 };
-export const DESKTOP: AppId[] = ["agac", "belgesel", "arsiv", "atlas", "radyo", "istasyon", "arastirma", "dosyalar", "terminal", "ekle", "ayarlar", "yontem"];
+export const DESKTOP: AppId[] = ["agac", "belgesel", "arsiv", "atlas", "radyo", "istasyon", "dil", "arastirma", "dosyalar", "terminal", "ekle", "ayarlar", "yontem"];
 export const PINNED: AppId[] = ["agac", "belgesel", "arsiv", "radyo", "istasyon", "arastirma"];
 
 export function AppIcon({ app, size }: { app: AppId; size: number }) {

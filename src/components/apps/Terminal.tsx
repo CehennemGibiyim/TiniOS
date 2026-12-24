@@ -16,7 +16,7 @@ liste [bant]  arşivi frekansa göre diz (liste infra | ses | ultra)
 veri          küresel veri sayıları
 ağaç · belgesel · arşiv · atlas · radyo · dinle · dosyalar · ayarlar
 temizle       ekranı temizle`;
-const APPS: Record<string, AppId> = { "ağaç": "agac", agac: "agac", belgesel: "belgesel", "arşiv": "arsiv", arsiv: "arsiv", radyo: "radyo", dinle: "istasyon", atlas: "atlas", dosyalar: "dosyalar", ayarlar: "ayarlar", "araştırma": "arastirma", arastirma: "arastirma" };
+const APPS: Record<string, AppId> = { "ağaç": "agac", agac: "agac", belgesel: "belgesel", "arşiv": "arsiv", arsiv: "arsiv", radyo: "radyo", dinle: "istasyon", dil: "dil", "hayvan dili": "dil", atlas: "atlas", dosyalar: "dosyalar", ayarlar: "ayarlar", "araştırma": "arastirma", arastirma: "arastirma" };
 
 type Line = { t: "in" | "out" | "err"; s: string };
 
