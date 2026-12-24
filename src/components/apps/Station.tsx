@@ -156,7 +156,7 @@ export function Station() {
             <Icon name={mic === "acik" ? "stop" : "play"} size={15} fill /> {mic === "acik" ? "Dinlemeyi durdur" : "Mikrofonla dinle"}
           </button>
           {mic === "hata" && <p role="alert" className="rounded-md bg-[#fbdcd3] px-3 py-2 text-[14px]">Mikrofona erişilemedi. Tarayıcıda izin verin; önizleme penceresi izin vermiyorsa uygulamayı yeni sekmede açın ya da “Ses dosyası”nı kullanın.</p>}
-          <p className="text-[12px] text-soft">Ses cihazınızdan çıkmaz; yalnızca kaydettiğiniz ölçüm sunucuya gider. Sıradan mikrofonlar yaklaşık {fmt(Math.round(live.sr / 2))} üstünü duyamaz: yarasa ve bitki ultrasesi için özel mikrofon gerekir.</p>
+          <p className="text-[12px] text-soft">Ses cihazınızdan çıkmaz; yalnızca kaydettiğiniz ölçüm saklanır (statik sürümde bu cihazda). Sıradan mikrofonlar yaklaşık {fmt(Math.round(live.sr / 2))} üstünü duyamaz: yarasa ve bitki ultrasesi için özel mikrofon gerekir.</p>
         </section>
       ) : (
         <section className="grid gap-3">

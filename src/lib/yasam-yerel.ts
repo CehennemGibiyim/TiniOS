@@ -41,7 +41,7 @@ type Tx = {
 type Obs = { uri: string; place_guess?: string | null; observed_on?: string | null; taxon?: Tx; sounds: { file_url?: string; file_content_type?: string; attribution?: string; license_code?: string | null }[] };
 type GbifMatch = { usageKey?: number; canonicalName?: string; rank?: string; matchType?: string; kingdom?: string; phylum?: string; class?: string; order?: string; family?: string; genus?: string };
 
-async function getJson<T>(url: string, signal?: AbortSignal | null): Promise<T> {
+export async function getJson<T>(url: string, signal?: AbortSignal | null): Promise<T> {
   const ctrl = new AbortController();
   const sure = setTimeout(() => ctrl.abort(), 20000);
   const dinle = () => ctrl.abort();
@@ -201,7 +201,7 @@ export function yasamDal(id: number, signal?: AbortSignal | null) {
 const license = (code?: string | null) => (code ?? "").toUpperCase().replace("CC-", "CC ");
 const formatRank = (type: string) => (/mpeg|mp3/.test(type) ? 0 : /wav/.test(type) ? 1 : 2);
 
-async function inatSounds(id: number, research: boolean, signal?: AbortSignal | null): Promise<WorldSound[]> {
+export async function inatSounds(id: number, research: boolean, signal?: AbortSignal | null): Promise<WorldSound[]> {
   const d = await getJson<{ results: Obs[] }>(`${I}/observations?taxon_id=${id}&sounds=true&sound_license=${OPEN}&per_page=30&order_by=votes&locale=tr${research ? "&quality_grade=research" : ""}&origin=*`, signal);
   return d.results
     .flatMap((o) => {

@@ -13,7 +13,7 @@ export const yolda = (p: string): string => (BASE && p.startsWith("/") ? `${BASE
 
 /** Statik sürümde sunucu gerektiren özelliklerin kullanıcıya gösterilen ortak açıklaması. */
 export const STATIK_NOTU =
-  "Bu özellik yalnızca sunuculu sürümde çalışır. GitHub Pages statik sürümünde sunucu ve veritabanı yoktur; çekirdek arşiv ve yerel kayıtlarınız bu cihazda çalışır.";
+  "Bu istek yalnızca sunuculu sürümde çalışır (ör. gerçek hesap oturumları). Statik sürümde arşiv, Yaşam Ağacı, Frekans Atlası ölçümü, belgesel arama ve altyazı çevirisi tarayıcıdan doğrudan kaynaklara bağlanarak çalışır; yerel kayıtlarınız bu cihazda tutulur.";
 
 /** Yerel (statik) hesabın tarayıcıdaki anahtarları */
 export const YEREL_HESAP_KEY = "tinios-hesap";

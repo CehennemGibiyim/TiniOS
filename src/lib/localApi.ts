@@ -6,6 +6,9 @@ import { STATIK, STATIK_NOTU, yolda } from "./mode";
 import { makeSynth, PATTERNS } from "./synth";
 import type { Favorite, LibraryVideo, Measurement, Note, Organism, Provider, SpeciesVideos, VideoLang } from "./types";
 import { YasamHatasi, yasamAra, yasamDal, yasamIstatistik, yasamLiteratur, yasamTur } from "./yasam-yerel";
+import { describeYerel, videoAraYerel, VideoHatasi, videoTrYerel } from "./video-yerel";
+import { atlasGrubuYerel, atlasOlcuYerel, atlasSatirlariYerel } from "./atlas-yerel";
+import { ATLAS_GROUPS } from "./groups";
 
 /**
  * İstemci tarafı veri katmanı.
@@ -15,9 +18,11 @@ import { YasamHatasi, yasamAra, yasamDal, yasamIstatistik, yasamLiteratur, yasam
  * (not/favori/ölçüm/eklenen canlı ve video) localStorage'da tutulur. Yaşam Ağacı
  * ve literatür uçları (yasam/*, istatistik, literature) sunucusuz da çalışır:
  * tarayıcı, CORS'a açık herkese açık API'lere (iNaturalist, GBIF, Wikipedia,
- * Europe PMC) doğrudan gider (bkz. ./yasam-yerel). Gerçekten sunucu isteyen
- * uçlar (canlı atlas ölçümü, canlı video arama, altyazı çevirisi) açıklayıcı
- * bir 503 yanıtı döner. Çağıran kod iki sürümde de aynı `Response` nesnesini görür.
+ * Europe PMC) doğrudan gider (bkz. ./yasam-yerel). Atlas ölçümü de tarayıcıda
+ * yapılır ve yerel depoya yazılır; canlı video arama ile altyazı çevirisi de
+ * kaynaklara doğrudan gider (bkz. ./video-yerel, ./atlas-yerel). Yalnızca
+ * gerçek hesap uçları gibi sunucuya bağlı kalanlar 503 döner. Çağıran kod iki
+ * sürümde de aynı `Response` nesnesini görür.
  */
 
 const K = {
@@ -139,7 +144,7 @@ async function yasamYanıt(make: () => Promise<unknown>): Promise<Response> {
   try {
     return json(await make());
   } catch (e) {
-    if (e instanceof YasamHatasi) return hata(e.message, e.status);
+    if (e instanceof YasamHatasi || e instanceof VideoHatasi) return hata(e.message, e.status);
     if ((e as Error)?.name === "AbortError") throw e;
     return hata("Küresel veri tabanlarına ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.", 502);
   }
@@ -263,17 +268,19 @@ async function yerelYanıt(url: string, init?: RequestInit): Promise<Response> {
     if (!v) return hata("Bağlantı tanınmadı. YouTube, Dailymotion, Vimeo ya da Archive.org video bağlantısı yapıştırın.");
     const lang = (["tr", "tr-alt", "en"] as const).find((l) => l === b.lang) ?? "bilinmiyor";
     const list = oku<LibraryVideo>(K.videos);
+    // Başlık/kanal/kapak bilgisi kaynaktan alınır (sunucudaki describeVideo karşılığı; başarısızsa yedek kalır).
+    const bilgi = await describeYerel(v).catch(() => null);
     const video: LibraryVideo = {
       dbId: list.reduce<number>((mx, x) => Math.max(mx, x.dbId ?? 0), 10000) + 1,
       provider: v.provider,
       id: v.id,
       kind: v.kind,
       classId: b.classId,
-      title: `Bağlantı videosu (${v.id})`,
-      channel: v.provider === "archive" ? "Archive.org" : v.provider,
+      title: bilgi?.title ?? `Bağlantı videosu (${v.id})`,
+      channel: bilgi?.channel || (v.provider === "archive" ? "Archive.org" : v.provider),
       lang: lang as VideoLang,
-      duration: null,
-      thumb: v.provider === "youtube" && v.kind === "video" ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : v.provider === "archive" ? `https://archive.org/services/img/${v.id}` : null,
+      duration: bilgi?.duration ?? null,
+      thumb: bilgi?.thumb ?? (v.provider === "youtube" && v.kind === "video" ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : v.provider === "archive" ? `https://archive.org/services/img/${v.id}` : null),
       own: true,
     };
     yaz(K.videos, [video, ...list]);
@@ -284,9 +291,21 @@ async function yerelYanıt(url: string, init?: RequestInit): Promise<Response> {
     return json({ ok: true });
   }
   if (yol === "/api/video/canli" && method === "GET") return canliVideolari(u.searchParams);
-  if (yol === "/api/atlas" && method === "GET" && !u.searchParams.get("group")) {
-    const mod = (await import("@/data/atlas-seed.json")) as unknown as { default: { rows: unknown[] } };
-    return json({ rows: mod.default.rows });
+  if (yol === "/api/video/ara" && method === "GET") {
+    const q = (u.searchParams.get("q") ?? "").replace(/[^\p{L}\p{N}\s'-]/gu, "").trim().slice(0, 60);
+    if (q.length < 2) return json({ videos: [], sources: [] });
+    return yasamYanıt(async () => videoAraYerel(q));
+  }
+  if (yol === "/api/video/tr" && method === "GET") {
+    return yasamYanıt(async () => videoTrYerel(u.searchParams.get("provider"), u.searchParams.get("id") ?? ""));
+  }
+  if (yol === "/api/atlas" && method === "GET") {
+    const group = ATLAS_GROUPS.find((g) => g.id === Number(u.searchParams.get("group")));
+    if (group) return yasamYanıt(async () => atlasGrubuYerel(group.id, u.searchParams.get("page")));
+    return yasamYanıt(async () => ({ rows: await atlasSatirlariYerel() }));
+  }
+  if (yol === "/api/atlas" && method === "POST") {
+    return yasamYanıt(async () => atlasOlcuYerel({ taxonId: b.taxonId, group: b.group, page: b.page }));
   }
   /* Yaşam Ağacı ve literatür: tarayıcıdan doğrudan herkese açık API'lere (sunucusuz). */
   if (yol === "/api/yasam/dal" && method === "GET") {
