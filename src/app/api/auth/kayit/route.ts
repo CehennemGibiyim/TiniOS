@@ -19,14 +19,22 @@ export async function POST(req: Request) {
   try {
     await ensureSeed();
     if (await findUserByEmail(email)) return fail("Bu e-posta ile zaten kayıt var. Giriş yapmayı deneyin.", 409);
-    const [user] = await db
-      .insert(users)
-      .values({ name, email, passwordHash: await hashPassword(password) })
-      .returning({ id: users.id, name: users.name, email: users.email });
+    let user: { id: number; name: string; email: string };
+    try {
+      [user] = await db
+        .insert(users)
+        .values({ name, email, passwordHash: await hashPassword(password) })
+        .returning({ id: users.id, name: users.name, email: users.email });
+    } catch (e) {
+      // Eşzamanlı iki kayıtta benzersizlik yarışını da aynı mesaja çevir
+      if (/unique|23505/i.test(String((e as { cause?: { code?: string } }).cause?.code ?? e)))
+        return fail("Bu e-posta ile zaten kayıt var. Giriş yapmayı deneyin.", 409);
+      throw e;
+    }
     if (typeof b.guestWorkspace === "string") await migrateGuestWorkspace(b.guestWorkspace, user.id);
-    const token = await createSession(user.id);
+    const token = await createSession(user.id, req.headers.get("user-agent"));
     const res = Response.json({ user: publicUser(user) }, { status: 201 });
-    res.headers.set("set-cookie", sessionCookie(token));
+    res.headers.set("set-cookie", sessionCookie(token, req));
     return res;
   } catch (e) {
     console.error("kayit", e);

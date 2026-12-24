@@ -7,6 +7,6 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   await destroySession(cookieOf(req, SESSION_COOKIE)).catch(() => undefined);
   const res = Response.json({ ok: true });
-  res.headers.set("set-cookie", clearSessionCookie());
+  res.headers.set("set-cookie", clearSessionCookie(req));
   return res;
 }

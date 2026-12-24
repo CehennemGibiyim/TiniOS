@@ -21,6 +21,8 @@ jobs:
         run: npx tsc --noEmit --pretty false
       - name: ESLint
         run: npx eslint src
+      - name: Birim testleri
+        run: npm test
       - name: Üretim derlemesi
         run: npm run build
         env:

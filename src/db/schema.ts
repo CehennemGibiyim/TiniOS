@@ -121,6 +121,18 @@ export const sessions = pgTable("sessions", {
   userId: integer("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
+  /** Oturumun açıldığı tarayıcı/cihaz bilgisi (Ayarlar'daki oturum listesi için) */
+  userAgent: text("user_agent"),
+  createdAt: at("created_at"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+/** Şifre sıfırlama belirteçleri: tek kullanımlık, 1 saat geçerli, özet olarak saklanır. */
+export const passwordResets = pgTable("password_resets", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
   createdAt: at("created_at"),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });

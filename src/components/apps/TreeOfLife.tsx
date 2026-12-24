@@ -94,7 +94,7 @@ export function TreeOfLife() {
                     <button type="button" onClick={() => setId(t.id!)} className="group relative block aspect-[4/5] w-full overflow-hidden rounded-xl bg-ink text-left text-white @3xl:aspect-[3/4]">
                       {t.thumb && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={big(t.thumb)!} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <img src={big(t.thumb)!} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       )}
                       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/65 to-transparent p-3 pt-10">
                         <span className="block text-[18px] font-bold leading-tight">{t.name ?? t.latin}</span>
