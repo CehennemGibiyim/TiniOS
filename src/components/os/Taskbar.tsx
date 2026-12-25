@@ -33,7 +33,7 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
           <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2fa36b" /><path d="M4 16c2-9 4-9 6 0s3.500 9 5 0 2.500-9 3.700 0 2 9 3 0 1.500-7 2.300 0 1.500 4 4 0" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" /></svg>
           <span style={{ fontStretch: "118%" }}>TınıOS</span>
         </button>
-        <button type="button" onClick={onStart} className="hidden h-10 w-32 shrink-0 items-center gap-2 rounded-full bg-white/10 px-3 text-[13px] text-white/80 hover:bg-white/20 xl:flex" aria-label="Canlı ara">
+        <button type="button" onClick={onStart} className="hidden h-10 w-32 shrink-0 items-center gap-2 rounded-full bg-white/10 px-3 text-[13px] text-white/80 hover:bg-white/20 xl:flex" aria-label="Canlı ara" title="Canlı ara (Ctrl+K)">
           <Icon name="search" size={15} /> Canlı ara
         </button>
         {icons.map((id) => {
