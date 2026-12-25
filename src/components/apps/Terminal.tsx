@@ -14,10 +14,10 @@ ton <hz>      istediğin frekansı dinle (ton 40000)
 dur           sesi durdur
 liste [bant]  arşivi frekansa göre diz (liste infra | ses | ultra)
 veri          küresel veri sayıları
-ağaç · belgesel · arşiv · atlas · radyo · dinle · dosyalar · ayarlar
+ağaç · belgesel · arşiv · atlas · radyo · dinle · avcı · dosyalar · ayarlar
 temizle       ekranı temizle
 çıkış         oturumu kapatıp giriş ekranına dön`;
-const APPS: Record<string, AppId> = { "ağaç": "agac", agac: "agac", belgesel: "belgesel", "arşiv": "arsiv", arsiv: "arsiv", radyo: "radyo", dinle: "istasyon", dil: "dil", "hayvan dili": "dil", atlas: "atlas", dosyalar: "dosyalar", ayarlar: "ayarlar", "araştırma": "arastirma", arastirma: "arastirma" };
+const APPS: Record<string, AppId> = { "ağaç": "agac", agac: "agac", belgesel: "belgesel", "arşiv": "arsiv", arsiv: "arsiv", radyo: "radyo", dinle: "istasyon", dil: "dil", "hayvan dili": "dil", avci: "avci", "avcı": "avci", oyun: "avci", tahmin: "avci", atlas: "atlas", dosyalar: "dosyalar", ayarlar: "ayarlar", "araştırma": "arastirma", arastirma: "arastirma" };
 
 type Line = { t: "in" | "out" | "err"; s: string };
 

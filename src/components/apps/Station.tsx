@@ -155,6 +155,17 @@ export function Station() {
           <button type="button" className="btn justify-self-start" disabled={mic === "aciliyor"} onClick={() => { if (mic === "acik") { shut(); setMic("kapali"); } else void start(); }}>
             <Icon name={mic === "acik" ? "stop" : "play"} size={15} fill /> {mic === "acik" ? "Dinlemeyi durdur" : "Mikrofonla dinle"}
           </button>
+          <button type="button" className="btn btn-line" disabled={mic !== "acik"} onClick={() => {
+            canvas.current?.toBlob((b) => {
+              if (!b) return;
+              const url = URL.createObjectURL(b);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `tinios-spektrum-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.png`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 4000);
+            }, "image/png");
+          }}>Spektrumu indir (PNG)</button>
           {mic === "hata" && <p role="alert" className="rounded-md bg-[#fbdcd3] px-3 py-2 text-[14px]">Mikrofona erişilemedi. Tarayıcıda izin verin; önizleme penceresi izin vermiyorsa uygulamayı yeni sekmede açın ya da “Ses dosyası”nı kullanın.</p>}
           <p className="text-[12px] text-soft">Ses cihazınızdan çıkmaz; yalnızca kaydettiğiniz ölçüm saklanır (statik sürümde bu cihazda). Sıradan mikrofonlar yaklaşık {fmt(Math.round(live.sr / 2))} üstünü duyamaz: yarasa ve bitki ultrasesi için özel mikrofon gerekir.</p>
         </section>
