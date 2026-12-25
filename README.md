@@ -18,6 +18,10 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - Üç ses kaynağı: **gerçek alan kaydı**, **bilgisayar modeli** ve **saf ton**. Bir canlının sesi yoksa uydurma kayıt üretilmez.
 - Frekans Radyosu 7 Hz – 1,3 MHz arasında serbest dolaşım; Dinleme İstasyonu mikrofonla veya ses dosyasıyla ölçüm yapar.
 - **Frekans Avcısı** uygulaması (masaüstü simgesi): sesi dinleyip hangi canlı olduğunu görseller arasından ya da hangi frekans bölgesinde (infrases/duyulabilir/ultrases) olduğunu tahmin etme oyunu ve iki sesi yarıştıran Düello kipi (hangisi daha pes?); doğru/yanlış, seri ve en iyi seri puanı bu cihazda saklanır.
+- **Sesli anlatım**: her canlı dosyası (arşiv ve dünya türü) özetini tarayıcının Türkçe ses senteziyle okuyabilir; anlatım yereldir.
+- **Dinleme istatistikleri**: hangi canlıyı kaç kez dinlediğiniz bu cihazda tutulur; Arşiv'de "En çok dinlediğim" sıralaması ve satır içi sayaç görünür, canlı sayfasında dinleme sayınız yazar.
+- **Ölçüm dışa aktarımı**: Dosyalarım > Ölçümler bölümünden kayıtlarınız CSV olarak indirilebilir.
+- **Frekans Avcısı rozetleri**: ilk isabet, seri ve ustalık rozetleri puanınızdan türetilir.
 - **Kurulabilir uygulama (PWA)**: tarayıcıda "uygulamayı yükle" ile telefona/masaüstüne kurulabilir; servis işçisi sayfa gezinmelerinde güncel sürümü, statik varlıklarda önbelleği sunar.
 - **QR ile paylaşma**: her canlı dosyasında kamera ile okutulabilen QR kod ve kopyalanabilir bağlantı (kod tarayıcıda üretilir, veri dışarı gitmez).
 - **Hayvan Dili** uygulaması (masaüstü simgesi): konuşmanızı seçtiğiniz hayvanın frekans aralığına perde taşıyarak dinletir; hayvanınızın sesini 5 saniye dinleyip mırlama/havlama/miyav/ötüş gibi kalıpları olasılıksal olarak yorumlar; dinle-tahmin et ve ses taklidi puanlamalı dil alıştırmaları sunar. Bunlar perde+ritim temelli eğitsel çıkarımlardır, gerçek çeviri değildir.

@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { Organism, SoundKind } from "./types";
+import { dinlemeKaydet } from "./dinleme";
 import { STATIK, yolda } from "./mode";
 import { sesYedegi } from "./medya-remote";
 import { audibleShift, renderSynth } from "./synth";
@@ -218,6 +219,7 @@ export function sweep(hz: number) {
 }
 
 export function playOrganism(o: Organism, kind: SoundKind = o.recording ? "kayit" : "model") {
+  dinlemeKaydet(o.slug);
   if (kind === "ton") return playTone(o.peak, `ton:${o.slug}`, o.name);
   const yedek =
     kind === "kayit" && o.recording

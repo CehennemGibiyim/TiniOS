@@ -92,3 +92,20 @@ export function puanGuncelle(p: AvciPuan, dogruMu: boolean): AvciPuan {
   }
   return { dogru: p.dogru, yanlis: p.yanlis + 1, seri: 0, enIyi: p.enIyi };
 }
+
+export type Rozet = { id: string; ad: string; aciklama: string };
+
+/** Rozet tanımları: koşul puandan türetilir, ayrıca saklanmaz. */
+export const ROZETLER: (Rozet & { kosul: (p: AvciPuan) => boolean })[] = [
+  { id: "ilk-dogru", ad: "İlk İsabet", aciklama: "İlk doğru tahmin", kosul: (p) => p.dogru >= 1 },
+  { id: "seri-3", ad: "Serinin Başı", aciklama: "3 doğru üst üste", kosul: (p) => p.enIyi >= 3 },
+  { id: "seri-5", ad: "Keskin Kulak", aciklama: "5 doğru üst üste", kosul: (p) => p.enIyi >= 5 },
+  { id: "dogru-10", ad: "Avcı Adayı", aciklama: "10 doğru tahmin", kosul: (p) => p.dogru >= 10 },
+  { id: "dogru-25", ad: "Frekans Ustası", aciklama: "25 doğru tahmin", kosul: (p) => p.dogru >= 25 },
+  { id: "temiz-5", ad: "Temiz Seri", aciklama: "Yanlış yapmadan 5 doğru", kosul: (p) => p.yanlis === 0 && p.dogru >= 5 },
+];
+
+/** Puanla kazanılmış rozetler (sıra ROZETLER tanımındaki gibi). */
+export function acilanRozetler(p: AvciPuan): Rozet[] {
+  return ROZETLER.filter((r) => r.kosul(p)).map(({ id, ad, aciklama }) => ({ id, ad, aciklama }));
+}

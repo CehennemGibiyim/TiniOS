@@ -4,7 +4,9 @@ import { getBuffer, playBuffer, stop } from "@/lib/audio";
 import { fmt } from "@/lib/freq";
 import { ZONES, type Zone } from "@/lib/freq";
 import {
+  ROZETLER,
   SIFIR_PUAN,
+  acilanRozetler,
   duelloUret,
   puanGuncelle,
   puanOku,
@@ -102,6 +104,22 @@ export function FrekansAvci() {
           ))}
         </dl>
       </header>
+
+      <div className="flex flex-wrap items-center gap-1.5" aria-label="Rozetler">
+        <span className="mr-1 text-[12px] font-bold uppercase tracking-wide text-soft">Rozetler</span>
+        {ROZETLER.map((r) => {
+          const acik = acilanRozetler(puan).some((x) => x.id === r.id);
+          return (
+            <span
+              key={r.id}
+              title={`${r.ad}: ${r.aciklama}${acik ? " (kazanıldı)" : ""}`}
+              className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${acik ? "bg-ink text-white" : "bg-wash text-soft"}`}
+            >
+              {r.ad}
+            </span>
+          );
+        })}
+      </div>
 
       <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Oyun kipi">
         {([["tani", "Sesi tanı"], ["bant", "Bölgeyi bil"], ["duello", "Düello"]] as const).map(([m, etiket]) => (
