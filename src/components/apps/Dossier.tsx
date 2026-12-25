@@ -13,6 +13,8 @@ import { Icon, Loading, Seg } from "../bits";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { refOf, useOs } from "../os/context";
+import { yolda } from "@/lib/mode";
+import { PaylasQR } from "./Paylas";
 import { FavButton, Literature, Notes, RangeBar } from "./parts";
 import { Members, membersOf } from "./Members";
 
@@ -150,6 +152,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
         >
           <Icon name="play" size={14} fill /> Belgeseller
         </button>
+        <PaylasQR baslik={title} url={`${window.location.origin}${yolda(d.id ? `/?tur=${d.id}` : `/?ad=${encodeURIComponent(d.latin)}`)}`} />
         <FavButton fav={{ ref, label: title, latin: d.latin, thumb: d.image }} />
       </header>
 

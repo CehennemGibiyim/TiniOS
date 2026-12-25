@@ -9,7 +9,7 @@ import type { Organism } from "./types";
  * Soru, kaydı ve görseli olan canlılardan üretilir; puan bu cihazda saklanır.
  */
 
-export type AvciModu = "tani" | "bant";
+export type AvciModu = "tani" | "bant" | "duello";
 
 export type Soru = {
   dogru: Organism;
@@ -43,6 +43,29 @@ export const SIFIR_PUAN: AvciPuan = { dogru: 0, yanlis: 0, seri: 0, enIyi: 0 };
 
 function sayi(v: unknown): number {
   return typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+}
+
+
+export type DuelloSoru = { a: Organism; b: Organism; dahaPesId: number };
+
+/**
+ * Düello sorusu: iki farklı canlı, zirveleri birbirinden yeterince uzak
+ * (en az %25 fark) seçilir ki kulak rahat ayırt etsin.
+ */
+export function duelloUret(liste: readonly Organism[], rng: () => number = Math.random): DuelloSoru | null {
+  const havuz = liste.filter((o) => o.recording && (o.thumb || o.image));
+  if (havuz.length < 2) return null;
+  for (let deneme = 0; deneme < 60; deneme++) {
+    const a = havuz[Math.floor(rng() * havuz.length)];
+    const b = havuz[Math.floor(rng() * havuz.length)];
+    if (a.id === b.id) continue;
+    const buyuk = Math.max(a.peak, b.peak);
+    const kucuk = Math.min(a.peak, b.peak);
+    if (kucuk > 0 && buyuk / kucuk >= 1.25) {
+      return { a, b, dahaPesId: a.peak < b.peak ? a.id : b.id };
+    }
+  }
+  return null;
 }
 
 export function puanOku(): AvciPuan {
