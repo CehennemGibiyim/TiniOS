@@ -8,6 +8,8 @@ import { useResolvedImage } from "@/lib/medya-remote";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { useOs } from "../os/context";
+import { yolda } from "@/lib/mode";
+import { PaylasQR } from "./Paylas";
 import { FavButton, Literature, Notes, RangeBar } from "./parts";
 
 export function Creature({ o }: { o: Organism }) {
@@ -34,6 +36,7 @@ export function Creature({ o }: { o: Organism }) {
         <button type="button" className="btn bg-needle! shrink-0 hover:bg-[#b92f0f]!" onClick={() => os.openDocumentary({ kind: "arsiv", slug: o.slug, label: o.name })}>
           <Icon name="play" size={14} fill /> Belgeseller
         </button>
+        <PaylasQR baslik={o.name} url={`${window.location.origin}${yolda(`/?canli=${o.slug}`)}`} />
         <FavButton fav={{ ref: `o:${o.slug}`, label: o.name, latin: o.latin, thumb: o.thumb }} />
       </header>
 

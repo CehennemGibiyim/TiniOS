@@ -17,7 +17,9 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - İnsan kulağı 20 Hz – 20 kHz aralığındadır. Bu aralığın altı (infrases) ve üstü (ultrases) için perde düşürülerek/kaldırılarak önizleme yapılır.
 - Üç ses kaynağı: **gerçek alan kaydı**, **bilgisayar modeli** ve **saf ton**. Bir canlının sesi yoksa uydurma kayıt üretilmez.
 - Frekans Radyosu 7 Hz – 1,3 MHz arasında serbest dolaşım; Dinleme İstasyonu mikrofonla veya ses dosyasıyla ölçüm yapar.
-- **Frekans Avcısı** uygulaması (masaüstü simgesi): sesi dinleyip hangi canlı olduğunu görseller arasından ya da hangi frekans bölgesinde (infrases/duyulabilir/ultrases) olduğunu tahmin etme oyunu; doğru/yanlış, seri ve en iyi seri puanı bu cihazda saklanır.
+- **Frekans Avcısı** uygulaması (masaüstü simgesi): sesi dinleyip hangi canlı olduğunu görseller arasından ya da hangi frekans bölgesinde (infrases/duyulabilir/ultrases) olduğunu tahmin etme oyunu ve iki sesi yarıştıran Düello kipi (hangisi daha pes?); doğru/yanlış, seri ve en iyi seri puanı bu cihazda saklanır.
+- **Kurulabilir uygulama (PWA)**: tarayıcıda "uygulamayı yükle" ile telefona/masaüstüne kurulabilir; servis işçisi sayfa gezinmelerinde güncel sürümü, statik varlıklarda önbelleği sunar.
+- **QR ile paylaşma**: her canlı dosyasında kamera ile okutulabilen QR kod ve kopyalanabilir bağlantı (kod tarayıcıda üretilir, veri dışarı gitmez).
 - **Hayvan Dili** uygulaması (masaüstü simgesi): konuşmanızı seçtiğiniz hayvanın frekans aralığına perde taşıyarak dinletir; hayvanınızın sesini 5 saniye dinleyip mırlama/havlama/miyav/ötüş gibi kalıpları olasılıksal olarak yorumlar; dinle-tahmin et ve ses taklidi puanlamalı dil alıştırmaları sunar. Bunlar perde+ritim temelli eğitsel çıkarımlardır, gerçek çeviri değildir.
 
 ### Belgesel arşivi

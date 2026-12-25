@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { puanGuncelle, puanOku, puanYaz, SIFIR_PUAN, soruUret } from "./avci";
+import { duelloUret, puanGuncelle, puanOku, puanYaz, SIFIR_PUAN, soruUret } from "./avci";
 import type { Organism } from "./types";
 
 const store = new Map<string, string>();
@@ -70,5 +70,26 @@ describe("puan", () => {
     expect(puanOku()).toEqual(SIFIR_PUAN);
     puanYaz({ dogru: 3, yanlis: 1, seri: 2, enIyi: 5 });
     expect(puanOku()).toEqual({ dogru: 3, yanlis: 1, seri: 2, enIyi: 5 });
+  });
+});
+
+describe("duelloUret", () => {
+  it("iki farklı canlı ve doğru daha pes olanı döner", () => {
+    const liste = [canli(1, 100), canli(2, 1000), canli(3, 30), canli(4, 20000)];
+    const d = duelloUret(liste, rngTohum(7));
+    expect(d).not.toBeNull();
+    expect(d!.a.id).not.toBe(d!.b.id);
+    const pes = d!.a.peak < d!.b.peak ? d!.a : d!.b;
+    expect(d!.dahaPesId).toBe(pes.id);
+    expect(Math.max(d!.a.peak, d!.b.peak) / Math.min(d!.a.peak, d!.b.peak)).toBeGreaterThanOrEqual(1.25);
+  });
+
+  it("zirveler birbirine yakınsa soru üretmez", () => {
+    const liste = [canli(1, 100), canli(2, 105), canli(3, 110)];
+    expect(duelloUret(liste, rngTohum(3))).toBeNull();
+  });
+
+  it("havuz küçükse null döner", () => {
+    expect(duelloUret([canli(1, 100)], rngTohum(1))).toBeNull();
   });
 });

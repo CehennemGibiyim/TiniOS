@@ -3,28 +3,40 @@ import { useEffect, useState } from "react";
 import { getBuffer, playBuffer, stop } from "@/lib/audio";
 import { fmt } from "@/lib/freq";
 import { ZONES, type Zone } from "@/lib/freq";
-import { SIFIR_PUAN, puanGuncelle, puanOku, puanYaz, soruUret, type AvciModu, type AvciPuan, type Soru } from "@/lib/avci";
+import {
+  SIFIR_PUAN,
+  duelloUret,
+  puanGuncelle,
+  puanOku,
+  puanYaz,
+  soruUret,
+  type AvciModu,
+  type AvciPuan,
+  type DuelloSoru,
+  type Soru,
+} from "@/lib/avci";
+import type { Organism } from "@/lib/types";
 import { Icon, Thumb } from "../bits";
 import { useOs } from "../os/context";
 
 const BANTLAR: Zone[] = ["infra", "ses", "ultra"];
 
-/** Frekans Avcısı: sesi dinleyip canlıyı ya da frekans bölgesini tahmin etme oyunu. */
+/** Frekans Avcısı: sesi dinleyip canlıyı, bölgeyi ya da düelloda daha pes olanı tahmin etme oyunu. */
 export function FrekansAvci() {
   const os = useOs();
   const [mod, setMod] = useState<AvciModu>("tani");
   const [soru, setSoru] = useState<Soru | null>(() => soruUret(os.organisms));
+  const [duello, setDuello] = useState<DuelloSoru | null>(() => duelloUret(os.organisms));
   const [secim, setSecim] = useState<number | Zone | null>(null);
   const [puan, setPuan] = useState<AvciPuan>(() => puanOku());
   const [caliniyor, setCaliniyor] = useState(false);
 
   useEffect(() => () => stop(), []);
 
-  const cal = () => {
-    if (!soru) return;
+  const cal = (o: Organism, etiket: string) => {
     stop();
     setCaliniyor(true);
-    void playBuffer("avci", "Frekans Avcısı — bilinmeyen ses", null, () => getBuffer(soru.dogru, "kayit"))
+    void playBuffer("avci", etiket, null, () => getBuffer(o, "kayit"))
       .catch(() => os.say("Ses açılamadı. Bağlantınızı kontrol edip yeniden deneyin."))
       .finally(() => setCaliniyor(false));
   };
@@ -34,11 +46,16 @@ export function FrekansAvci() {
     setMod(m);
     setSecim(null);
     setSoru(soruUret(os.organisms));
+    setDuello(duelloUret(os.organisms));
   };
 
   const cevapla = (deger: number | Zone) => {
-    if (!soru || secim !== null) return;
-    const dogruMu = mod === "tani" ? deger === soru.dogru.id : deger === soru.bant;
+    if (secim !== null) return;
+    let dogruMu = false;
+    if (mod === "tani" && soru) dogruMu = deger === soru.dogru.id;
+    else if (mod === "bant" && soru) dogruMu = deger === soru.bant;
+    else if (mod === "duello" && duello) dogruMu = deger === duello.dahaPesId;
+    else return;
     setSecim(deger);
     const p = puanGuncelle(puan, dogruMu);
     setPuan(p);
@@ -50,7 +67,8 @@ export function FrekansAvci() {
     puanYaz(SIFIR_PUAN);
   };
 
-  if (!soru) {
+  const hazirDegil = mod === "duello" ? !duello : !soru;
+  if (hazirDegil) {
     return (
       <div className="grid content-start gap-4 p-4 @md:p-6">
         <h2 className="text-[20px] font-bold">Frekans Avcısı</h2>
@@ -59,7 +77,14 @@ export function FrekansAvci() {
     );
   }
 
-  const dogruMu = secim !== null && (mod === "tani" ? secim === soru.dogru.id : secim === soru.bant);
+  const dogruMu =
+    secim !== null &&
+    ((mod === "tani" && soru ? secim === soru.dogru.id : false) ||
+      (mod === "bant" && soru ? secim === soru.bant : false) ||
+      (mod === "duello" && duello ? secim === duello.dahaPesId : false));
+
+  const halka = (dogruSecenek: boolean, secildi: boolean) =>
+    secim === null ? "" : dogruSecenek ? "ring-2 ring-[#1d7a4d]" : secildi ? "ring-2 ring-[#c0392b]" : "opacity-55";
 
   return (
     <div className="grid content-start gap-4 p-4 @md:p-6">
@@ -79,7 +104,7 @@ export function FrekansAvci() {
       </header>
 
       <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Oyun kipi">
-        {([["tani", "Sesi tanı"], ["bant", "Bölgeyi bil"]] as const).map(([m, etiket]) => (
+        {([["tani", "Sesi tanı"], ["bant", "Bölgeyi bil"], ["duello", "Düello"]] as const).map(([m, etiket]) => (
           <button
             key={m}
             type="button"
@@ -94,68 +119,99 @@ export function FrekansAvci() {
         <button type="button" className="link ml-auto text-[13px] font-semibold" onClick={sifirla}>Puanı sıfırla</button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="btn px-5 py-3 text-[15px]" onClick={cal} disabled={caliniyor}>
-          <Icon name="play" /> {caliniyor ? "Çalınıyor…" : "Sesi çal"}
-        </button>
-        <button type="button" className="btn btn-line" onClick={() => stop()}>Durdur</button>
-        <p className="text-[13px] text-soft">
-          {mod === "tani" ? "Bu ses hangi canlıya ait?" : "Bu ses hangi frekans bölgesinde?"}
-        </p>
-      </div>
-
-      {mod === "tani" ? (
-        <ul className="grid grid-cols-2 gap-2" aria-label="Seçenekler">
-          {soru.siklar.map((o) => {
-            const secildi = secim === o.id;
-            const dogruSecenek = soru.dogru.id === o.id;
-            const halka = secim === null ? "" : dogruSecenek ? "ring-2 ring-[#1d7a4d]" : secildi ? "ring-2 ring-[#c0392b]" : "opacity-55";
-            return (
-              <li key={o.id}>
-                <button
-                  type="button"
-                  disabled={secim !== null}
-                  onClick={() => cevapla(o.id)}
-                  className={`flex w-full items-center gap-2.5 rounded-xl bg-wash p-2 text-left hover:bg-[#dde8e0] disabled:cursor-default disabled:hover:bg-wash ${halka}`}
-                >
-                  <Thumb src={o.thumb ?? o.image} name={o.name} size={44} />
-                  <span className="min-w-0">
-                    <span className="block truncate text-[14px] font-semibold">{o.name}</span>
-                    <span className="block truncate text-[12px] italic text-soft">{o.latin}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="Bölge seçenekleri">
-          {BANTLAR.map((z) => {
-            const secildi = secim === z;
-            const halka = secim === null ? "" : z === soru.bant ? "ring-2 ring-[#1d7a4d]" : secildi ? "ring-2 ring-[#c0392b]" : "opacity-55";
-            return (
+      {mod === "duello" && duello ? (
+        <>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" className="btn px-4 py-2.5" onClick={() => cal(duello.a, "Düello — A sesi")} disabled={caliniyor}>
+              <Icon name="play" /> A sesini çal
+            </button>
+            <button type="button" className="btn px-4 py-2.5" onClick={() => cal(duello.b, "Düello — B sesi")} disabled={caliniyor}>
+              <Icon name="play" /> B sesini çal
+            </button>
+            <button type="button" className="btn btn-line" onClick={() => stop()}>Durdur</button>
+            <p className="text-[13px] text-soft">İki sesi de dinleyin: hangisi daha pes?</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Düello seçenekleri">
+            {([["A", duello.a], ["B", duello.b]] as const).map(([harf, o]) => (
               <button
-                key={z}
+                key={harf}
                 type="button"
                 disabled={secim !== null}
-                onClick={() => cevapla(z)}
-                className={`rounded-xl p-3 text-left disabled:cursor-default ${halka}`}
-                style={{ background: ZONES[z].tint }}
+                onClick={() => cevapla(o.id)}
+                className={`rounded-2xl bg-wash p-4 text-left hover:bg-[#dde8e0] disabled:cursor-default disabled:hover:bg-wash ${halka(duello.dahaPesId === o.id, secim === o.id)}`}
               >
-                <span className="block text-[16px] font-bold" style={{ color: ZONES[z].color }}>{ZONES[z].label}</span>
-                <span className="mt-0.5 block text-[13px] text-ink/75">{ZONES[z].hint}</span>
+                <span className="block text-[26px] font-bold leading-none">{harf}</span>
+                <span className="mt-1 block text-[13px] text-soft">{secim === null ? "Sesini dinleyip seçin" : `${o.name} · ${fmt(o.peak)}`}</span>
               </button>
-            );
-          })}
-        </div>
-      )}
+            ))}
+          </div>
+        </>
+      ) : soru ? (
+        <>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" className="btn px-5 py-3 text-[15px]" onClick={() => cal(soru.dogru, "Frekans Avcısı — bilinmeyen ses")} disabled={caliniyor}>
+              <Icon name="play" /> {caliniyor ? "Çalınıyor…" : "Sesi çal"}
+            </button>
+            <button type="button" className="btn btn-line" onClick={() => stop()}>Durdur</button>
+            <p className="text-[13px] text-soft">
+              {mod === "tani" ? "Bu ses hangi canlıya ait?" : "Bu ses hangi frekans bölgesinde?"}
+            </p>
+          </div>
+
+          {mod === "tani" ? (
+            <ul className="grid grid-cols-2 gap-2" aria-label="Seçenekler">
+              {soru.siklar.map((o) => (
+                <li key={o.id}>
+                  <button
+                    type="button"
+                    disabled={secim !== null}
+                    onClick={() => cevapla(o.id)}
+                    className={`flex w-full items-center gap-2.5 rounded-xl bg-wash p-2 text-left hover:bg-[#dde8e0] disabled:cursor-default disabled:hover:bg-wash ${halka(soru.dogru.id === o.id, secim === o.id)}`}
+                  >
+                    <Thumb src={o.thumb ?? o.image} name={o.name} size={44} />
+                    <span className="min-w-0">
+                      <span className="block truncate text-[14px] font-semibold">{o.name}</span>
+                      <span className="block truncate text-[12px] italic text-soft">{o.latin}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="Bölge seçenekleri">
+              {BANTLAR.map((z) => (
+                <button
+                  key={z}
+                  type="button"
+                  disabled={secim !== null}
+                  onClick={() => cevapla(z)}
+                  className={`rounded-xl p-3 text-left disabled:cursor-default ${halka(z === soru.bant, secim === z)}`}
+                  style={{ background: ZONES[z].tint }}
+                >
+                  <span className="block text-[16px] font-bold" style={{ color: ZONES[z].color }}>{ZONES[z].label}</span>
+                  <span className="mt-0.5 block text-[13px] text-ink/75">{ZONES[z].hint}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      ) : null}
 
       {secim !== null && (
         <div className="grid gap-3" role="status">
           <p className={`rounded-xl px-4 py-3 text-[15px] font-semibold ${dogruMu ? "bg-[#d5ecdf] text-[#0a4f35]" : "bg-[#fbdcd3] text-[#8b2209]"}`}>
             {dogruMu ? "Doğru! " : "Değil. "}
-            Bu ses <strong>{soru.dogru.name}</strong> ({soru.dogru.latin}) — zirvesi {fmt(soru.dogru.peak)},{" "}
-            {ZONES[soru.bant].label.toLocaleLowerCase("tr")} bölgesinde.
+            {mod === "duello" && duello ? (
+              <>
+                A: <strong>{duello.a.name}</strong> ({fmt(duello.a.peak)}) · B: <strong>{duello.b.name}</strong> ({fmt(duello.b.peak)}). Daha pes olan:{" "}
+                <strong>{duello.dahaPesId === duello.a.id ? duello.a.name : duello.b.name}</strong>.
+              </>
+            ) : soru ? (
+              <>
+                Bu ses <strong>{soru.dogru.name}</strong> ({soru.dogru.latin}) — zirvesi {fmt(soru.dogru.peak)},{" "}
+                {ZONES[soru.bant].label.toLocaleLowerCase("tr")} bölgesinde.
+              </>
+            ) : null}
           </p>
           <div>
             <button type="button" className="btn" onClick={() => yeni(mod)}>Sonraki soru</button>
