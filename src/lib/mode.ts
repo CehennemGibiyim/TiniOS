@@ -95,6 +95,7 @@ export const YEREL_VERI_BAZLARI = [
   "tinios-yerel-canlilar",
   "tinios-yerel-videolar",
   "tinios-atlas-olcumler",
+  "tinios-izleme",
 ] as const;
 
 /**
@@ -242,4 +243,37 @@ export function taslakCanliOku(): TaslakCanli | null {
   } catch {
     return null;
   }
+}
+
+/* ---- Özel duvar kağıdı (kullanıcının spektrum görüntüsü, cihaz ayarı) ---- */
+
+export const OZEL_DUVAR_KEY = "tinios-ayar-duvar";
+
+export function ozelDuvarOku(): string | null {
+  try {
+    const v = localStorage.getItem(OZEL_DUVAR_KEY);
+    return v && v.startsWith("data:image/") ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Özel duvar kağıdını yazar; depo doluysa false döner. */
+export function ozelDuvarYaz(dataUrl: string): boolean {
+  try {
+    localStorage.setItem(OZEL_DUVAR_KEY, dataUrl);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Duvar kağıdı kimliğinin CSS url(...) değeri (özel duvar destekli). */
+export function duvarURL(id: string): string {
+  if (id === "ozel") {
+    const ozel = ozelDuvarOku();
+    if (ozel) return `url("${ozel}")`;
+    return `url(${yolda("/duvar/orman.jpg")})`;
+  }
+  return `url(${yolda(`/duvar/${id}.jpg`)})`;
 }

@@ -6,7 +6,7 @@ export type { Account };
 
 export type AppId = "agac" | "canli" | "belgesel" | "arsiv" | "radyo" | "istasyon" | "dil" | "avci" | "arastirma" | "dosyalar" | "atlas" | "terminal" | "ekle" | "ayarlar" | "yontem";
 export type Api = <T>(url: string, init?: RequestInit) => Promise<T>;
-export type Wallpaper = "orman" | "okyanus" | "mikro" | "dalga";
+export type Wallpaper = "orman" | "okyanus" | "mikro" | "dalga" | "ozel";
 export type Settings = { wallpaper: Wallpaper; boot: boolean; calm: boolean };
 
 export type Os = {
