@@ -1,0 +1,91 @@
+import { YEREL_VERI_BAZLARI, yerelAnahtar, yerelKapsam, yerelOku } from "./mode";
+
+/**
+ * Yerel verinin yedeğini alma / geri yükleme.
+ *
+ * Statik sürümde notlar, favoriler, ölçümler, eklenen canlılar/videolar ve
+ * Atlas ölçümleri yalnızca bu tarayıcıda, hesap kapsamında saklanır.
+ * Tarayıcı verisi temizlenirse her şey gider; bu yüzden indirilebilir bir
+ * yedek dosyası sunulur. Yedeğe yalnızca veri anahtarları girer — hesap
+ * kaydı ve şifre özetleri asla dışa aktarılmaz.
+ */
+
+export type Yedek = {
+  uygulama: "tinios";
+  surum: 1;
+  disariAktarildi: string;
+  kapsam: string;
+  veriler: Record<string, unknown>;
+};
+
+export type YukleSonuc = { ok: true; sayi: number } | { ok: false; error: string };
+
+const AYAR_KEY = "tinios-ayar";
+
+/** Bulunduğunuz hesabın kapsamındaki tüm kişisel veriyi yedek nesnesine toplar. */
+export function yedekTopla(): Yedek {
+  const veriler: Record<string, unknown> = {};
+  for (const baz of YEREL_VERI_BAZLARI) {
+    const raw = yerelOku(yerelAnahtar(baz));
+    if (raw !== null) {
+      try {
+        veriler[baz] = JSON.parse(raw) as unknown;
+      } catch {}
+    }
+  }
+  try {
+    const ayar = localStorage.getItem(AYAR_KEY);
+    if (ayar) veriler[AYAR_KEY] = JSON.parse(ayar) as unknown;
+  } catch {}
+  return {
+    uygulama: "tinios",
+    surum: 1,
+    disariAktarildi: new Date().toISOString(),
+    kapsam: yerelKapsam(),
+    veriler,
+  };
+}
+
+/**
+ * Yedek nesnesini geçerli oturumun kapsamına yazar.
+ * Önce bütünü doğrulanır; bozuksa hiçbir şey yazılmaz.
+ */
+export function yedekYukle(data: unknown): YukleSonuc {
+  if (!data || typeof data !== "object") return { ok: false, error: "Yedek dosyası okunamadı." };
+  const d = data as Partial<Yedek>;
+  if (d.uygulama !== "tinios" || !d.veriler || typeof d.veriler !== "object" || Array.isArray(d.veriler)) {
+    return { ok: false, error: "Bu dosya bir TınıOS yedeği değil." };
+  }
+  // Doğrulama aşaması: yazmadan önce biçimi denetle.
+  for (const baz of YEREL_VERI_BAZLARI) {
+    const v = d.veriler[baz];
+    if (v !== undefined && !Array.isArray(v)) return { ok: false, error: "Yedek dosyası bozuk görünüyor (liste bekleniyordu)." };
+  }
+  const ayar = d.veriler[AYAR_KEY];
+  if (ayar !== undefined && (typeof ayar !== "object" || ayar === null || Array.isArray(ayar))) {
+    return { ok: false, error: "Yedek dosyası bozuk görünüyor (ayarlar nesne bekleniyordu)." };
+  }
+  try {
+    let sayi = 0;
+    for (const baz of YEREL_VERI_BAZLARI) {
+      const v = d.veriler[baz];
+      if (Array.isArray(v)) {
+        localStorage.setItem(yerelAnahtar(baz), JSON.stringify(v));
+        sayi++;
+      }
+    }
+    if (ayar !== undefined) {
+      localStorage.setItem(AYAR_KEY, JSON.stringify(ayar));
+      sayi++;
+    }
+    if (!sayi) return { ok: false, error: "Yedekte aktarılacak veri bulunamadı." };
+    return { ok: true, sayi };
+  } catch {
+    return { ok: false, error: "Yedek yazılamadı; tarayıcı deposu dolu olabilir." };
+  }
+}
+
+/** Yedeği indirilebilir JSON metnine çevirir. */
+export function yedekMetni(y: Yedek): string {
+  return JSON.stringify(y, null, 2);
+}

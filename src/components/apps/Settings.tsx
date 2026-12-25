@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
 import { STATIK, yolda, yerelSifreDegistir } from "@/lib/mode";
+import { yedekMetni, yedekTopla, yedekYukle } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
 type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
@@ -55,6 +56,55 @@ function YerelSifreDegistir() {
       {bilgi && <p role="status" className="rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{bilgi}</p>}
       <button type="submit" className="btn justify-self-start" disabled={busy}>{busy ? "Değiştiriliyor…" : "Şifreyi değiştir"}</button>
     </form>
+  );
+}
+
+/** Statik verinin JSON yedeğini indirme ve geri yükleme. */
+function YedekAraclari() {
+  const [hata, setHata] = useState<string | null>(null);
+  const [bilgi, setBilgi] = useState<string | null>(null);
+
+  const indir = () => {
+    const blob = new Blob([yedekMetni(yedekTopla())], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `tinios-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+
+  const yukle = async (e: ChangeEvent<HTMLInputElement>) => {
+    const dosya = e.target.files?.[0];
+    e.target.value = "";
+    if (!dosya) return;
+    setHata(null);
+    setBilgi(null);
+    let data: unknown;
+    try {
+      data = JSON.parse(await dosya.text()) as unknown;
+    } catch {
+      setHata("Yedek dosyası okunamadı (geçerli bir JSON değil).");
+      return;
+    }
+    const r = yedekYukle(data);
+    if (!r.ok) return setHata(r.error);
+    setBilgi("Yedek yüklendi; sayfa yenileniyor…");
+    setTimeout(() => window.location.reload(), 900);
+  };
+
+  return (
+    <div className="mt-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="btn" onClick={indir}>Yedeği indir</button>
+        <label className="btn btn-line cursor-pointer">
+          Yedekten yükle
+          <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void yukle(e)} aria-label="Yedek dosyası seç" />
+        </label>
+      </div>
+      {hata && <p role="alert" className="mt-2 max-w-md rounded-lg bg-[#fbdcd3] px-3 py-2 text-[13px] text-[#8b2209]">{hata}</p>}
+      {bilgi && <p role="status" className="mt-2 max-w-md rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{bilgi}</p>}
+    </div>
   );
 }
 
@@ -180,6 +230,15 @@ export function Settings() {
         {!os.account.guest && !STATIK && <HesapGuvenligi />}
         {STATIK && !os.account.guest && <YerelSifreDegistir />}
       </section>
+      {STATIK && (
+        <section aria-label="Veri yedeği">
+          <h2 className="text-[17px] font-bold">Veri yedeği</h2>
+          <p className="mt-1 max-w-[68ch] text-[14px] text-soft">
+            Notlarınız, favorileriniz, ölçümleriniz ve Atlas kayıtlarınız yalnızca bu tarayıcıda saklanır. Yedeği indirip saklayın; başka tarayıcıya ya da cihaza yükleyerek taşıyabilirsiniz. Şifreniz ve hesap bilgileriniz yedeğe girmez.
+          </p>
+          <YedekAraclari />
+        </section>
+      )}
       <section>
         <h2 className="text-[17px] font-bold">Duvar kağıdı</h2>
         <div className="mt-2 grid grid-cols-2 gap-2 @md:grid-cols-4">
