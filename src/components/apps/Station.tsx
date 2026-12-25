@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { measure, type Measure } from "@/lib/analyse";
+import { taslakCanliYaz } from "@/lib/mode";
 import { decode, playBuffer, stop, useAudio } from "@/lib/audio";
 import { fmt, hzParts, stretch, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Seg } from "../bits";
@@ -200,6 +201,7 @@ export function Station() {
             <div className="flex flex-wrap gap-2">
               <input className="field min-w-0 flex-1 basis-48" value={label} maxLength={120} onChange={(e) => setLabel(e.target.value)} placeholder="Neyi dinlediniz? (bahçedeki serçe)" aria-label="Ölçümün adı" />
               <button type="button" className="btn" onClick={() => void save()}>Ölçümü kaydet</button>
+              <button type="button" className="btn btn-line" onClick={() => { taslakCanliYaz({ min: result.low, peak: result.peak, max: result.high, label }); os.open("ekle"); os.say("Ölçüm değerleri Canlı Ekle formuna aktarıldı; adını ve grubunu doldurmanız yeterli."); }}>Canlı olarak ekle</button>
             </div>
           )}
           <div>

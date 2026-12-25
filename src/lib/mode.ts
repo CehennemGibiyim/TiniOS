@@ -216,3 +216,30 @@ export async function yerelSifreDegistir(email: string, eski: string, yeni: stri
   if ((await ozetle(`${kayit.salt}:${eski}`)) !== kayit.hash) return { ok: false, error: "Mevcut şifre yanlış." };
   return yaz(kayit.name);
 }
+
+/* ---- İstasyon ölçümünden "Canlı Ekle" formuna taslak aktarımı ---- */
+
+export const TASLAK_CANLI_KEY = "tinios-taslak-canli";
+export type TaslakCanli = { min: number; peak: number; max: number; label: string };
+
+export function taslakCanliYaz(t: TaslakCanli): void {
+  try {
+    localStorage.setItem(TASLAK_CANLI_KEY, JSON.stringify(t));
+  } catch {}
+}
+
+/** Taslağı okur ve tüketir (form açıldığında bir kez uygulanır). Bozuksa null. */
+export function taslakCanliOku(): TaslakCanli | null {
+  try {
+    const raw = localStorage.getItem(TASLAK_CANLI_KEY);
+    if (!raw) return null;
+    localStorage.removeItem(TASLAK_CANLI_KEY);
+    const v = JSON.parse(raw) as Partial<TaslakCanli>;
+    const n = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? x : null);
+    const min = n(v.min), peak = n(v.peak), max = n(v.max);
+    if (min == null || peak == null || max == null) return null;
+    return { min, peak, max, label: typeof v.label === "string" ? v.label.slice(0, 120) : "" };
+  } catch {
+    return null;
+  }
+}

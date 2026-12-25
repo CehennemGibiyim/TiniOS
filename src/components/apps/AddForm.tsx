@@ -5,6 +5,7 @@ import { GROUPS } from "@/lib/groups";
 import { LEVELS } from "@/lib/freq";
 import { PATTERNS } from "@/lib/synth";
 import { useOs } from "../os/context";
+import { taslakCanliOku, type TaslakCanli } from "@/lib/mode";
 
 async function shrink(file: File): Promise<string> {
   const b = await createImageBitmap(file);
@@ -22,6 +23,14 @@ const F = ({ label, hint, children }: { label: string; hint?: string; children: 
 
 export function AddForm() {
   const { api, addOrganism } = useOs();
+  // İstasyon ölçümünden gelen taslak: ilk açılışta bir kez okunur ve forma işlenir.
+  const [taslak, setTaslak] = useState<TaslakCanli | null>(null);
+  const [taslakOkundu, setTaslakOkundu] = useState(false);
+  if (!taslakOkundu) {
+    setTaslakOkundu(true);
+    const t = typeof window === "undefined" ? null : taslakCanliOku();
+    if (t) setTaslak(t);
+  }
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -47,19 +56,19 @@ export function AddForm() {
     }
   };
   return (
-    <form onSubmit={submit} className="grid gap-5 p-4 @md:p-6">
-      <div><h2 className="text-[24px] font-bold">Arşive canlı ekle</h2><p className="mt-1 max-w-[60ch]">Frekans aralığını yazın; ses modeli ve frekans portresi kendiliğinden oluşur. Eklediğiniz canlıyı yalnızca bu tarayıcıda siz görürsünüz.</p></div>
+    <form key={taslak ? "taslakli" : "bos"} onSubmit={submit} className="grid gap-5 p-4 @md:p-6">
+      <div><h2 className="text-[24px] font-bold">Arşive canlı ekle</h2>{taslak && <p role="status" className="mt-1 rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">İstasyon ölçümünüz aktarıldı: frekans değerlerini denetleyip adını ve grubunu doldurun.</p>}<p className="mt-1 max-w-[60ch]">Frekans aralığını yazın; ses modeli ve frekans portresi kendiliğinden oluşur. Eklediğiniz canlıyı yalnızca bu tarayıcıda siz görürsünüz.</p></div>
       <div className="grid gap-4 @md:grid-cols-2">
-        <F label="Adı"><input className="field" name="name" required maxLength={80} placeholder="Leylek" /></F>
+        <F label="Adı"><input className="field" name="name" required maxLength={80} placeholder="Leylek" defaultValue={taslak?.label ?? ""} /></F>
         <F label="Latince adı" hint="Makale taraması için gerekli."><input className="field" name="latin" maxLength={100} placeholder="Ciconia ciconia" /></F>
         <F label="Grup"><select className="field" name="group">{GROUPS.map((g) => <option key={g}>{g}</option>)}</select></F>
         <F label="Yaşam alanı"><input className="field" name="habitat" maxLength={80} placeholder="Sulak alan" /></F>
       </div>
       <fieldset className="grid gap-4 @md:grid-cols-3">
         <legend className="mb-2 text-[17px] font-bold">Frekans (Hz)</legend>
-        <F label="En düşük"><input className="field" name="min" type="number" inputMode="decimal" min={1} max={1200000} step="any" required /></F>
-        <F label="Baskın"><input className="field" name="peak" type="number" inputMode="decimal" min={1} max={1200000} step="any" required /></F>
-        <F label="En yüksek"><input className="field" name="max" type="number" inputMode="decimal" min={1} max={1200000} step="any" required /></F>
+        <F label="En düşük"><input className="field" name="min" type="number" inputMode="decimal" min={1} max={1200000} step="any" required defaultValue={taslak?.min} /></F>
+        <F label="Baskın"><input className="field" name="peak" type="number" inputMode="decimal" min={1} max={1200000} step="any" required defaultValue={taslak?.peak} /></F>
+        <F label="En yüksek"><input className="field" name="max" type="number" inputMode="decimal" min={1} max={1200000} step="any" required defaultValue={taslak?.max} /></F>
       </fieldset>
       <div className="grid gap-4 @md:grid-cols-2">
         <F label="Sesin biçimi"><select className="field" name="pattern">{PATTERNS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></F>

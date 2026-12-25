@@ -7,6 +7,8 @@ import {
   yerelKayitOl,
   yerelKapsam,
   yerelMisafirVerisiniTasi,
+  taslakCanliOku,
+  taslakCanliYaz,
   yerelSifreDegistir,
   yerelOku,
 } from "./mode";
@@ -113,5 +115,19 @@ describe("şifre değiştirme (statik)", () => {
   it("kısa yeni şifre reddedilir", async () => {
     await yerelKayitOl("Deniz", "d@ornek.com", sifre);
     expect((await yerelSifreDegistir("d@ornek.com", sifre, "kisa")).ok).toBe(false);
+  });
+});
+
+describe("istasyon taslaği", () => {
+  it("yazılan taslak okunur ve tüketilir (ikinci okuma boş)", () => {
+    taslakCanliYaz({ min: 100, peak: 440, max: 900, label: "bahçedeki serçe" });
+    expect(taslakCanliOku()).toEqual({ min: 100, peak: 440, max: 900, label: "bahçedeki serçe" });
+    expect(taslakCanliOku()).toBeNull();
+  });
+
+  it("bozuk taslak null döner ve yine de tüketilir", () => {
+    store.set("tinios-taslak-canli", JSON.stringify({ min: "x", peak: -1 }));
+    expect(taslakCanliOku()).toBeNull();
+    expect(store.has("tinios-taslak-canli")).toBe(false);
   });
 });

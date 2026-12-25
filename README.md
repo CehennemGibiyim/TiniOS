@@ -18,6 +18,9 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - Üç ses kaynağı: **gerçek alan kaydı**, **bilgisayar modeli** ve **saf ton**. Bir canlının sesi yoksa uydurma kayıt üretilmez.
 - Frekans Radyosu 7 Hz – 1,3 MHz arasında serbest dolaşım; Dinleme İstasyonu mikrofonla veya ses dosyasıyla ölçüm yapar.
 - **Frekans Avcısı** uygulaması (masaüstü simgesi): sesi dinleyip hangi canlı olduğunu görseller arasından ya da hangi frekans bölgesinde (infrases/duyulabilir/ultrases) olduğunu tahmin etme oyunu ve iki sesi yarıştıran Düello kipi (hangisi daha pes?); doğru/yanlış, seri ve en iyi seri puanı bu cihazda saklanır.
+- **Keşif yolu**: masaüstündeki görev kartı, dinleme/favori/not/ölçüm ve oyun ilerlemenizden türetilen sıralı görevleri gösterir (ilk dinleme, ilk ölçüm, 15 farklı canlı...).
+- **Ölçümden canlıya**: Dinleme İstasyonu'nda ölçtüğünüz sesi tek dokunuşla arşive yeni canlı olarak ekleyebilirsiniz — frekans değerleri ve etiketiniz Canlı Ekle formuna aktarılır.
+- Klavye: **Ctrl+K** arama Başlat menüsünü açar, **Esc** kapatır.
 - **Sesli anlatım**: her canlı dosyası (arşiv ve dünya türü) özetini tarayıcının Türkçe ses senteziyle okuyabilir; anlatım yereldir.
 - **Dinleme istatistikleri**: hangi canlıyı kaç kez dinlediğiniz bu cihazda tutulur; Arşiv'de "En çok dinlediğim" sıralaması ve satır içi sayaç görünür, canlı sayfasında dinleme sayınız yazar.
 - **Ölçüm dışa aktarımı**: Dosyalarım > Ölçümler bölümünden kayıtlarınız CSV olarak indirilebilir.

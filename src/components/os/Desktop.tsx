@@ -7,6 +7,7 @@ import { Icon } from "../bits";
 import { yolda } from "@/lib/mode";
 import { AppIcon, APPS, DESKTOP } from "./apps";
 import { useOs } from "./context";
+import { GOREVLER, gorevDurumu, sonrakiGorev, yolSnapshot } from "@/lib/yol";
 
 export function useClock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -20,6 +21,35 @@ export function useClock() {
     time: now ? now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "",
     date: now ? now.toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" }) : "",
   };
+}
+
+/** Keşif yolu bileşeni: görev ilerlemesi mevcut kayıtlardan türetilir. */
+function KesifYoluKarti() {
+  const os = useOs();
+  const snap = yolSnapshot({ favori: os.favorites.length, not: os.notes.length, olcum: os.measurements.length });
+  const durum = gorevDurumu(snap);
+  const tamamSayi = durum.filter((d) => d.tamam).length;
+  const sonraki = sonrakiGorev(snap);
+  const bitti = durum.filter((d) => d.tamam).map((d) => d.gorev.ad);
+  return (
+    <div className="rounded-2xl bg-[#0b1a12]/75 p-4 text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md">
+      <p className="text-[12px] text-white/80">Keşif yolun</p>
+      <p className="mt-0.5 text-[18px] font-bold leading-tight">
+        {tamamSayi}/{GOREVLER.length} görev
+      </p>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuenow={tamamSayi} aria-valuemin={0} aria-valuemax={GOREVLER.length} aria-label="Keşif yolu ilerlemesi">
+        <div className="h-full rounded-full bg-[#86dcb0] transition-[width]" style={{ width: `${Math.round((tamamSayi / GOREVLER.length) * 100)}%` }} />
+      </div>
+      {sonraki ? (
+        <p className="mt-2 text-[13px] leading-snug text-white/85">
+          Sıradaki: <b className="text-white">{sonraki.ad}</b> — {sonraki.aciklama}
+        </p>
+      ) : (
+        <p className="mt-2 text-[13px] leading-snug text-white/85">Yol tamamlandı; artık keşif size kalmış.</p>
+      )}
+      {bitti.length > 0 && <p className="mt-1.5 text-[12px] leading-snug text-white/65">Tamamlananlar: {bitti.join(" · ")}</p>}
+    </div>
+  );
 }
 
 export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext: (x: number, y: number) => void }) {
@@ -85,6 +115,7 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
             </div>
           </div>
         )}
+        <KesifYoluKarti />
         <button type="button" onClick={() => os.open("agac")} className={`${glass} p-4 text-left hover:bg-[#0b1a12]/90`}>
           <span className="block text-[12px] text-white/80">Açılabilen canlı türü adı</span>
           <span className="block min-h-9 text-[28px] font-bold leading-tight tabular-nums">{os.stats ? count(os.stats.known) : os.statsError ? "Alınamadı" : "…"}</span>
