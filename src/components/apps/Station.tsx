@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { measure, type Measure } from "@/lib/analyse";
-import { taslakCanliYaz } from "@/lib/mode";
+import { ozelDuvarYaz, taslakCanliYaz } from "@/lib/mode";
 import { decode, playBuffer, stop, useAudio } from "@/lib/audio";
 import { fmt, hzParts, stretch, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Seg } from "../bits";
@@ -167,6 +167,31 @@ export function Station() {
               setTimeout(() => URL.revokeObjectURL(url), 4000);
             }, "image/png");
           }}>Spektrumu indir (PNG)</button>
+          <button type="button" className="btn btn-line" disabled={mic !== "acik"} onClick={() => {
+            const c = canvas.current;
+            if (!c) return;
+            c.toBlob((b) => {
+              if (!b) return;
+              const url = URL.createObjectURL(b);
+              const img = new Image();
+              img.onload = () => {
+                const k = Math.min(1, 1280 / img.width);
+                const duv = document.createElement("canvas");
+                duv.width = Math.round(img.width * k);
+                duv.height = Math.round(img.height * k);
+                const cx2 = duv.getContext("2d")!;
+                cx2.fillStyle = "#0b1a12";
+                cx2.fillRect(0, 0, duv.width, duv.height);
+                cx2.drawImage(img, 0, 0, duv.width, duv.height);
+                URL.revokeObjectURL(url);
+                if (ozelDuvarYaz(duv.toDataURL("image/jpeg", 0.85))) {
+                  os.setSettings({ wallpaper: "ozel" });
+                  os.say("Duvar kağıdınız bu spektrum oldu.");
+                } else os.say("Duvar kağıdı kaydedilemedi; tarayıcı deposu dolu olabilir.");
+              };
+              img.src = url;
+            }, "image/png");
+          }}>Duvar kağıdı yap</button>
           {mic === "hata" && <p role="alert" className="rounded-md bg-[#fbdcd3] px-3 py-2 text-[14px]">Mikrofona erişilemedi. Tarayıcıda izin verin; önizleme penceresi izin vermiyorsa uygulamayı yeni sekmede açın ya da “Ses dosyası”nı kullanın.</p>}
           <p className="text-[12px] text-soft">Ses cihazınızdan çıkmaz; yalnızca kaydettiğiniz ölçüm saklanır (statik sürümde bu cihazda). Sıradan mikrofonlar yaklaşık {fmt(Math.round(live.sr / 2))} üstünü duyamaz: yarasa ve bitki ultrasesi için özel mikrofon gerekir.</p>
         </section>

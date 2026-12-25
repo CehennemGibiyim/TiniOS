@@ -69,6 +69,11 @@ export function Creature({ o }: { o: Organism }) {
             <button type="button" className="btn bg-needle! hover:bg-[#b92f0f]!" onClick={() => (playing ? stop() : playOrganism(o, kind))}>
               <Icon name={playing ? "stop" : "play"} size={16} fill /> {playing ? (au.loading ? "Yükleniyor" : "Durdur") : "Dinle"}
             </button>
+            {o.recording && (
+              <a className="btn btn-line" href={yolda(o.recording.url)} download={`${o.slug}.mp3`} title="Ses dosyasını cihazınıza indirin">
+                Sesi indir
+              </a>
+            )}
             <p className="flex-1 text-[13px] leading-snug">{heardNote(o, kind)}</p>
           </div>
           {dinlemeSayisi(o.slug) > 0 && <p className="text-[12px] text-soft">Bu canlıyı {dinlemeSayisi(o.slug)} kez dinlediniz.</p>}

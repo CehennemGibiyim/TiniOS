@@ -2,7 +2,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
-import { STATIK, yolda, yerelSifreDegistir } from "@/lib/mode";
+import { STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
 import { yedekMetni, yedekTopla, yedekYukle } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
@@ -242,6 +242,13 @@ export function Settings() {
       <section>
         <h2 className="text-[17px] font-bold">Duvar kağıdı</h2>
         <div className="mt-2 grid grid-cols-2 gap-2 @md:grid-cols-4">
+          {ozelDuvarOku() && (
+            <button key="ozel" type="button" aria-pressed={os.settings.wallpaper === "ozel"} onClick={() => os.setSettings({ wallpaper: "ozel" })} className={`overflow-hidden rounded-lg text-left ring-offset-2 ${os.settings.wallpaper === "ozel" ? "ring-2 ring-needle" : "ring-1 ring-line"}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={ozelDuvarOku()!} alt="" className="block aspect-video w-full object-cover" />
+              <span className="block px-2 py-1 text-[13px] font-semibold">Kendi spektrumum</span>
+            </button>
+          )}
           {WALLS.map((w) => (
             <button key={w.id} type="button" aria-pressed={os.settings.wallpaper === w.id} onClick={() => os.setSettings({ wallpaper: w.id })} className={`overflow-hidden rounded-lg text-left ring-offset-2 ${os.settings.wallpaper === w.id ? "ring-2 ring-needle" : "ring-1 ring-line"}`}>
               <span className="block aspect-video bg-desk bg-cover bg-center" style={w.id === "dalga" ? { backgroundImage: "repeating-radial-gradient(circle at 50% 160%, transparent 0 9px, #2e6f55 9px 11px)" } : { backgroundImage: `url(${yolda(`/duvar/${w.id}.jpg`)})` }} />

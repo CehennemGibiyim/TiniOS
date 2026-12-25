@@ -21,6 +21,8 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - **Keşif yolu**: masaüstündeki görev kartı, dinleme/favori/not/ölçüm ve oyun ilerlemenizden türetilen sıralı görevleri gösterir (ilk dinleme, ilk ölçüm, 15 farklı canlı...).
 - **Ölçümden canlıya**: Dinleme İstasyonu'nda ölçtüğünüz sesi tek dokunuşla arşive yeni canlı olarak ekleyebilirsiniz — frekans değerleri ve etiketiniz Canlı Ekle formuna aktarılır.
 - Klavye: **Ctrl+K** arama Başlat menüsünü açar, **Esc** kapatır.
+- **Belgesel izleme takibi**: açtığınız belgeseller "İzlendi" rozeti alır (hesap kapsamlı) ve keşif yoluna iki görev eklenir (İlk Gösterim, Belgesel Meraklısı).
+- **Sesi indir / spektrum duvar kağıdı**: canlı dosyasından ses dosyasını indirebilir, Dinleme İstasyonu'ndaki canlı spektrumunuzu duvar kağıdı (küçük JPEG, cihazda saklanır) yapabilirsiniz.
 - **Sesli anlatım**: her canlı dosyası (arşiv ve dünya türü) özetini tarayıcının Türkçe ses senteziyle okuyabilir; anlatım yereldir.
 - **Dinleme istatistikleri**: hangi canlıyı kaç kez dinlediğiniz bu cihazda tutulur; Arşiv'de "En çok dinlediğim" sıralaması ve satır içi sayaç görünür, canlı sayfasında dinleme sayınız yazar.
 - **Ölçüm dışa aktarımı**: Dosyalarım > Ölçümler bölümünden kayıtlarınız CSV olarak indirilebilir.

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { stop } from "@/lib/audio";
+import { izlemeKaydet, izlendiMi } from "@/lib/izleme";
 import { DOC_CLASSES } from "@/lib/doc-classes";
 import type { DocTarget, LibraryVideo, Provider, SourceState, SpeciesVideos, VideoLang } from "@/lib/types";
 import { Icon } from "../bits";
@@ -88,6 +89,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
 
   const play = useCallback((v: LibraryVideo) => {
     stop();
+    izlemeKaydet(v.provider, v.id);
     setPlaying(v);
     requestAnimationFrame(() => stage.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
   }, []);
@@ -276,6 +278,7 @@ function Card({ v, on, onPlay, onRemove }: { v: LibraryVideo; on: boolean; onPla
           )}
           <span className="absolute inset-0 grid place-items-center"><span className="grid size-11 place-items-center rounded-full bg-black/65 group-hover:bg-needle"><Icon name="play" size={18} fill /></span></span>
           {(v.duration || v.kind === "playlist") && <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">{v.kind === "playlist" ? "Oynatma listesi" : length(v.duration!)}</span>}
+          {izlendiMi(v.provider, v.id) && <span className="absolute left-1.5 top-1.5 rounded bg-[#1d7a4d] px-1.5 py-0.5 text-[11px] font-semibold text-white">İzlendi</span>}
         </span>
         <span className="mt-2 line-clamp-2 block text-[14px] font-semibold leading-snug group-hover:underline">{v.title}</span>
         <span className="mt-0.5 block truncate text-[12px] text-white/75">{v.channel}</span>

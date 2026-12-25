@@ -6,6 +6,9 @@ import {
   yerelHesapYaz,
   yerelKayitOl,
   yerelKapsam,
+  duvarURL,
+  ozelDuvarOku,
+  ozelDuvarYaz,
   yerelMisafirVerisiniTasi,
   taslakCanliOku,
   taslakCanliYaz,
@@ -129,5 +132,20 @@ describe("istasyon taslaği", () => {
     store.set("tinios-taslak-canli", JSON.stringify({ min: "x", peak: -1 }));
     expect(taslakCanliOku()).toBeNull();
     expect(store.has("tinios-taslak-canli")).toBe(false);
+  });
+});
+
+describe("özel duvar kağıdı", () => {
+  it("yazılan veri okunur ve duvarURL onu kullanır", () => {
+    expect(ozelDuvarYaz("data:image/jpeg;base64,abcd")).toBe(true);
+    expect(ozelDuvarOku()).toBe("data:image/jpeg;base64,abcd");
+    expect(duvarURL("ozel")).toContain("data:image/jpeg;base64,abcd");
+  });
+
+  it("veri yoksa hazır duvarlara düşer; bozuk veri sayılmaz", () => {
+    expect(duvarURL("orman")).toContain("/duvar/orman.jpg");
+    store.set("tinios-ayar-duvar", "data:text/html,zararli");
+    expect(ozelDuvarOku()).toBeNull();
+    expect(duvarURL("ozel")).toContain("/duvar/orman.jpg");
   });
 });

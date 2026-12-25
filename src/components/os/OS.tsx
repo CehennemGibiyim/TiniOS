@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { Account, DocTarget, Favorite, Measurement, Note, Organism, Selection, Stats } from "@/lib/types";
 import { playOrganism, stop } from "@/lib/audio";
 import { apiFetch } from "@/lib/localApi";
-import { STATIK, yolda, yerelHesapSil } from "@/lib/mode";
+import { STATIK, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
 import { AddForm } from "../apps/AddForm";
 import { Archive } from "../apps/Archive";
 import { Atlas } from "../apps/Atlas";
@@ -311,7 +311,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
     else open(id);
   };
   const minimizeAll = () => setWins((w) => Object.fromEntries(IDS.map((i) => [i, { ...w[i], min: true }])) as Record<AppId, WinState>);
-  const nextWall = { orman: "okyanus", okyanus: "mikro", mikro: "dalga", dalga: "orman" } as const;
+  const nextWall = { orman: "okyanus", okyanus: "mikro", mikro: "dalga", dalga: "orman", ozel: "orman" } as const;
   const item = "block w-full px-4 py-2 text-left text-[13px] font-medium hover:bg-wash";
 
   return (
@@ -321,7 +321,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
           <h1 style={{ fontStretch: "118%" }}>TınıOS</h1>
         </div>
         <main ref={desk} className="relative min-h-0 flex-1 overflow-hidden" onPointerDown={(e) => { if (!(e.target as HTMLElement).closest("[role=menu]")) setMenu(null); }}>
-          <div className="wall absolute inset-0" aria-hidden="true" style={settings.wallpaper === "dalga" ? { backgroundImage: "none" } : { backgroundImage: `url(${yolda(`/duvar/${settings.wallpaper}.jpg`)})` }}>
+          <div className="wall absolute inset-0" aria-hidden="true" style={settings.wallpaper === "dalga" ? { backgroundImage: "none" } : { backgroundImage: duvarURL(settings.wallpaper) }}>
             <Waves />
             <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/10 to-black/30" />
           </div>
