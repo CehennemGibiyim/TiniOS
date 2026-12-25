@@ -17,6 +17,8 @@ import { yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
 import { FavButton, Literature, Notes, RangeBar } from "./parts";
 import { Members, membersOf } from "./Members";
+import { SesliAnlatim } from "./SesliAnlatim";
+import { dunyaAnlatimi } from "@/lib/anlatim";
 
 const SPECIES = ["species", "subspecies", "variety", "form", "hybrid"];
 const MAIN = ["kingdom", "phylum", "class", "order", "family", "genus"];
@@ -152,6 +154,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
         >
           <Icon name="play" size={14} fill /> Belgeseller
         </button>
+        <SesliAnlatim metin={dunyaAnlatimi({ ad: title, latin: d.latin, hz, durum: d.status, gozlem: d.observations })} />
         <PaylasQR baslik={title} url={`${window.location.origin}${yolda(d.id ? `/?tur=${d.id}` : `/?ad=${encodeURIComponent(d.latin)}`)}`} />
         <FavButton fav={{ ref, label: title, latin: d.latin, thumb: d.image }} />
       </header>

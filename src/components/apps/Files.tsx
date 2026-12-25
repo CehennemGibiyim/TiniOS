@@ -1,10 +1,22 @@
 "use client";
 import { useState } from "react";
+
+/** Ölçümleri Türkçe Excel uyumlu (noktalı virgül, BOM) CSV metnine çevirir. */
+function olcumCsv(liste: readonly Measurement[]): string {
+  const kacis = (v: string | number) => `"${String(v).split('"').join('""')}"`;
+  const satirlar = [["Tarih", "Etiket", "Zirve (Hz)", "Alt (Hz)", "Üst (Hz)", "Kaynak", "Bağlantı"].join(";")];
+  for (const m of liste) {
+    satirlar.push([m.createdAt, m.label, m.peak, m.low, m.high, m.source, m.ref ?? ""].map(kacis).join(";"));
+  }
+  return "﻿" + satirlar.join("\r\n");
+}
 import { fmt, short, ZONES, zoneOf } from "@/lib/freq";
 import { playTone } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
 import { selectionOf, useOs } from "../os/context";
 import { NoteItem, when } from "./parts";
+
+import type { Measurement } from "@/lib/types";
 
 type Folder = "fav" | "not" | "olcum" | "ekli";
 const SOURCE = { mikrofon: "Mikrofon", dosya: "Ses dosyası", kayit: "Dünya kaydı" };
@@ -65,6 +77,18 @@ export function Files() {
 
         {folder === "olcum" &&
           (os.measurements.length ? (
+            <>
+            <div className="mb-2 flex justify-end">
+              <button type="button" className="btn btn-line" onClick={() => {
+                const blob = new Blob([olcumCsv(os.measurements)], { type: "text/csv;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `tinios-olcumler-${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+              }}>Ölçümleri indir (CSV)</button>
+            </div>
             <ul className="divide-y divide-line">
               {os.measurements.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
@@ -82,6 +106,7 @@ export function Files() {
                 </li>
               ))}
             </ul>
+            </>
           ) : empty("Henüz ölçümünüz yok. Dinleme İstasyonu’nda ya da bir türün dünya kaydında ölçüm kaydedin.", "Dinleme İstasyonu’nu aç", () => os.open("istasyon")))}
 
         {folder === "ekli" &&

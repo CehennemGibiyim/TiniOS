@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { duelloUret, puanGuncelle, puanOku, puanYaz, SIFIR_PUAN, soruUret } from "./avci";
+import { acilanRozetler, duelloUret, puanGuncelle, puanOku, puanYaz, SIFIR_PUAN, soruUret } from "./avci";
 import type { Organism } from "./types";
 
 const store = new Map<string, string>();
@@ -91,5 +91,21 @@ describe("duelloUret", () => {
 
   it("havuz küçükse null döner", () => {
     expect(duelloUret([canli(1, 100)], rngTohum(1))).toBeNull();
+  });
+});
+
+describe("rozetler", () => {
+  it("sıfır puanda rozet yok", () => {
+    expect(acilanRozetler(SIFIR_PUAN)).toEqual([]);
+  });
+
+  it("eşikler doğru rozetleri açar", () => {
+    const ids = (p: typeof SIFIR_PUAN) => acilanRozetler(p).map((r) => r.id);
+    expect(ids({ dogru: 1, yanlis: 0, seri: 1, enIyi: 1 })).toEqual(["ilk-dogru"]);
+    expect(ids({ dogru: 5, yanlis: 0, seri: 5, enIyi: 5 })).toContain("temiz-5");
+    expect(ids({ dogru: 5, yanlis: 0, seri: 5, enIyi: 5 })).toContain("seri-5");
+    expect(ids({ dogru: 25, yanlis: 3, seri: 0, enIyi: 3 })).toContain("dogru-25");
+    // tek yanlış temiz seriyi bozar
+    expect(ids({ dogru: 6, yanlis: 1, seri: 2, enIyi: 4 })).not.toContain("temiz-5");
   });
 });

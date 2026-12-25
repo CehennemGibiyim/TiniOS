@@ -11,6 +11,9 @@ import { useOs } from "../os/context";
 import { yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
 import { FavButton, Literature, Notes, RangeBar } from "./parts";
+import { SesliAnlatim } from "./SesliAnlatim";
+import { canliAnlatimi } from "@/lib/anlatim";
+import { dinlemeSayisi } from "@/lib/dinleme";
 
 export function Creature({ o }: { o: Organism }) {
   const os = useOs();
@@ -36,6 +39,7 @@ export function Creature({ o }: { o: Organism }) {
         <button type="button" className="btn bg-needle! shrink-0 hover:bg-[#b92f0f]!" onClick={() => os.openDocumentary({ kind: "arsiv", slug: o.slug, label: o.name })}>
           <Icon name="play" size={14} fill /> Belgeseller
         </button>
+        <SesliAnlatim metin={canliAnlatimi(o)} />
         <PaylasQR baslik={o.name} url={`${window.location.origin}${yolda(`/?canli=${o.slug}`)}`} />
         <FavButton fav={{ ref: `o:${o.slug}`, label: o.name, latin: o.latin, thumb: o.thumb }} />
       </header>
@@ -67,6 +71,7 @@ export function Creature({ o }: { o: Organism }) {
             </button>
             <p className="flex-1 text-[13px] leading-snug">{heardNote(o, kind)}</p>
           </div>
+          {dinlemeSayisi(o.slug) > 0 && <p className="text-[12px] text-soft">Bu canlıyı {dinlemeSayisi(o.slug)} kez dinlediniz.</p>}
           {au.error && <p role="alert" className="rounded-md bg-[#fbdcd3] px-3 py-2 text-[13px]">{au.error}</p>}
           <Spectrogram
             id={`${o.slug}:${kind}`}
