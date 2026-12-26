@@ -7,6 +7,8 @@ import { Icon } from "../bits";
 import { yolda } from "@/lib/mode";
 import { AppIcon, APPS, DESKTOP } from "./apps";
 import { useOs } from "./context";
+import { dinlemeSayaclari } from "@/lib/dinleme";
+import { dinlemeProfili } from "@/lib/profil";
 import { GOREVLER, gorevDurumu, sonrakiGorev, yolSnapshot } from "@/lib/yol";
 
 export function useClock() {
@@ -48,6 +50,51 @@ function KesifYoluKarti() {
         <p className="mt-2 text-[13px] leading-snug text-white/85">Yol tamamlandı; artık keşif size kalmış.</p>
       )}
       {bitti.length > 0 && <p className="mt-1.5 text-[12px] leading-snug text-white/65">Tamamlananlar: {bitti.join(" · ")}</p>}
+    </div>
+  );
+}
+
+
+/** Dinleme profili: hangi frekans bölgesinde ne kadar dinlediğiniz. */
+function DinlemeProfiliKarti() {
+  const os = useOs();
+  const profil = dinlemeProfili(dinlemeSayaclari(), os.organisms);
+  const enCokCanli = profil.enCok ? os.organisms.find((o) => o.slug === profil.enCok!.slug) : undefined;
+  return (
+    <div className="rounded-2xl bg-[#0b1a12]/75 p-4 text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md">
+      <p className="text-[12px] text-white/80">Dinleme profilin</p>
+      {profil.toplam === 0 ? (
+        <p className="mt-1 text-[13px] leading-snug text-white/85">
+          Henüz dinleme yok. Bir canlı sesi açın; hangi bölgeyi sevdiğiniz burada biriksin.
+        </p>
+      ) : (
+        <>
+          <p className="mt-0.5 text-[18px] font-bold leading-tight">
+            {count(profil.toplam)} dinleme
+            {profil.baskin && (
+              <span className="text-[13px] font-semibold" style={{ color: ZONES[profil.baskin].light }}>
+                {" "}· baskın bölgeniz {ZONES[profil.baskin].label}
+              </span>
+            )}
+          </p>
+          <ul className="mt-2 grid gap-1.5" aria-label="Bölge dağılımı">
+            {(["infra", "ses", "ultra"] as const).map((z) => (
+              <li key={z} className="flex items-center gap-2 text-[12px]">
+                <span className="w-[74px] shrink-0 text-white/80">{ZONES[z].label}</span>
+                <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/20">
+                  <span className="block h-full transition-[width]" style={{ width: `${Math.round((profil.bolgeler[z] / profil.toplam) * 100)}%`, background: ZONES[z].light }} />
+                </span>
+                <span className="w-8 shrink-0 text-right font-semibold tabular-nums">{count(profil.bolgeler[z])}</span>
+              </li>
+            ))}
+          </ul>
+          {enCokCanli && (
+            <p className="mt-2 text-[12px] leading-snug text-white/75">
+              En çok dinlediğiniz: <span className="font-semibold text-white">{enCokCanli.name}</span> ({count(profil.enCok!.adet)} kez) · {count(profil.cesit)} farklı canlı
+            </p>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -116,6 +163,7 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
           </div>
         )}
         <KesifYoluKarti />
+        <DinlemeProfiliKarti />
         <button type="button" onClick={() => os.open("agac")} className={`${glass} p-4 text-left hover:bg-[#0b1a12]/90`}>
           <span className="block text-[12px] text-white/80">Açılabilen canlı türü adı</span>
           <span className="block min-h-9 text-[28px] font-bold leading-tight tabular-nums">{os.stats ? count(os.stats.known) : os.statsError ? "Alınamadı" : "…"}</span>

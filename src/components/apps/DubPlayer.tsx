@@ -1,6 +1,7 @@
 "use client";
 import { apiFetch } from "@/lib/localApi";
 import { useEffect, useRef, useState } from "react";
+import { ilerlemeKaydet, ilerlemeOku } from "@/lib/izleme";
 import { speakTurkish, stopSpeech, useVoices } from "@/lib/narration";
 import type { LibraryVideo } from "@/lib/types";
 import { Icon, Loading } from "../bits";
@@ -17,6 +18,8 @@ export function DubPlayer({ v }: { v: LibraryVideo }) {
   const [on, setOn] = useState(true);
   const video = useRef<HTMLVideoElement>(null);
   const last = useRef(-1);
+  const [devam, setDevam] = useState<number | null>(null);
+  const sonKayit = useRef(0);
   const voice = useVoices();
   const hasTr = voice.hasTurkish;
 
@@ -42,6 +45,38 @@ export function DubPlayer({ v }: { v: LibraryVideo }) {
       stopSpeech();
     };
   }, [v.provider, v.id]);
+
+  // Kaldığın yerden devam: konum yüklenince geri sar, izledikçe ve kapanışta kaydet
+  useEffect(() => {
+    const el = video.current;
+    if (!el || !dub) return;
+    const kaydet = () => {
+      if (Number.isFinite(el.duration) && el.duration > 0) ilerlemeKaydet(v.provider, v.id, el.currentTime, el.duration);
+    };
+    const yukle = () => {
+      const kayit = ilerlemeOku(v.provider, v.id);
+      if (kayit && Number.isFinite(el.duration) && kayit.sn < el.duration * 0.95) {
+        el.currentTime = kayit.sn;
+        setDevam(kayit.sn);
+        sonKayit.current = kayit.sn;
+      }
+    };
+    const zaman = () => {
+      if (Math.abs(el.currentTime - sonKayit.current) >= 5) {
+        sonKayit.current = el.currentTime;
+        kaydet();
+      }
+    };
+    el.addEventListener("loadedmetadata", yukle);
+    el.addEventListener("timeupdate", zaman);
+    el.addEventListener("pause", kaydet);
+    return () => {
+      kaydet();
+      el.removeEventListener("loadedmetadata", yukle);
+      el.removeEventListener("timeupdate", zaman);
+      el.removeEventListener("pause", kaydet);
+    };
+  }, [dub, v.provider, v.id]);
 
   // Görüntüye göre doğru Türkçe cümleyi bul ve seslendir
   useEffect(() => {
@@ -93,6 +128,7 @@ export function DubPlayer({ v }: { v: LibraryVideo }) {
         <button type="button" className="btn bg-white/10! hover:bg-white/20!" aria-pressed={on} onClick={() => { setOn((x) => !x); stopSpeech(); }}>
           <Icon name={on ? "vol" : "stop"} size={14} />{on ? "Türkçe ses açık" : "Türkçe ses kapalı"}
         </button>
+        {devam !== null && <span>Kaldığınız yerden ({Math.floor(devam / 60)}:{String(Math.floor(devam % 60)).padStart(2, "0")}) devam ediliyor</span>}
         <span>
           {speaking ? "Türkçe seslendiriliyor" : "Hazır"} · Kaynak dil: {dub.sourceLang.toUpperCase()}{dub.sourceAuto ? " (otomatik altyazı)" : ""} · Çeviri: {dub.translator === "anahtarsiz" ? "anahtarsız servis" : dub.translator === "deepl" ? "DeepL" : "Google Translate"}
         </span>

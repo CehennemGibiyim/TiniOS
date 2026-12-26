@@ -96,6 +96,7 @@ export const YEREL_VERI_BAZLARI = [
   "tinios-yerel-videolar",
   "tinios-atlas-olcumler",
   "tinios-izleme",
+  "tinios-video-ilerleme",
 ] as const;
 
 /**

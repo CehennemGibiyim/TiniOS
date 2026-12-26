@@ -4,7 +4,8 @@
  * bilinçli olarak sayılmaz. Anahtar canlı slug'ıdır.
  */
 
-const KEY = "tinios-dinleme";
+export const DINLEME_KEY = "tinios-dinleme";
+const KEY = DINLEME_KEY;
 type Sayac = Record<string, number>;
 
 function oku(): Sayac {
