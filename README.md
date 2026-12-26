@@ -27,7 +27,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - **Belgesel ilerlemesi**: Türkçe sesli (yerli oynatıcılı) belgesellerde kaldığınız yerden devam edilir, kartlarda ilerleme çubuğu görünür; kütüphanenin üstünde "Son izlediklerin" şeridi açılır. (YouTube gibi gömülü oynatıcılarda süre bilgisi paylaşılmadığı için ilerleme yalnız yerli oynatıcıda çalışır.)
 - **Pencereleri diz**: masaüstünde sağ tıklayıp "Pencereleri diz" diyebilir ya da uçbirimde `diz` yazabilirsiniz; açık pencereler ızgaraya yerleşir.
 - **Son 7 gün özeti**: dinleme/belgesel/ölçüm/yeni canlı hareketleriniz masaüstünde haftalık döküm olarak görünür (olay günlüğü 35 gün tutulur, yedeğe girer).
-- **Sesli komut**: görev çubuğundaki mikrofon düğmesiyle "Tini, mavi balinayı aç", "istasyonu aç", "sesi durdur", "son dinlediğimi çal" ve "rastgele bir canlı çal" gibi söyleyebilirsiniz; konuşma tanıma desteklemeyen tarayıcıda düğme görünmez.
+- **Sesli komut**: görev çubuğundaki mikrofon düğmesiyle "Tini, mavi balinayı aç", "istasyonu aç", "sesi durdur", "son dinlediğimi çal" ve "rastgele bir canlı çal" ve "bugünün canlısını aç" gibi söyleyebilirsiniz; konuşma tanıma desteklemeyen tarayıcıda düğme görünmez.
 - **Yakın frekanslı canlılar**: canlı dosyasında ve dünya türü dosyasında, zirvesi en yakın arşiv canlılarına tek dokunuşla geçilebilir (her birini yerinde dinleme düğmesiyle).
 - **Son kullanılanlar**: Başlat menüsünün üstünde son açtığınız uygulamalar hızlı erişim şeridi olarak görünür.
 - **Son dinlediklerin**: masaüstü kartı, en son dinlediğiniz canlıları tek dokunuşla yeniden çalmanızı sağlar.
@@ -36,6 +36,8 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - **Radyo uyku zamanlayıcısı**: Frekans Radyosu'nda süre seçin; dolunca ton durur (pencere açıkken işler).
 - **Ölçümden duvar kağıdı (Dosyalar)**: kayıtlı bir ölçümün spektrum çubuklarını duvar kağıdınız yapabilirsiniz; sağ tık menüsünden de son dinlediğiniz canlıyı çalabilirsiniz.
 - **Koyu tema**: Ayarlar > Tema bölümünden açık/koyu seçebilirsiniz (seçim cihazda saklanır). Pencere ve paneller koyulaşır; Belgesel ve Radyo kendi koyu tasarımlarını korur, masaüstü kabuğu her temada koyudur.
+- **YouTube ilerlemesi**: YouTube videolarında da kaldığınız yer saklanır, tekrar açtığınızda oradan devam eder ve kartında ilerleme çubuğu görünür (yalnızca tek videolarda; oynatma listelerinde süre bilgisi paylaşılmaz).
+- **Günün canlısı hatırlatması**: Ayarlar > Hatırlatma bölümünden açarsanız, izin vermeniz koşuluyla her gün bir kez günün canlısı için bildirim alırsınız; bildirime dokununca dosya açılıp sesi çalar.
 - **Sesli anlatım**: her canlı dosyası (arşiv ve dünya türü) özetini tarayıcının Türkçe ses senteziyle okuyabilir; anlatım yereldir.
 - **Dinleme istatistikleri**: hangi canlıyı kaç kez dinlediğiniz bu cihazda tutulur; Arşiv'de "En çok dinlediğim" sıralaması ve satır içi sayaç görünür, canlı sayfasında dinleme sayınız yazar.
 - **Ölçüm dışa aktarımı**: Dosyalarım > Ölçümler bölümünden kayıtlarınız CSV olarak indirilebilir.

@@ -195,6 +195,21 @@ function HesapGuvenligi() {
 export const WALLS: { id: Wallpaper; label: string }[] = [{ id: "orman", label: "Orman" }, { id: "okyanus", label: "Okyanus" }, { id: "mikro", label: "Mikro dünya" }, { id: "dalga", label: "Dalgalar" }];
 
 export function Settings() {
+  const hatirlatmaDegistir = async () => {
+    if (os.settings.hatirlatma) {
+      os.setSettings({ hatirlatma: false });
+      return;
+    }
+    if (!("Notification" in window)) {
+      os.say("Bu tarayıcı bildirim desteklemiyor.");
+      return;
+    }
+    const izin = await Notification.requestPermission();
+    if (izin === "granted") {
+      os.setSettings({ hatirlatma: true });
+      os.say("Hatırlatma açıldı: her gün günün canlısı için bir bildirim göreceksiniz.");
+    } else os.say("Bildirim izni verilmedi; hatırlatma açılmadı.");
+  };
   const os = useOs();
   const au = useAudio();
   const toggle = (label: string, hint: string, value: boolean, set: (v: boolean) => void) => (
@@ -254,6 +269,15 @@ export function Settings() {
             </button>
           ))}
         </div>
+      </section>
+      <section>
+        <h2 className="text-[17px] font-bold">Hatırlatma</h2>
+        <p className="mt-1 max-w-[62ch] text-[13px] text-soft">Açarsanız, her gün bir kez günün canlısı için bildirim alırsınız. Bildirim yalnızca TınıOS açıkken gelir; dokununca canlı dosyası açılır ve sesi çalar.</p>
+        <button type="button" aria-pressed={os.settings.hatirlatma} onClick={() => void hatirlatmaDegistir()} className={`mt-2 rounded-full px-4 py-1.5 text-[13px] font-semibold ${os.settings.hatirlatma ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>
+          {os.settings.hatirlatma ? "Hatırlatma açık — kapatmak için dokunun" : "Her gün hatırlat"}
+        </button>
+        {(typeof window === "undefined" || !("Notification" in window)) && <p className="mt-1 text-[12px] text-soft">Bu tarayıcı sistem bildirimlerini desteklemiyor.</p>}
+        {typeof Notification !== "undefined" && Notification.permission === "denied" && <p className="mt-1 text-[12px] text-soft">Bildirim izni tarayıcıda reddedilmiş; hatırlatma için adres çubuğundaki kilit simgesinden izin vermeniz gerekir.</p>}
       </section>
       <section>
         <h2 className="text-[17px] font-bold">Duvar kağıdı</h2>

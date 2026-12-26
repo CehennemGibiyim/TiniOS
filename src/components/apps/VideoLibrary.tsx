@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { stop } from "@/lib/audio";
-import { ilerlemeOku, izlemeKaydet, izlendiMi, izlemeListesi } from "@/lib/izleme";
+import { ilerlemeKaydet, ilerlemeOku, izlemeKaydet, izlendiMi, izlemeListesi } from "@/lib/izleme";
 import { DOC_CLASSES } from "@/lib/doc-classes";
 import type { DocTarget, LibraryVideo, Provider, SourceState, SpeciesVideos, VideoLang } from "@/lib/types";
 import { Icon } from "../bits";
@@ -17,8 +17,12 @@ const labelOf = (classId: string) => DOC_CLASSES.find((c) => c.id === classId)?.
 function embedUrl(v: LibraryVideo) {
   const id = encodeURIComponent(v.id);
   if (v.provider === "youtube") {
-    // Türkçe arayüz; videoda Türkçe altyazı varsa kendiliğinden açılır
-    const common = "autoplay=1&rel=0&hl=tr&cc_lang_pref=tr&cc_load_policy=1&playsinline=1";
+    // Türkçe arayüz; videoda Türkçe altyazı varsa kendiliğinden açılır.
+    // İlerleme takibi için IFrame API etkin; kaldığı yer start ile geri yüklenir.
+    const origin = typeof window !== "undefined" ? `&origin=${encodeURIComponent(window.location.origin)}` : "";
+    const iler = v.kind === "video" ? ilerlemeOku(v.provider, v.id) : null;
+    const start = iler && iler.sn >= 10 ? `&start=${Math.floor(iler.sn)}` : "";
+    const common = `autoplay=1&rel=0&hl=tr&cc_lang_pref=tr&cc_load_policy=1&playsinline=1&enablejsapi=1${origin}${start}`;
     return v.kind === "playlist" ? `https://www.youtube-nocookie.com/embed/videoseries?list=${id}&${common}` : `https://www.youtube-nocookie.com/embed/${id}?${common}`;
   }
   if (v.provider === "dailymotion") return `https://geo.dailymotion.com/player.html?video=${id}`;
@@ -65,6 +69,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
   const [dubbing, setDubbing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
+  const cerceve = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     let dead = false;
@@ -86,6 +91,37 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
       dead = true;
     };
   }, [api, query]);
+
+  // YouTube ilerlemesi: oynatıcıdan süre bilgisi sorulur (başarısız olursa sessizce geçilir).
+  useEffect(() => {
+    if (!playing || playing.provider !== "youtube" || playing.kind !== "video") return;
+    const hedefId = playing.id;
+    const dinle = (e: MessageEvent) => {
+      if (e.origin !== "https://www.youtube.com") return;
+      if (cerceve.current && e.source !== cerceve.current.contentWindow) return;
+      try {
+        const d = JSON.parse(typeof e.data === "string" ? e.data : "") as { event?: string; info?: { currentTime?: unknown; duration?: unknown } };
+        const ct = d.info?.currentTime;
+        const dur = d.info?.duration;
+        if (d.event === "infoDelivery" && typeof ct === "number" && typeof dur === "number" && dur > 0) {
+          ilerlemeKaydet("youtube", hedefId, ct, dur);
+        }
+      } catch {}
+    };
+    const sor = () => {
+      try {
+        cerceve.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "getCurrentTime", args: [] }), "https://www.youtube.com");
+      } catch {}
+    };
+    window.addEventListener("message", dinle);
+    const iv = setInterval(sor, 5000);
+    const ilk = setTimeout(sor, 2500);
+    return () => {
+      window.removeEventListener("message", dinle);
+      clearInterval(iv);
+      clearTimeout(ilk);
+    };
+  }, [playing]);
 
   const play = useCallback((v: LibraryVideo) => {
     stop();
@@ -154,6 +190,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
           ) : (
           <div className="mx-auto aspect-video w-full max-w-[min(100%,calc(68vh*16/9))] overflow-hidden rounded-xl bg-black">
             <iframe
+              ref={cerceve}
               key={keyOf(playing)} src={embedUrl(playing)} title={playing.title} className="size-full border-0" allowFullScreen
               allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin"
             />
