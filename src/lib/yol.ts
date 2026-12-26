@@ -1,6 +1,9 @@
+import { ATLAS_OLCUM_BAZ } from "./atlas-yerel";
 import { acilanRozetler, puanOku } from "./avci";
 import { dinlemeSayaclari } from "./dinleme";
 import { izlemeCesitSayisi } from "./izleme";
+import { yerelAnahtar, yerelOku } from "./mode";
+import { dinlemeProfili } from "./profil";
 
 /**
  * Keşif yolu: uygulamadaki ilkleri sıralı görevlerle gösteren ilerleme.
@@ -17,6 +20,9 @@ export type YolSnapshot = {
   avciDogru: number;
   rozet: number;
   belgesel: number;
+  atlas: number;
+  /** Dinlenilen farklı frekans bölgesi sayısı (0-3) */
+  bolgeCesit: number;
 };
 
 export type Gorev = { id: string; ad: string; aciklama: string; kosul: (s: YolSnapshot) => boolean };
@@ -26,7 +32,9 @@ export const GOREVLER: Gorev[] = [
   { id: "ilk-favori", ad: "İlk Yıldız", aciklama: "Bir canlıyı favorilere ekle", kosul: (s) => s.favori >= 1 },
   { id: "ilk-not", ad: "İlk Not", aciklama: "Bir canlıya not yaz", kosul: (s) => s.not >= 1 },
   { id: "ilk-olcum", ad: "İlk Ölçüm", aciklama: "Dinleme İstasyonu'nda ölçüm kaydet", kosul: (s) => s.olcum >= 1 },
+  { id: "ilk-atlas", ad: "İlk Atlas Ölçümü", aciklama: "Frekans Atlası'na kendi ölçümünü ekle", kosul: (s) => s.atlas >= 1 },
   { id: "kesif-5", ad: "Beş Farklı Ses", aciklama: "5 farklı canlı dinle", kosul: (s) => s.dinlenenCesit >= 5 },
+  { id: "uc-bolge", ad: "Üç Bölgeyi de Duy", aciklama: "İnfrases, duyulabilir ve ultrases bölgelerinden birer canlı dinle", kosul: (s) => s.bolgeCesit >= 3 },
   { id: "ilk-belgesel", ad: "İlk Gösterim", aciklama: "Bir belgesel aç", kosul: (s) => s.belgesel >= 1 },
   { id: "avci-ilk", ad: "Avcı'nın İlk İsabeti", aciklama: "Frekans Avcısı'nda bir doğru tahmin yap", kosul: (s) => s.avciDogru >= 1 },
   { id: "rozet", ad: "Rozet Avcısı", aciklama: "Frekans Avcısı'nda bir rozet kazan", kosul: (s) => s.rozet >= 1 },
@@ -34,11 +42,21 @@ export const GOREVLER: Gorev[] = [
   { id: "belgesel-5", ad: "Belgesel Meraklısı", aciklama: "5 farklı belgesel aç", kosul: (s) => s.belgesel >= 5 },
 ];
 
+function atlasSayisi(): number {
+  try {
+    const v = JSON.parse(yerelOku(yerelAnahtar(ATLAS_OLCUM_BAZ)) ?? "[]") as unknown;
+    return Array.isArray(v) ? v.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
 /** Kayıt sayımlarından anlık görünümü kurar. */
-export function yolSnapshot(sayimlar: { favori: number; not: number; olcum: number }): YolSnapshot {
+export function yolSnapshot(sayimlar: { favori: number; not: number; olcum: number; canlilar?: readonly { slug: string; peak: number }[] }): YolSnapshot {
   const sayaclar = dinlemeSayaclari();
   const degerler = Object.values(sayaclar);
   const puan = puanOku();
+  const profil = dinlemeProfili(sayaclar, sayimlar.canlilar ?? []);
   return {
     dinlenenCesit: degerler.length,
     dinlemeToplam: degerler.reduce((a, b) => a + b, 0),
@@ -48,6 +66,8 @@ export function yolSnapshot(sayimlar: { favori: number; not: number; olcum: numb
     avciDogru: puan.dogru,
     rozet: acilanRozetler(puan).length,
     belgesel: izlemeCesitSayisi(),
+    atlas: atlasSayisi(),
+    bolgeCesit: (["infra", "ses", "ultra"] as const).filter((z) => profil.bolgeler[z] > 0).length,
   };
 }
 

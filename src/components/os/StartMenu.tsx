@@ -5,6 +5,7 @@ import { Results } from "../apps/search";
 import { Icon, Thumb } from "../bits";
 import { AppIcon, APPS, DESKTOP } from "./apps";
 import { selectionOf, useOs, type AppId } from "./context";
+import { sonUygulamalar } from "@/lib/son";
 
 export function StartMenu({ onClose }: { onClose: () => void }) {
   const os = useOs();
@@ -24,6 +25,22 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
           <Results q={q} onPicked={onClose} />
         ) : (
           <div className="grid gap-5">
+            {sonUygulamalar().filter((id) => id in APPS).length > 0 && (
+              <section>
+                <h3 className="text-[13px] font-bold">Son kullanılanlar</h3>
+                <ul className="mt-1 flex flex-wrap gap-2">
+                  {sonUygulamalar()
+                    .filter((id) => id in APPS)
+                    .map((id) => (
+                      <li key={id}>
+                        <button type="button" onClick={() => open(id as AppId)} className="flex items-center gap-2 rounded-full bg-wash py-1 pl-1 pr-3 text-[13px] font-semibold hover:bg-[#dde8e0]">
+                          <AppIcon app={id as AppId} size={28} />{APPS[id as AppId].label}
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              </section>
+            )}
             <ul className="grid grid-cols-4 gap-1 sm:grid-cols-5">
               {DESKTOP.map((id) => (
                 <li key={id}>

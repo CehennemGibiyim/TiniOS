@@ -10,7 +10,7 @@ import { Spectrogram } from "../viz/Spectrogram";
 import { useOs } from "../os/context";
 import { yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
-import { FavButton, Literature, Notes, RangeBar } from "./parts";
+import { FavButton, Literature, Notes, RangeBar, YakinCanlilar } from "./parts";
 import { SesliAnlatim } from "./SesliAnlatim";
 import { canliAnlatimi } from "@/lib/anlatim";
 import { dinlemeSayisi } from "@/lib/dinleme";
@@ -137,6 +137,8 @@ export function Creature({ o }: { o: Organism }) {
             </ul>
           ) : <p className="mt-1 text-soft">Bu sesin başka canlılara etkisi arşivde gösterilmedi.</p>}
         </section>
+
+        <YakinCanlilar peak={o.peak} haricSlug={o.slug} />
 
         <section className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <div><h3 className="text-[19px] font-bold">Nasıl oluşuyor</h3><p className="mt-1 max-w-[62ch]">{o.origin}</p></div>
