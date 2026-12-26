@@ -33,6 +33,11 @@ describe("komutAyrıştır", () => {
     expect(komutAyrıştır("sus", canlilar)).toEqual({ tur: "durdur" });
   });
 
+  it("son dinleme ve rastgele komutlarını tanır", () => {
+    expect(komutAyrıştır("son dinlediğimi çal", canlilar)).toEqual({ tur: "son-dinleme" });
+    expect(komutAyrıştır("Tini rastgele bir canlı aç", canlilar)).toEqual({ tur: "rastgele" });
+  });
+
   it("anlaşılmazsa anlasilmadi döner", () => {
     expect(komutAyrıştır("hava bugün nasıl", canlilar)).toEqual({ tur: "anlasilmadi" });
     expect(komutAyrıştır("", canlilar)).toEqual({ tur: "anlasilmadi" });

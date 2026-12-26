@@ -5,7 +5,7 @@ import { playOrganism, stop } from "@/lib/audio";
 import { apiFetch } from "@/lib/localApi";
 import { pencereDizilim } from "@/lib/diz";
 import { STATIK, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
-import { olayKaydet } from "@/lib/olay";
+import { olayKaydet, sonDinlemeSluglari } from "@/lib/olay";
 import { sonUygulamaKaydet } from "@/lib/son";
 import { AddForm } from "../apps/AddForm";
 import { Archive } from "../apps/Archive";
@@ -298,6 +298,8 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
     };
   }, [account, organisms, sorted, notes, favorites, measurements, selection, docTarget, stats, statsError, loadStats, settings, api, open, patch, todaySlug]);
 
+  const sonDinlenenSlug = sonDinlemeSluglari()[0];
+  const sonDinlenen = sonDinlenenSlug ? organisms.find((o) => o.slug === sonDinlenenSlug) : undefined;
   const visible = order.filter((id) => wins[id].open && !wins[id].min);
   const focused = visible[visible.length - 1] ?? null;
   const running = IDS.filter((id) => wins[id].open);
@@ -365,6 +367,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
         <div role="menu" className="fixed z-[80] w-56 overflow-hidden rounded-lg bg-pane py-1 shadow-2xl ring-1 ring-black/10" style={{ left: Math.min(menu.x, window.innerWidth - 232), top: Math.min(menu.y, window.innerHeight - 260) }}>
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); setStart(true); }}>Canlı ara…</button>
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.setSettings({ wallpaper: nextWall[settings.wallpaper] }); }}>Duvar kağıdını değiştir</button>
+          {sonDinlenen && <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.show({ kind: "arsiv", slug: sonDinlenen.slug }, { sound: true }); }}>Son dinlediğimi çal ({sonDinlenen.name})</button>}
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); minimizeAll(); }}>Tümünü küçült</button>
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.dizPencereler(); }}>Pencereleri diz</button>
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); open("terminal"); }}>Uçbirimi aç</button>

@@ -19,3 +19,11 @@ export function spektrumNoktalari(veri: readonly number[], genislik: number, yuk
   const zirveIndeks = temiz.indexOf(zirve);
   return { noktalar, zirveX: +(zirveIndeks * adim).toFixed(1) };
 }
+
+/** Spektrum çubuklarının duvar kağıdı yüksekliği (kendi zirvesine göre, tam sayı). */
+export function cubukYukseklikleri(veri: readonly number[], maksimum: number): number[] {
+  const temiz = veri.map((v) => (Number.isFinite(v) && v > 0 ? v : 0));
+  const zirve = Math.max(0, ...temiz);
+  if (zirve <= 0 || !(maksimum > 0)) return temiz.map(() => 0);
+  return temiz.map((v) => Math.round((v / zirve) * maksimum));
+}
