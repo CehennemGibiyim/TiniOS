@@ -27,6 +27,7 @@ export type AtlasRow = {
 const I = "https://api.inaturalist.org/v1";
 const OPEN = "cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa,cc-by-nd,cc-by-nc-nd";
 const KEY = "tinios-atlas-olcumler"; // taban anahtar; hesap kapsamı mode.yerelAnahtar ile eklenir
+export const ATLAS_OLCUM_BAZ = KEY;
 
 type TxS = {
   id: number; name: string; rank?: string; preferred_common_name?: string; iconic_taxon_name?: string;

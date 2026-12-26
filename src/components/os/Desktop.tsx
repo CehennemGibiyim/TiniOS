@@ -29,7 +29,7 @@ export function useClock() {
 /** Keşif yolu bileşeni: görev ilerlemesi mevcut kayıtlardan türetilir. */
 function KesifYoluKarti() {
   const os = useOs();
-  const snap = yolSnapshot({ favori: os.favorites.length, not: os.notes.length, olcum: os.measurements.length });
+  const snap = yolSnapshot({ favori: os.favorites.length, not: os.notes.length, olcum: os.measurements.length, canlilar: os.organisms });
   const durum = gorevDurumu(snap);
   const tamamSayi = durum.filter((d) => d.tamam).length;
   const sonraki = sonrakiGorev(snap);

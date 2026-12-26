@@ -15,7 +15,7 @@ import { Spectrogram } from "../viz/Spectrogram";
 import { refOf, useOs } from "../os/context";
 import { yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
-import { FavButton, Literature, Notes, RangeBar } from "./parts";
+import { FavButton, Literature, Notes, RangeBar, YakinCanlilar } from "./parts";
 import { Members, membersOf } from "./Members";
 import { SesliAnlatim } from "./SesliAnlatim";
 import { dunyaAnlatimi } from "@/lib/anlatim";
@@ -265,6 +265,8 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
         </section>
 
         {members.length > 0 && <Members title="Bu gruptan frekansı işlenenler" list={members} />}
+
+        {hz !== null && <YakinCanlilar peak={hz} haricSlug={curated?.slug} />}
 
         {facts.length > 0 && (
           <section>

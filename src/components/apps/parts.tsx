@@ -2,8 +2,10 @@
 import { apiFetch } from "@/lib/localApi";
 import { useState } from "react";
 import type { Favorite, Note, Source } from "@/lib/types";
-import { toPos } from "@/lib/freq";
-import { Icon } from "../bits";
+import { short, toPos, ZONES, zoneOf } from "@/lib/freq";
+import { playOrganism, stop, useAudio } from "@/lib/audio";
+import { yakinCanlilar } from "@/lib/yakin";
+import { Icon, Thumb } from "../bits";
 import { useOs } from "../os/context";
 
 export function FavButton({ fav }: { fav: Favorite }) {
@@ -137,6 +139,39 @@ export function Literature({ latin, sources }: { latin: string; sources: Source[
       ) : (
         !sources.length && <p className="mt-1 text-soft">Kaynak eklenmedi.</p>
       )}
+    </section>
+  );
+}
+
+/** Zirve frekansı verilen değere en yakın arşiv canlıları (aynı canlı hariç). */
+export function YakinCanlilar({ peak, haricSlug }: { peak: number; haricSlug?: string }) {
+  const os = useOs();
+  const au = useAudio();
+  const liste = yakinCanlilar({ slug: haricSlug, peak }, os.organisms, 5);
+  if (!liste.length) return null;
+  return (
+    <section>
+      <h3 className="text-[19px] font-bold">Yakın frekanslı canlılar</h3>
+      <p className="mt-1 text-[13px] text-soft">Zirve frekansı bu canlıya en yakın arşiv canlıları; adlarını tıklayarak dosyalarına geçin.</p>
+      <ul className="mt-1 divide-y divide-line">
+        {liste.map((o) => {
+          const on = !!au.key?.endsWith(`:${o.slug}`);
+          return (
+            <li key={o.id} className="flex items-center gap-2 py-2">
+              <button type="button" onClick={() => os.show({ kind: "arsiv", slug: o.slug })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <Thumb src={o.thumb} name={o.name} size={40} hz={o.peak} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold leading-tight">{o.name}</span>
+                  <span className="block text-[12px] font-medium tabular-nums" style={{ color: ZONES[zoneOf(o.peak)].color }}>{short(o)}</span>
+                </span>
+              </button>
+              <button type="button" aria-label={on ? `${o.name} sesini durdur` : `${o.name} sesini çal`} onClick={() => (on ? stop() : playOrganism(o))} className={`grid size-10 shrink-0 place-items-center rounded-full ${on ? "text-needle" : "text-soft hover:bg-wash hover:text-ink"}`}>
+                <Icon name={on ? "stop" : "play"} size={16} fill />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

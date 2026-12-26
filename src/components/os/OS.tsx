@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/localApi";
 import { pencereDizilim } from "@/lib/diz";
 import { STATIK, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
 import { olayKaydet } from "@/lib/olay";
+import { sonUygulamaKaydet } from "@/lib/son";
 import { AddForm } from "../apps/AddForm";
 import { Archive } from "../apps/Archive";
 import { Atlas } from "../apps/Atlas";
@@ -86,6 +87,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
   const focus = useCallback((id: AppId) => setOrder((o) => (o[o.length - 1] === id ? o : [...o.filter((x) => x !== id), id])), []);
   const open = useCallback(
     (id: AppId) => {
+      sonUygulamaKaydet(id);
       setWins((w) => ({ ...w, [id]: { ...w[id], open: true, min: false } }));
       focus(id);
       setStart(false);
