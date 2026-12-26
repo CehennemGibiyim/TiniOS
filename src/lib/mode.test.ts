@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { safeNext, yolda } from "./mode";
+import { safeNext, yolda,
+  bugunTarih,
+} from "./mode";
 
 describe("safeNext", () => {
   it("site içi yolları korur", () => {
@@ -21,5 +23,12 @@ describe("yolda", () => {
     // Test ortamında NEXT_PUBLIC_TINIOS_BASE tanımlı değildir.
     expect(yolda("/giris")).toBe("/giris");
     expect(yolda("https://example.com/x")).toBe("https://example.com/x");
+  });
+});
+
+describe("bugunTarih", () => {
+  it("yerel günün tarihini YYYY-MM-DD biçiminde verir", () => {
+    expect(bugunTarih(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+    expect(bugunTarih(new Date(2026, 11, 31, 0, 1))).toBe("2026-12-31");
   });
 });

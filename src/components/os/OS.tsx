@@ -4,7 +4,7 @@ import type { Account, DocTarget, Favorite, Measurement, Note, Organism, Selecti
 import { playOrganism, stop } from "@/lib/audio";
 import { apiFetch } from "@/lib/localApi";
 import { pencereDizilim } from "@/lib/diz";
-import { STATIK, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
+import { STATIK, bugunTarih, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
 import { olayKaydet, sonDinlemeSluglari } from "@/lib/olay";
 import { sonUygulamaKaydet } from "@/lib/son";
 import { AddForm } from "../apps/AddForm";
@@ -67,7 +67,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
   const [saver, setSaver] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
   const [statsError, setStatsError] = useState<string | null>(null);
-  const [settings, setAll] = useState<Settings>({ wallpaper: "orman", boot: true, calm: false, tema: "acik" });
+  const [settings, setAll] = useState<Settings>({ wallpaper: "orman", boot: true, calm: false, tema: "acik", hatirlatma: false });
   const desk = useRef<HTMLElement>(null);
   const winsRef = useRef(wins);
   useEffect(() => {
@@ -121,6 +121,39 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
       .catch((e: Error) => setToast(`Dosyalarınız yüklenemedi: ${e.message}`));
     return () => clearTimeout(t);
   }, [api, deep, open]);
+
+  // Günün canlısı hatırlatması: izin verilmişse ve bugün henüz gönderilmemişse bir kez bildirir.
+  useEffect(() => {
+    if (!settings.hatirlatma || !todaySlug) return;
+    if (typeof window === "undefined" || !("Notification" in window) || Notification.permission !== "granted") return;
+    const anahtar = "tinios-hatirlatma-son";
+    const bugun = bugunTarih();
+    try {
+      if (localStorage.getItem(anahtar) === bugun) return;
+      localStorage.setItem(anahtar, bugun);
+    } catch {
+      return;
+    }
+    const t = setTimeout(() => {
+      try {
+        const o = organisms.find((x) => x.slug === todaySlug);
+        const n = new Notification("TınıOS — Günün canlısı", {
+          body: `${o?.name ?? "Günün canlısı"} bugün sizi bekliyor. Dinlemek için bildirime dokunun.`,
+          icon: yolda("/icons/icon-192.png"),
+          tag: "tinios-gunun-canlisi",
+        });
+        n.onclick = () => {
+          window.focus();
+          setSelection({ kind: "arsiv", slug: todaySlug });
+          setDocTarget({ kind: "arsiv", slug: todaySlug });
+          open("canli");
+          if (o) playOrganism(o);
+          n.close();
+        };
+      } catch {}
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [settings.hatirlatma, todaySlug, organisms, open]);
 
   useEffect(() => {
     if (!toast) return;
@@ -187,6 +220,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
     };
     return {
       account,
+      todaySlug,
       logout: async () => {
         stop();
         if (STATIK) yerelHesapSil();

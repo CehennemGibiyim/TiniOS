@@ -186,6 +186,12 @@ function SesliKomut() {
           os.show({ kind: "arsiv", slug: o.slug }, { sound: true });
           os.say(`“${metin}” — Rastgele seçim: ${o.name}.`);
         }
+      } else if (k.tur === "bugunun-canlisi") {
+        const o = os.todaySlug ? os.organisms.find((x) => x.slug === os.todaySlug) : undefined;
+        if (o) {
+          os.show({ kind: "arsiv", slug: o.slug }, { sound: true });
+          os.say(`“${metin}” — Bugünün canlısı: ${o.name}.`);
+        } else os.say("Bugünün canlısı bulunamadı.");
       } else if (k.tur === "belgesel") {
         os.open("belgesel");
         os.say(`“${metin}” — Belgesel açılıyor.`);

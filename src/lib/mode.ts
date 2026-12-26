@@ -279,3 +279,9 @@ export function duvarURL(id: string): string {
   }
   return `url(${yolda(`/duvar/${id}.jpg`)})`;
 }
+
+/** Yerel günün YYYY-MM-DD biçimi (günlük hatırlatma kilidi için). */
+export function bugunTarih(d: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
