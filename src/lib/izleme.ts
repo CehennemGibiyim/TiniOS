@@ -1,4 +1,5 @@
 import { yerelAnahtar, yerelOku } from "./mode";
+import { olayKaydet } from "./olay";
 
 /** Açılan belgesellerin kaydı: "provider:id" anahtarlarıyla hesap kapsamında tutulur. */
 
@@ -25,6 +26,7 @@ export function izlemeKaydet(provider: string, id: string): void {
     if (onceki >= 0) liste.splice(onceki, 1);
     liste.push(k);
     localStorage.setItem(yerelAnahtar(BAZ), JSON.stringify(liste.slice(-500)));
+    olayKaydet("belgesel");
   } catch {}
 }
 

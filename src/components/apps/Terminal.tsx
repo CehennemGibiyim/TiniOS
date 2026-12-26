@@ -12,6 +12,7 @@ aç <no|ad>    dosyasını aç             (aç 1)
 çal <ad>      arşivdeki sesi çal       (çal mavi balina)
 ton <hz>      istediğin frekansı dinle (ton 40000)
 dur           sesi durdur
+diz           açık pencereleri ızgaraya diz
 liste [bant]  arşivi frekansa göre diz (liste infra | ses | ultra)
 veri          küresel veri sayıları
 ağaç · belgesel · arşiv · atlas · radyo · dinle · avcı · dosyalar · ayarlar
@@ -52,6 +53,10 @@ export function Terminal() {
     if (word === "dur") {
       stop();
       return print("Ses durdu.");
+    }
+    if (word === "diz") {
+      os.dizPencereler();
+      return print("Açık pencereler dizildi.");
     }
     if (word === "ton") {
       const v = Number(arg.replace(",", "."));

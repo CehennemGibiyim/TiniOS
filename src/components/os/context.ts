@@ -38,6 +38,7 @@ export type Os = {
   removeOrganism: (o: Organism) => void;
   reboot: () => void;
   resetWindows: () => void;
+  dizPencereler: () => void;
   screensaver: () => void;
 };
 

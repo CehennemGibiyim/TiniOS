@@ -3,7 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { Account, DocTarget, Favorite, Measurement, Note, Organism, Selection, Stats } from "@/lib/types";
 import { playOrganism, stop } from "@/lib/audio";
 import { apiFetch } from "@/lib/localApi";
+import { pencereDizilim } from "@/lib/diz";
 import { STATIK, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
+import { olayKaydet } from "@/lib/olay";
 import { AddForm } from "../apps/AddForm";
 import { Archive } from "../apps/Archive";
 import { Atlas } from "../apps/Atlas";
@@ -66,6 +68,10 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
   const [statsError, setStatsError] = useState<string | null>(null);
   const [settings, setAll] = useState<Settings>({ wallpaper: "orman", boot: true, calm: false });
   const desk = useRef<HTMLElement>(null);
+  const winsRef = useRef(wins);
+  useEffect(() => {
+    winsRef.current = wins;
+  }, [wins]);
   const ws = useRef("");
   const statsBusy = useRef(false);
 
@@ -226,6 +232,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
         try {
           const row = await api<Measurement>("/api/measurements", { method: "POST", body: JSON.stringify(m) });
           setMeasurements((x) => [row, ...x]);
+          olayKaydet("olcum");
           setToast("Ölçüm Dosyalarım’a kaydedildi.");
         } catch (e) {
           setToast((e as Error).message);
@@ -241,6 +248,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
       },
       addOrganism: (o) => {
         setOrganisms((x) => [...x, o]);
+        olayKaydet("canli");
         patch("ekle", { open: false });
         show({ kind: "arsiv", slug: o.slug });
         setToast(`${o.name} arşive eklendi.`);
@@ -270,6 +278,20 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
         setBoot(true);
       },
       resetWindows: () => setWins((w) => ({ ...fresh("ayarlar"), agac: { ...w.agac, rect: APPS.agac.rect, max: false } })),
+      dizPencereler: () => {
+        const alan = desk.current?.getBoundingClientRect();
+        if (!alan || alan.width < 200 || alan.height < 200) return;
+        const simdiki = winsRef.current;
+        const ids = IDS.filter((id) => simdiki[id]?.open && !simdiki[id]?.min);
+        if (!ids.length) return;
+        const rects = pencereDizilim(ids, alan.width, alan.height);
+        setWins((w) => {
+          const next = { ...w };
+          for (const id of ids) if (rects[id]) next[id] = { ...next[id], rect: rects[id], max: false, min: false };
+          return next;
+        });
+        setToast(`${ids.length} açık pencere dizildi.`);
+      },
       screensaver: () => setSaver(true),
     };
   }, [account, organisms, sorted, notes, favorites, measurements, selection, docTarget, stats, statsError, loadStats, settings, api, open, patch, todaySlug]);
@@ -342,6 +364,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); setStart(true); }}>Canlı ara…</button>
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.setSettings({ wallpaper: nextWall[settings.wallpaper] }); }}>Duvar kağıdını değiştir</button>
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); minimizeAll(); }}>Tümünü küçült</button>
+          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.dizPencereler(); }}>Pencereleri diz</button>
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); open("terminal"); }}>Uçbirimi aç</button>
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); setSaver(true); }}>Ekran koruyucu</button>
           <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); open("ayarlar"); }}>Ayarlar</button>

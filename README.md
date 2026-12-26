@@ -25,6 +25,9 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - **Sesi indir / spektrum duvar kağıdı**: canlı dosyasından ses dosyasını indirebilir, Dinleme İstasyonu'ndaki canlı spektrumunuzu duvar kağıdı (küçük JPEG, cihazda saklanır) yapabilirsiniz.
 - **Dinleme profili**: masaüstündeki kart, dinlediğiniz canlıların frekans bölgesi dağılımını (infrases/duyulabilir/ultrases), baskın bölgenizi ve en çok dinlediğiniz canlıyı gösterir.
 - **Belgesel ilerlemesi**: Türkçe sesli (yerli oynatıcılı) belgesellerde kaldığınız yerden devam edilir, kartlarda ilerleme çubuğu görünür; kütüphanenin üstünde "Son izlediklerin" şeridi açılır. (YouTube gibi gömülü oynatıcılarda süre bilgisi paylaşılmadığı için ilerleme yalnız yerli oynatıcıda çalışır.)
+- **Pencereleri diz**: masaüstünde sağ tıklayıp "Pencereleri diz" diyebilir ya da uçbirimde `diz` yazabilirsiniz; açık pencereler ızgaraya yerleşir.
+- **Son 7 gün özeti**: dinleme/belgesel/ölçüm/yeni canlı hareketleriniz masaüstünde haftalık döküm olarak görünür (olay günlüğü 35 gün tutulur, yedeğe girer).
+- **Sesli komut**: görev çubuğundaki mikrofon düğmesiyle "Tini, mavi balinayı aç", "istasyonu aç", "sesi durdur" gibi söyleyebilirsiniz; konuşma tanıma desteklemeyen tarayıcıda düğme görünmez.
 - **Sesli anlatım**: her canlı dosyası (arşiv ve dünya türü) özetini tarayıcının Türkçe ses senteziyle okuyabilir; anlatım yereldir.
 - **Dinleme istatistikleri**: hangi canlıyı kaç kez dinlediğiniz bu cihazda tutulur; Arşiv'de "En çok dinlediğim" sıralaması ve satır içi sayaç görünür, canlı sayfasında dinleme sayınız yazar.
 - **Ölçüm dışa aktarımı**: Dosyalarım > Ölçümler bölümünden kayıtlarınız CSV olarak indirilebilir.

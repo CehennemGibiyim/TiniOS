@@ -1,0 +1,56 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { yerelHesapYaz } from "./mode";
+import { haftalikOzet, olayKaydet } from "./olay";
+
+const store = new Map<string, string>();
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, String(v)),
+  removeItem: (k: string) => void store.delete(k),
+});
+
+const GUN = 86_400_000;
+const SIMDI = 1_800_000_000_000;
+
+beforeEach(() => {
+  store.clear();
+  yerelHesapYaz({ name: "A", email: "a@ornek.com", guest: false });
+});
+
+describe("olay günlüğü ve haftalık özet", () => {
+  it("türleri ayrı sayar ve 7 gün sınırını uygular", () => {
+    olayKaydet("dinleme", SIMDI - 1);
+    olayKaydet("dinleme", SIMDI - 6 * GUN);
+    olayKaydet("belgesel", SIMDI - 7 * GUN); // sınır dahil
+    olayKaydet("olcum", SIMDI - 7 * GUN - 1); // sınır dışı
+    olayKaydet("canli", SIMDI + 1000); // gelecek: özet dışı
+    const ozet = haftalikOzet(SIMDI);
+    expect(ozet).toEqual({ dinleme: 2, belgesel: 1, olcum: 0, canli: 0, toplam: 3 });
+  });
+
+  it("35 günden eski olayları bir sonraki kayıtta budar", () => {
+    store.set(
+      "tinios-olaylar:a@ornek.com",
+      JSON.stringify([{ ts: SIMDI - 40 * GUN, tur: "dinleme" }]),
+    );
+    olayKaydet("belgesel", SIMDI);
+    const ozet = haftalikOzet(SIMDI, JSON.parse(store.get("tinios-olaylar:a@ornek.com") ?? "[]"));
+    expect(ozet.toplam).toBe(1);
+    expect(ozet.belgesel).toBe(1);
+  });
+
+  it("bozuk kayıt boş özet verir, kaydetme hata fırlatmaz", () => {
+    store.set("tinios-olaylar:a@ornek.com", "{ bozuk");
+    expect(haftalikOzet(SIMDI).toplam).toBe(0);
+    expect(() => olayKaydet("dinleme", SIMDI)).not.toThrow();
+    expect(haftalikOzet(SIMDI).dinleme).toBe(1);
+  });
+
+  it("hesap kapsamında tutulur", () => {
+    olayKaydet("dinleme", SIMDI);
+    yerelHesapYaz({ name: "B", email: "b@ornek.com", guest: false });
+    expect(haftalikOzet(SIMDI).toplam).toBe(0);
+    yerelHesapYaz({ name: "A", email: "a@ornek.com", guest: false });
+    expect(haftalikOzet(SIMDI).dinleme).toBe(1);
+  });
+});

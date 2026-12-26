@@ -1,3 +1,5 @@
+import { olayKaydet } from "./olay";
+
 /**
  * Dinleme sayaçları: hangi canlı kaç kez dinlendi bilgisi bu cihazda tutulur.
  * Kayıt, arşiv çalmalarında (playOrganism) tutulur; oyun ve düello çalmaları
@@ -33,6 +35,7 @@ export function dinlemeKaydet(slug: string): number {
   const m = oku();
   m[slug] = (m[slug] ?? 0) + 1;
   yaz(m);
+  olayKaydet("dinleme");
   return m[slug];
 }
 
