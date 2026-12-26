@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { measure, type Measure } from "@/lib/analyse";
+import { spektrumNoktalari } from "@/lib/cizim";
 import { ozelDuvarYaz, taslakCanliYaz } from "@/lib/mode";
 import { decode, playBuffer, stop, useAudio } from "@/lib/audio";
 import { fmt, hzParts, stretch, ZONES, zoneOf } from "@/lib/freq";
@@ -20,6 +21,7 @@ export function Station() {
   const [live, setLive] = useState<{ now: number | null; stable: Measure | null; sr: number }>({ now: null, stable: null, sr: 48000 });
   const [file, setFile] = useState<{ name: string; buffer?: AudioBuffer; result?: Measure | null; error?: string; busy?: boolean; n: number } | null>(null);
   const [label, setLabel] = useState("");
+  const [karsId, setKarsId] = useState("");
   const rig = useRef<Mic | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -234,8 +236,50 @@ export function Station() {
             <p className="mb-2 text-[12px] text-soft">Bu bir tür tanıma değildir; yalnızca frekansı yakın olan arşiv canlıları.</p>
             <Near hz={result?.peak ?? shown} />
           </div>
+          {result && os.measurements.length > 0 && (
+            <Karsilastirma
+              suanki={result.spectrum}
+              olcumler={os.measurements}
+              secili={karsId}
+              onSec={setKarsId}
+            />
+          )}
         </section>
       ) : null}
+    </div>
+  );
+}
+
+type OlcumMini = { id: number; label: string; peak: number; spectrum: number[] };
+
+/** Bu ölçümün spektrum şeklini kaydedilmiş bir ölçümle üst üste gösterir. */
+function Karsilastirma({ suanki, olcumler, secili, onSec }: { suanki: number[]; olcumler: OlcumMini[]; secili: string; onSec: (id: string) => void }) {
+  const kayit = olcumler.find((m) => String(m.id) === secili);
+  const cur = spektrumNoktalari(suanki, 560, 140);
+  const eski = kayit ? spektrumNoktalari(kayit.spectrum, 560, 140) : null;
+  return (
+    <div>
+      <h3 className="mb-1 text-[15px] font-bold">Kaydedilmiş ölçümle karşılaştır</h3>
+      <p className="mb-2 text-[12px] text-soft">İki eğri de kendi zirvesine ölçeklenir; şekillerin benzemesi aynı ses düzenine işaret eder. Noktalar zirve frekansını gösterir.</p>
+      <select className="field" value={secili} onChange={(e) => onSec(e.target.value)} aria-label="Karşılaştırılacak kayıtlı ölçüm">
+        <option value="">Ölçüm seçin…</option>
+        {olcumler.map((m) => (
+          <option key={m.id} value={m.id}>{m.label} — {fmt(m.peak)}</option>
+        ))}
+      </select>
+      {kayit && eski && (
+        <>
+          <svg viewBox="0 0 560 140" className="mt-2 w-full rounded-lg bg-white/70 ring-1 ring-line" role="img" aria-label="Spektrum şekli karşılaştırması">
+            <polyline points={eski.noktalar} fill="none" stroke="#4a5f54" strokeWidth={2} strokeDasharray="5 3" />
+            <polyline points={cur.noktalar} fill="none" stroke="#d93a16" strokeWidth={2} />
+            <circle cx={eski.zirveX} cy={4} r={3.5} fill="#4a5f54" />
+            <circle cx={cur.zirveX} cy={4} r={3.5} fill="#d93a16" />
+          </svg>
+          <p className="mt-1 text-[12px] text-soft">
+            <span className="font-semibold text-[#d93a16]">Kırmızı: bu ölçüm</span> · Kesikli gri: <b className="text-ink">{kayit.label}</b> ({fmt(kayit.peak)})
+          </p>
+        </>
+      )}
     </div>
   );
 }

@@ -35,7 +35,7 @@ export function dinlemeKaydet(slug: string): number {
   const m = oku();
   m[slug] = (m[slug] ?? 0) + 1;
   yaz(m);
-  olayKaydet("dinleme");
+  olayKaydet("dinleme", Date.now(), slug);
   return m[slug];
 }
 
