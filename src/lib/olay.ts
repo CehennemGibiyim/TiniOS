@@ -8,7 +8,7 @@ import { yerelAnahtar, yerelOku } from "./mode";
  */
 
 export type OlayTur = "dinleme" | "belgesel" | "olcum" | "canli";
-export type Olay = { ts: number; tur: OlayTur };
+export type Olay = { ts: number; tur: OlayTur; ref?: string };
 
 const BAZ = "tinios-olaylar";
 const GUN = 86_400_000;
@@ -24,7 +24,8 @@ function oku(): Olay[] {
         typeof x === "object" &&
         typeof (x as Olay).ts === "number" &&
         Number.isFinite((x as Olay).ts) &&
-        TURLAR.includes((x as Olay).tur),
+        TURLAR.includes((x as Olay).tur) &&
+        ((x as Olay).ref === undefined || typeof (x as Olay).ref === "string"),
     );
   } catch {
     return [];
@@ -32,11 +33,11 @@ function oku(): Olay[] {
 }
 
 /** Bir olayı günlüğe işler (35 günden eskileri budar, en çok 1000 kayıt tutar). */
-export function olayKaydet(tur: OlayTur, ts: number = Date.now()): void {
+export function olayKaydet(tur: OlayTur, ts: number = Date.now(), ref?: string): void {
   try {
     const esik = ts - 35 * GUN;
     const liste = oku().filter((o) => o.ts >= esik);
-    liste.push({ ts, tur });
+    liste.push(ref ? { ts, tur, ref } : { ts, tur });
     localStorage.setItem(yerelAnahtar(BAZ), JSON.stringify(liste.slice(-1000)));
   } catch {}
 }
@@ -52,6 +53,19 @@ export function haftalikOzet(simdi: number = Date.now(), liste: readonly Olay[] 
       out[o.tur]++;
       out.toplam++;
     }
+  }
+  return out;
+}
+
+/** En son dinlenen canlıların slug'ları (yeniden dinlenen başa geçer, tekrarlar elenir). */
+export function sonDinlemeSluglari(liste: readonly Olay[] = oku(), adet = 3): string[] {
+  const gorulen = new Set<string>();
+  const out: string[] = [];
+  for (const o of [...liste].sort((a, b) => b.ts - a.ts)) {
+    if (o.tur !== "dinleme" || !o.ref || gorulen.has(o.ref)) continue;
+    gorulen.add(o.ref);
+    out.push(o.ref);
+    if (out.length >= adet) break;
   }
   return out;
 }

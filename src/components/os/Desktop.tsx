@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { count, short, ZONES, zoneOf } from "@/lib/freq";
 import { useResolvedImage } from "@/lib/medya-remote";
-import { Icon } from "../bits";
+import type { Organism } from "@/lib/types";
+import { Icon, Thumb } from "../bits";
 import { yolda } from "@/lib/mode";
 import { AppIcon, APPS, DESKTOP } from "./apps";
 import { useOs } from "./context";
 import { dinlemeSayaclari } from "@/lib/dinleme";
-import { haftalikOzet } from "@/lib/olay";
+import { haftalikOzet, sonDinlemeSluglari } from "@/lib/olay";
 import { dinlemeProfili } from "@/lib/profil";
 import { GOREVLER, gorevDurumu, sonrakiGorev, yolSnapshot } from "@/lib/yol";
 
@@ -135,6 +136,41 @@ function HaftalikOzetKarti() {
   );
 }
 
+
+/** Son dinlediklerim: olay günlüğünden, tek dokunuşla yeniden dinleme. */
+function SonDinlediklerimKarti() {
+  const os = useOs();
+  const au = useAudio();
+  const liste = sonDinlemeSluglari()
+    .map((slug) => os.organisms.find((o) => o.slug === slug))
+    .filter((o): o is Organism => !!o);
+  if (!liste.length) return null;
+  return (
+    <div className="rounded-2xl bg-[#0b1a12]/75 p-4 text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md">
+      <p className="text-[12px] text-white/80">Son dinlediklerin</p>
+      <ul className="mt-1.5 grid gap-1">
+        {liste.map((o) => {
+          const on = !!au.key?.endsWith(`:${o.slug}`);
+          return (
+            <li key={o.id} className="flex items-center gap-2">
+              <button type="button" onClick={() => os.show({ kind: "arsiv", slug: o.slug })} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1 py-1 text-left hover:bg-white/10">
+                <Thumb src={o.thumb} name={o.name} size={34} hz={o.peak} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-semibold leading-tight">{o.name}</span>
+                  <span className="block text-[11px] font-medium tabular-nums" style={{ color: ZONES[zoneOf(o.peak)].light }}>{short(o)}</span>
+                </span>
+              </button>
+              <button type="button" aria-label={on ? `${o.name} sesini durdur` : `${o.name} sesini çal`} onClick={() => (on ? stop() : playOrganism(o))} className="grid size-9 shrink-0 place-items-center rounded-full bg-needle">
+                <Icon name={on ? "stop" : "play"} size={15} fill />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext: (x: number, y: number) => void }) {
   const os = useOs();
   const au = useAudio();
@@ -201,6 +237,7 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
         <KesifYoluKarti />
         <DinlemeProfiliKarti />
         <HaftalikOzetKarti />
+        <SonDinlediklerimKarti />
         <button type="button" onClick={() => os.open("agac")} className={`${glass} p-4 text-left hover:bg-[#0b1a12]/90`}>
           <span className="block text-[12px] text-white/80">Açılabilen canlı türü adı</span>
           <span className="block min-h-9 text-[28px] font-bold leading-tight tabular-nums">{os.stats ? count(os.stats.known) : os.statsError ? "Alınamadı" : "…"}</span>

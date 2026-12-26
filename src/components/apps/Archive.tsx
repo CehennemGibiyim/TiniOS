@@ -1,7 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import type { Organism } from "@/lib/types";
-import { short, ZONES, zoneOf, type Zone } from "@/lib/freq";
+import { short, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
+import { haritaKonumlari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -21,6 +22,7 @@ export function Archive() {
   const [zone, setZone] = useState<Zone | "">("");
   const [fav, setFav] = useState(false);
   const [sort, setSort] = useState<"frekans" | "isim" | "dinleme">("frekans");
+  const [harita, setHarita] = useState(false);
   const au = useAudio();
   const used = useMemo(() => GROUPS.filter((g) => organisms.some((o) => o.group === g)), [organisms]);
   const list = organisms.filter((o) => (!q || norm(`${o.name} ${o.latin} ${o.habitat}`).includes(norm(q.trim()))) && (!group || o.group === group) && (!zone || zoneOf(o.peak) === zone) && (!fav || favs.includes(`o:${o.slug}`)));
@@ -56,8 +58,38 @@ export function Archive() {
               <option value="dinleme">En çok dinlediğim</option>
             </select>
           </label>
+          <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>Frekans haritası</button>
         </div>
       </div>
+      {harita && list.length > 0 && (
+        <div className="relative mx-3 mt-3 h-36 shrink-0 overflow-hidden rounded-xl ring-1 ring-line" role="group" aria-label="Frekans haritası: noktalar canlılara karşılık gelir; tıklayınca dosyası açılır">
+          <span className="absolute inset-y-0 left-0" style={{ width: `${toPos(20) * 100}%`, background: ZONES.infra.tint }} />
+          <span className="absolute inset-y-0" style={{ left: `${toPos(20) * 100}%`, width: `${(toPos(20000) - toPos(20)) * 100}%`, background: ZONES.ses.tint }} />
+          <span className="absolute inset-y-0 right-0" style={{ left: `${toPos(20000) * 100}%`, background: ZONES.ultra.tint }} />
+          <span className="absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
+          <span className="absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>Duyulabilir</span>
+          <span className="absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>Ultrases</span>
+          {haritaKonumlari(list).map((n, i) => {
+            const o = list.find((x) => x.slug === n.slug)!;
+            return (
+              <button
+                key={n.slug}
+                type="button"
+                title={`${o.name} — ${short(o)}`}
+                aria-label={`${o.name} (${short(o)}) dosyasını aç`}
+                onClick={() => onSelect(o)}
+                className="absolute grid size-6 -translate-x-1/2 place-items-center"
+                style={{ left: `${n.yuzde}%`, bottom: `${22 + (i % 3) * 24}px` }}
+              >
+                <span className="size-2.5 rounded-full ring-2 ring-white/70" style={{ background: ZONES[zoneOf(o.peak)].color }} />
+              </button>
+            );
+          })}
+          {[{ hz: 7, ad: "7 Hz" }, { hz: 100, ad: "100 Hz" }, { hz: 1000, ad: "1 kHz" }, { hz: 20000, ad: "20 kHz" }, { hz: 100000, ad: "100 kHz" }, { hz: 1000000, ad: "1 MHz" }].map((t2, i, arr) => (
+            <span key={t2.ad} className={`absolute bottom-1 text-[10px] font-medium tabular-nums text-soft ${i === 0 ? "left-1" : i === arr.length - 1 ? "right-1" : "-translate-x-1/2"}`} style={i === 0 || i === arr.length - 1 ? undefined : { left: `${toPos(t2.hz) * 100}%` }}>{t2.ad}</span>
+          ))}
+        </div>
+      )}
       {list.length ? (
         <ul className="grid flex-1 content-start gap-x-2 p-1.5 @xl:grid-cols-2 @4xl:grid-cols-3">
           {sirali.map((o) => {

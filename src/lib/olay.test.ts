@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
-import { haftalikOzet, olayKaydet } from "./olay";
+import { dinlemeKaydet } from "./dinleme";
+import { haftalikOzet, olayKaydet, sonDinlemeSluglari } from "./olay";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -52,5 +53,27 @@ describe("olay günlüğü ve haftalık özet", () => {
     expect(haftalikOzet(SIMDI).toplam).toBe(0);
     yerelHesapYaz({ name: "A", email: "a@ornek.com", guest: false });
     expect(haftalikOzet(SIMDI).dinleme).toBe(1);
+  });
+});
+
+describe("son dinlenenler", () => {
+  it("yeniden dinleneni başa alır, tekrarları eler", () => {
+    olayKaydet("dinleme", SIMDI - 3000, "a");
+    olayKaydet("belgesel", SIMDI - 2000, "film");
+    olayKaydet("dinleme", SIMDI - 1000, "b");
+    olayKaydet("dinleme", SIMDI, "a");
+    expect(sonDinlemeSluglari(undefined, 3)).toEqual(["a", "b"]);
+    expect(sonDinlemeSluglari(undefined, 1)).toEqual(["a"]);
+  });
+
+  it("dinlemeKaydet olaya slug'ı ile birlikte işler", () => {
+    dinlemeKaydet("mavi-balina");
+    expect(sonDinlemeSluglari()).toEqual(["mavi-balina"]);
+    expect(haftalikOzet(Date.now()).dinleme).toBe(1);
+  });
+
+  it("refsiz eski kayıtlar son listesinde görünmez", () => {
+    olayKaydet("dinleme", SIMDI);
+    expect(sonDinlemeSluglari()).toEqual([]);
   });
 });
