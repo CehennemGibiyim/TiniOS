@@ -67,7 +67,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
   const [saver, setSaver] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
   const [statsError, setStatsError] = useState<string | null>(null);
-  const [settings, setAll] = useState<Settings>({ wallpaper: "orman", boot: true, calm: false });
+  const [settings, setAll] = useState<Settings>({ wallpaper: "orman", boot: true, calm: false, tema: "acik" });
   const desk = useRef<HTMLElement>(null);
   const winsRef = useRef(wins);
   useEffect(() => {
@@ -102,6 +102,11 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
       try {
         const saved = JSON.parse(localStorage.getItem("tinios-ayar") ?? "{}") as Partial<Settings>;
         setAll((s) => ({ ...s, ...saved }));
+        const d = document.documentElement;
+        if (saved.tema === "koyu") d.dataset.tema = "koyu";
+        else delete d.dataset.tema;
+        if (saved.calm) d.dataset.calm = "1";
+        else delete d.dataset.calm;
       } catch {}
       if (document.documentElement.dataset.booted) setBoot(false);
       if (!deep && window.innerWidth >= 1024) open("agac");
@@ -207,6 +212,8 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
           d.dataset.wall = next.wallpaper;
           if (next.calm) d.dataset.calm = "1";
           else delete d.dataset.calm;
+          if (next.tema === "koyu") d.dataset.tema = "koyu";
+          else delete d.dataset.tema;
           return next;
         }),
       toggleFavorite: (f) => {

@@ -21,6 +21,28 @@ button:disabled { cursor: not-allowed; }
 ::selection { background: #f6c9bb; }
 * { scrollbar-width: thin; scrollbar-color: #a9bdb0 transparent; }
 
+/* Koyu tema: yüzey ve metin belirteçleri çevrilir. bg-ink her temada koyu
+   yüzeydir (kartlar, oynatma düğmeleri); koyu köklü uygulamalar kendi
+   pencerelerinde açık değerleri korur, böylece tasarımları bozulmaz. */
+html[data-tema="koyu"] {
+  --color-ink: #e7f0e9;
+  --color-pane: #141f19;
+  --color-wash: #1e2e25;
+  --color-line: #2e4438;
+  --color-soft: #a7c2b2;
+}
+html[data-tema="koyu"] .bg-ink { background-color: #10231a; }
+html[data-tema="koyu"] .btn { background: #10231a; }
+html[data-tema="koyu"] ::selection { background: #7a3b26; }
+html[data-tema="koyu"] [data-app="belgesel"],
+html[data-tema="koyu"] [data-app="radyo"] {
+  --color-ink: #10231a;
+  --color-pane: #fafcf9;
+  --color-wash: #edf3ee;
+  --color-line: #cfdcd2;
+  --color-soft: #4a5f54;
+}
+
 /* Duvar kağıdı */
 .wall { background: var(--color-desk) url(/duvar/orman.jpg) center / cover no-repeat; }
 html[data-wall="okyanus"] .wall { background-image: url(/duvar/okyanus.jpg); }
@@ -55,7 +77,7 @@ html[data-booted] .boot { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; } }
 html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after { animation-duration: 0.01ms !important; transition: none !important; }
 
-.field { width: 100%; border: 1px solid #9db3a5; border-radius: 8px; background: #fff; padding: 8px 10px; font-size: 16px; color: var(--color-ink); }
+.field { width: 100%; border: 1px solid #9db3a5; border-radius: 8px; background: var(--color-pane); padding: 8px 10px; font-size: 16px; color: var(--color-ink); }
 .field::placeholder { color: #64786d; }
 @media (min-width: 1024px) { .field { font-size: 14px; } }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 9px 14px; font-weight: 600; font-size: 14px; background: var(--color-ink); color: #fff; }

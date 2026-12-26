@@ -131,7 +131,7 @@ export function Creature({ o }: { o: Organism }) {
               {o.affected.map((a) => (
                 <li key={a.who + a.text} className="py-3">
                   <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><b className="font-semibold">{a.who}</b><span className={`rounded px-1.5 py-0.5 text-[12px] font-semibold ${EFFECT[a.effect].cls}`}>{EFFECT[a.effect].label}</span></p>
-                  <p className="mt-0.5 max-w-[62ch] text-[#2c4036]">{a.text}</p>
+                  <p className="mt-0.5 max-w-[62ch] text-soft">{a.text}</p>
                 </li>
               ))}
             </ul>

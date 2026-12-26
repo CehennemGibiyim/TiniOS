@@ -35,6 +35,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - **Frekans haritası**: Arşiv'de "Frekans haritası" düğmesi, süzülmüş canlıları 7 Hz – 1,3 MHz cetvelinde bölge renkleriyle gösterir; noktaya tıklamak dosyayı açar.
 - **Radyo uyku zamanlayıcısı**: Frekans Radyosu'nda süre seçin; dolunca ton durur (pencere açıkken işler).
 - **Ölçümden duvar kağıdı (Dosyalar)**: kayıtlı bir ölçümün spektrum çubuklarını duvar kağıdınız yapabilirsiniz; sağ tık menüsünden de son dinlediğiniz canlıyı çalabilirsiniz.
+- **Koyu tema**: Ayarlar > Tema bölümünden açık/koyu seçebilirsiniz (seçim cihazda saklanır). Pencere ve paneller koyulaşır; Belgesel ve Radyo kendi koyu tasarımlarını korur, masaüstü kabuğu her temada koyudur.
 - **Sesli anlatım**: her canlı dosyası (arşiv ve dünya türü) özetini tarayıcının Türkçe ses senteziyle okuyabilir; anlatım yereldir.
 - **Dinleme istatistikleri**: hangi canlıyı kaç kez dinlediğiniz bu cihazda tutulur; Arşiv'de "En çok dinlediğim" sıralaması ve satır içi sayaç görünür, canlı sayfasında dinleme sayınız yazar.
 - **Ölçüm dışa aktarımı**: Dosyalarım > Ölçümler bölümünden kayıtlarınız CSV olarak indirilebilir.

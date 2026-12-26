@@ -205,7 +205,7 @@ export function Station() {
             <span className="text-[12px] text-soft">Dosya yüklenmez, tarayıcınızda çözümlenir. Ultrases kayıtları tarayıcı tarafından 44,1 kHz’e indirildiği için 22 kHz üstü görünmez.</span>
           </label>
           {file?.busy && <Loading text="Çözümleniyor…" />}
-          {file?.error && <p role="alert" className="text-[14px] text-[#8b2209]">{file.error}</p>}
+          {file?.error && <p role="alert" className="text-[14px] text-needle">{file.error}</p>}
           {file?.buffer && (
             <>
               <button type="button" className="btn btn-line justify-self-start" onClick={() => (au.key === `dosya:${file.n}` ? stop() : void playBuffer(`dosya:${file.n}`, file.name, file.result?.peak ?? null, async () => file.buffer!))}>

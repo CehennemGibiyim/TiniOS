@@ -66,7 +66,7 @@ export function Window({ id, title, win, active, z, desk, onFocus, onPatch, onPr
 
   return (
     <section ref={el} data-app={id} aria-label={title} className="win" data-active={active} data-max={win.max} data-min={win.min} onPointerDownCapture={onFocus} onFocusCapture={onFocus} style={{ "--x": win.rect.x, "--y": win.rect.y, "--w": win.rect.w, "--h": win.rect.h, zIndex: z } as CSSProperties}>
-      <div className={`flex h-11 shrink-0 select-none items-center gap-2 border-b border-line pl-3 pr-1.5 lg:touch-none ${active ? "bg-white" : "bg-wash"}`} onPointerDown={(e) => down("move", e)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onDoubleClick={() => onPatch({ max: !win.max })}>
+      <div className={`flex h-11 shrink-0 select-none items-center gap-2 border-b border-line pl-3 pr-1.5 lg:touch-none ${active ? "bg-pane" : "bg-wash"}`} onPointerDown={(e) => down("move", e)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onDoubleClick={() => onPatch({ max: !win.max })}>
         <AppIcon app={id} size={22} />
         <p className={`flex-1 truncate text-[13px] font-semibold ${active ? "" : "text-soft"}`}>{title}</p>
         <button type="button" aria-label={`${title} penceresini küçült`} onClick={() => onPatch({ min: true })} className={ctl}><Icon name="min" size={15} /></button>

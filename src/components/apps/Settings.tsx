@@ -240,6 +240,22 @@ export function Settings() {
         </section>
       )}
       <section>
+        <h2 className="text-[17px] font-bold">Tema</h2>
+        <p className="mt-1 text-[13px] text-soft">Pencere ve panellerin aydınlığı. Masaüstü kabuğu her temada koyu kalır; Belgesel ve Radyo kendi koyu tasarımlarını korur.</p>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {([["acik", "Açık", "#fafcf9", "#10231a"], ["koyu", "Koyu", "#141f19", "#e7f0e9"]] as const).map(([id, label, zbg, zm]) => (
+            <button key={id} type="button" aria-pressed={os.settings.tema === id} onClick={() => os.setSettings({ tema: id })} className={`overflow-hidden rounded-lg text-left ring-offset-2 ${os.settings.tema === id ? "ring-2 ring-needle" : "ring-1 ring-line"}`}>
+              <span className="block aspect-video p-2.5" style={{ background: zbg }}>
+                <span className="block h-2 w-3/4 rounded" style={{ background: zm }} />
+                <span className="mt-1.5 block h-2 w-1/2 rounded opacity-60" style={{ background: zm }} />
+                <span className="mt-1.5 block h-2 w-2/3 rounded opacity-40" style={{ background: zm }} />
+              </span>
+              <span className="block px-2 py-1 text-[13px] font-semibold">{label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <section>
         <h2 className="text-[17px] font-bold">Duvar kağıdı</h2>
         <div className="mt-2 grid grid-cols-2 gap-2 @md:grid-cols-4">
           {ozelDuvarOku() && (

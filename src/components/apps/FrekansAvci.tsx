@@ -129,7 +129,7 @@ export function FrekansAvci() {
             role="tab"
             aria-selected={mod === m}
             onClick={() => yeni(m)}
-            className={`rounded-full px-4 py-2 text-[14px] font-semibold ${mod === m ? "bg-ink text-white" : "bg-wash text-ink hover:bg-[#dde8e0]"}`}
+            className={`rounded-full px-4 py-2 text-[14px] font-semibold ${mod === m ? "bg-ink text-white" : "bg-wash text-ink hover:bg-line"}`}
           >
             {etiket}
           </button>
@@ -156,7 +156,7 @@ export function FrekansAvci() {
                 type="button"
                 disabled={secim !== null}
                 onClick={() => cevapla(o.id)}
-                className={`rounded-2xl bg-wash p-4 text-left hover:bg-[#dde8e0] disabled:cursor-default disabled:hover:bg-wash ${halka(duello.dahaPesId === o.id, secim === o.id)}`}
+                className={`rounded-2xl bg-wash p-4 text-left hover:bg-line disabled:cursor-default disabled:hover:bg-wash ${halka(duello.dahaPesId === o.id, secim === o.id)}`}
               >
                 <span className="block text-[26px] font-bold leading-none">{harf}</span>
                 <span className="mt-1 block text-[13px] text-soft">{secim === null ? "Sesini dinleyip seçin" : `${o.name} · ${fmt(o.peak)}`}</span>
@@ -184,7 +184,7 @@ export function FrekansAvci() {
                     type="button"
                     disabled={secim !== null}
                     onClick={() => cevapla(o.id)}
-                    className={`flex w-full items-center gap-2.5 rounded-xl bg-wash p-2 text-left hover:bg-[#dde8e0] disabled:cursor-default disabled:hover:bg-wash ${halka(soru.dogru.id === o.id, secim === o.id)}`}
+                    className={`flex w-full items-center gap-2.5 rounded-xl bg-wash p-2 text-left hover:bg-line disabled:cursor-default disabled:hover:bg-wash ${halka(soru.dogru.id === o.id, secim === o.id)}`}
                   >
                     <Thumb src={o.thumb ?? o.image} name={o.name} size={44} />
                     <span className="min-w-0">

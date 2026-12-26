@@ -336,7 +336,7 @@ export function PetTalk() {
                   return (
                     <li key={h.id}>
                       <button type="button" disabled={secim !== null} onClick={() => secCevap(h)}
-                        className={`w-full rounded-xl border p-3 text-left ${dogru ? "border-[#2c7a4b] bg-[#e2f2e6]" : yanlisSecili ? "border-[#b92f0f] bg-[#fbdcd3]" : "border-line hover:bg-wash"}`}>
+                        className={`w-full rounded-xl border p-3 text-left ${dogru ? "border-[#2c7a4b] bg-[#e2f2e6] text-[#14532d]" : yanlisSecili ? "border-[#b92f0f] bg-[#fbdcd3] text-[#7a1f08]" : "border-line hover:bg-wash"}`}>
                         <b>{h.hayvan}</b> <span className="text-soft">· {h.cagri}</span>
                       </button>
                     </li>

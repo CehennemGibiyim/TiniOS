@@ -95,7 +95,7 @@ export function Archive() {
           {sirali.map((o) => {
             const on = !!au.key?.endsWith(`:${o.slug}`);
             return (
-              <li key={o.id} className={`flex items-center rounded-lg ${o.slug === selSlug ? "bg-[#dde9e1]" : "hover:bg-wash"}`}>
+              <li key={o.id} className={`flex items-center rounded-lg ${o.slug === selSlug ? "bg-wash" : "hover:bg-wash"}`}>
                 <button type="button" onClick={() => onSelect(o)} aria-current={o.slug === selSlug || undefined} className="flex min-w-0 flex-1 items-center gap-3 p-1.5 text-left">
                   <Thumb src={o.thumb} name={o.name} size={44} hz={o.peak} />
                   <span className="min-w-0 flex-1">
@@ -103,7 +103,7 @@ export function Archive() {
                     <span className="mt-0.5 block text-[13px] font-medium tabular-nums" style={{ color: ZONES[zoneOf(o.peak)].color }}>{short(o)}{(dinlemeler[o.slug] ?? 0) > 0 && <span className="ml-2 font-semibold text-soft">×{dinlemeler[o.slug]} dinleme</span>}</span>
                   </span>
                 </button>
-                <button type="button" aria-label={on ? `${o.name} sesini durdur` : `${o.name} sesini çal`} onClick={() => (on ? stop() : playOrganism(o))} className={`mr-1 grid size-10 shrink-0 place-items-center rounded-full ${on ? "text-needle" : "text-soft hover:bg-white hover:text-ink"}`}>
+                <button type="button" aria-label={on ? `${o.name} sesini durdur` : `${o.name} sesini çal`} onClick={() => (on ? stop() : playOrganism(o))} className={`mr-1 grid size-10 shrink-0 place-items-center rounded-full ${on ? "text-needle" : "text-soft hover:bg-wash hover:text-ink"}`}>
                   <Icon name={on ? "stop" : "play"} size={16} fill />
                 </button>
               </li>

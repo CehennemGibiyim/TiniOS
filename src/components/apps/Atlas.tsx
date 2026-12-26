@@ -115,7 +115,7 @@ export function Atlas() {
 
       {run && (
         <div role="status" className="rounded-lg bg-wash p-3">
-          <div className="h-2 overflow-hidden rounded-full bg-white"><div className="h-full bg-needle transition-[width]" style={{ width: `${(run.done / Math.max(1, run.total)) * 100}%` }} /></div>
+          <div className="h-2 overflow-hidden rounded-full bg-line"><div className="h-full bg-needle transition-[width]" style={{ width: `${(run.done / Math.max(1, run.total)) * 100}%` }} /></div>
           <p className="mt-2 flex flex-wrap justify-between gap-2 text-[13px]"><span className="min-w-0 truncate">{run.current}</span><span className="tabular-nums">{count(run.done)} / {count(run.total)} tür{run.errors ? ` · ${run.errors} hata` : ""}</span></p>
         </div>
       )}
