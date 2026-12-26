@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spektrumNoktalari } from "./cizim";
+import { cubukYukseklikleri, spektrumNoktalari } from "./cizim";
 
 describe("spektrumNoktalari", () => {
   it("zirveye göre normalize eder ve zirve noktasını raporlar", () => {
@@ -22,5 +22,13 @@ describe("spektrumNoktalari", () => {
 
   it("tek değerde tek nokta üretir", () => {
     expect(spektrumNoktalari([5], 100, 50)).toEqual({ noktalar: "0.0,0.0", zirveX: 0 });
+  });
+});
+
+describe("cubukYukseklikleri", () => {
+  it("zirveyi maksimuma ölçekler, bozuk değerleri sıfırlar", () => {
+    expect(cubukYukseklikleri([0, 0.25, 1, Number.NaN, -2], 200)).toEqual([0, 50, 200, 0, 0]);
+    expect(cubukYukseklikleri([], 200)).toEqual([]);
+    expect(cubukYukseklikleri([1, 2], 0)).toEqual([0, 0]);
   });
 });

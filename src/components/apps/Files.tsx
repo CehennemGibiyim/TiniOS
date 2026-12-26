@@ -12,6 +12,8 @@ function olcumCsv(liste: readonly Measurement[]): string {
 }
 import { fmt, short, ZONES, zoneOf } from "@/lib/freq";
 import { playTone } from "@/lib/audio";
+import { cubukYukseklikleri } from "@/lib/cizim";
+import { ozelDuvarYaz } from "@/lib/mode";
 import { Icon, Thumb } from "../bits";
 import { selectionOf, useOs } from "../os/context";
 import { NoteItem, when } from "./parts";
@@ -31,6 +33,28 @@ export function Files() {
     const s = selectionOf(ref, label);
     if (s) os.show(s);
   };
+  const duvarYap = (m: Measurement) => {
+    const cv = document.createElement("canvas");
+    cv.width = 1280;
+    cv.height = 720;
+    const c = cv.getContext("2d")!;
+    c.fillStyle = "#0b1a12";
+    c.fillRect(0, 0, 1280, 720);
+    const yuksek = cubukYukseklikleri(m.spectrum, 520);
+    const genis = 1280 / Math.max(1, yuksek.length);
+    c.fillStyle = ZONES[zoneOf(m.peak)].color;
+    yuksek.forEach((v, i) => {
+      if (v > 0) c.fillRect(i * genis + genis * 0.15, 640 - v, genis * 0.7, v);
+    });
+    c.fillStyle = "#ffffff";
+    c.font = "600 30px sans-serif";
+    c.fillText(m.label.slice(0, 42), 40, 682);
+    if (ozelDuvarYaz(cv.toDataURL("image/jpeg", 0.82))) {
+      os.setSettings({ wallpaper: "ozel" });
+      os.say(`“${m.label}” spektrumu duvar kağıdınız oldu.`);
+    } else os.say("Duvar kağıdı kaydedilemedi; tarayıcı deposu dolu olabilir.");
+  };
+
   const empty = (text: string, action: string, run: () => void) => (
     <div className="grid justify-items-start gap-3"><p className="max-w-[46ch]">{text}</p><button type="button" className="btn" onClick={run}>{action}</button></div>
   );
@@ -101,6 +125,7 @@ export function Files() {
                     <p className="text-[12px] text-soft">{SOURCE[m.source]} · {when(m.createdAt)}</p>
                   </div>
                   <button type="button" className="btn btn-line" onClick={() => playTone(m.peak, `olcum:${m.id}`, m.label)}>Tonu çal</button>
+                  <button type="button" className="btn btn-line" onClick={() => duvarYap(m)}>Duvar yap</button>
                   {m.ref && <button type="button" className="btn btn-line" onClick={() => openRef(m.ref!, m.label)}>Aç</button>}
                   <button type="button" aria-label="Ölçümü sil" onClick={() => os.deleteMeasurement(m.id)} className="grid size-9 place-items-center rounded text-soft hover:bg-wash"><Icon name="close" size={16} /></button>
                 </li>

@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { setVolume, stop, useAudio } from "@/lib/audio";
 import { komutAyrıştır } from "@/lib/komut";
+import { sonDinlemeSluglari } from "@/lib/olay";
 import { yolda } from "@/lib/mode";
 import { fmt } from "@/lib/freq";
 import { Icon } from "../bits";
@@ -172,6 +173,19 @@ function SesliKomut() {
       } else if (k.tur === "uygulama" && k.id in APPS) {
         os.open(k.id as AppId);
         os.say(`“${metin}” — ${k.ad} açılıyor.`);
+      } else if (k.tur === "son-dinleme") {
+        const slug = sonDinlemeSluglari()[0];
+        const o = slug ? os.organisms.find((x) => x.slug === slug) : undefined;
+        if (o) {
+          os.show({ kind: "arsiv", slug: o.slug }, { sound: true });
+          os.say(`“${metin}” — ${o.name} yeniden çalınıyor.`);
+        } else os.say("Henüz dinlediğiniz bir canlı yok; son dinleme bulunamadı.");
+      } else if (k.tur === "rastgele") {
+        const o = os.organisms[Math.floor(Math.random() * os.organisms.length)];
+        if (o) {
+          os.show({ kind: "arsiv", slug: o.slug }, { sound: true });
+          os.say(`“${metin}” — Rastgele seçim: ${o.name}.`);
+        }
       } else if (k.tur === "belgesel") {
         os.open("belgesel");
         os.say(`“${metin}” — Belgesel açılıyor.`);

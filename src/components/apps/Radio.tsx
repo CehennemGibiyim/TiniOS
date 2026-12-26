@@ -15,6 +15,22 @@ export function Radio() {
   const os = useOs();
   const au = useAudio();
   const [own, setOwn] = useState(440);
+  const [uyku, setUyku] = useState(0);
+  const [kalan, setKalan] = useState(0);
+  useEffect(() => {
+    if (!uyku) return;
+    const bitis = Date.now() + uyku * 60000;
+    const iv = setInterval(() => {
+      const k = Math.max(0, Math.round((bitis - Date.now()) / 1000));
+      setKalan(k);
+      if (k <= 0) {
+        stop();
+        setUyku(0);
+        clearInterval(iv);
+      }
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [uyku]);
   const [text, setText] = useState("");
   const hz = au.hz ?? own;
   const z = ZONES[zoneOf(hz)];
@@ -60,6 +76,21 @@ export function Radio() {
         <button className="btn bg-white! text-ink!">Dinle</button>
         <p className="basis-full text-[12px] text-white/75">{fmt(F_MIN)} ile {fmt(F_MAX)} arasını seçebilirsiniz. Kulağın duyamadıkları ikiye katlanarak ya da bölünerek duyulur yapılır.</p>
       </form>
+
+      <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <label className="flex items-center gap-2 font-semibold">
+          Uyku zamanlayıcısı
+          <select className="field w-auto py-1" value={uyku} onChange={(e) => setUyku(Number(e.target.value))} aria-label="Uyku zamanlayıcısı">
+            <option value={0}>Kapalı</option>
+            <option value={5}>5 dk</option>
+            <option value={10}>10 dk</option>
+            <option value={15}>15 dk</option>
+            <option value={30}>30 dk</option>
+          </select>
+        </label>
+        {uyku > 0 && <span className="tabular-nums text-white/80">Kalan: {Math.floor((kalan || uyku * 60) / 60)}:{String((kalan || uyku * 60) % 60).padStart(2, "0")}</span>}
+        <span className="basis-full text-[12px] text-white/60">Süre dolunca ses durur. Zamanlayıcı bu pencere açıkken işler.</span>
+      </div>
 
       <section>
         <h3 className="mb-2 text-[15px] font-bold">{fmt(hz)} çevresinde yaşayanlar</h3>

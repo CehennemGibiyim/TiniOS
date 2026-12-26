@@ -9,6 +9,8 @@ export type Komut =
   | { tur: "canli"; slug: string; ad: string }
   | { tur: "uygulama"; id: string; ad: string }
   | { tur: "belgesel" }
+  | { tur: "son-dinleme" }
+  | { tur: "rastgele" }
   | { tur: "durdur" }
   | { tur: "anlasilmadi" };
 
@@ -48,6 +50,8 @@ export function komutAyrıştır(metin: string, canlilar: readonly KomutCanli[])
   if (!t) return { tur: "anlasilmadi" };
   if (t.includes("durdur") || t.split(" ").includes("sus")) return { tur: "durdur" };
   if (t.includes("belgesel")) return { tur: "belgesel" };
+  if (t.includes("son dinledig")) return { tur: "son-dinleme" };
+  if (t.includes("rastgele")) return { tur: "rastgele" };
 
   let enIyiCanli: { slug: string; ad: string; uzunluk: number } | null = null;
   for (const c of canlilar) {
