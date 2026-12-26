@@ -1,3 +1,5 @@
+import { AVCI_PUAN_KEY } from "./avci";
+import { DINLEME_KEY } from "./dinleme";
 import { YEREL_VERI_BAZLARI, yerelAnahtar, yerelKapsam, yerelOku } from "./mode";
 
 /**
@@ -22,6 +24,12 @@ export type YukleSonuc = { ok: true; sayi: number } | { ok: false; error: string
 
 const AYAR_KEY = "tinios-ayar";
 
+/** Liste değil nesne saklayan, cihaz düzeyindeki anahtarlar (hesap kapsamı dışında). */
+const NESNE_ANAHTARLAR = [DINLEME_KEY, AVCI_PUAN_KEY] as const;
+
+const nesneMi = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
 /** Bulunduğunuz hesabın kapsamındaki tüm kişisel veriyi yedek nesnesine toplar. */
 export function yedekTopla(): Yedek {
   const veriler: Record<string, unknown> = {};
@@ -37,6 +45,15 @@ export function yedekTopla(): Yedek {
     const ayar = localStorage.getItem(AYAR_KEY);
     if (ayar) veriler[AYAR_KEY] = JSON.parse(ayar) as unknown;
   } catch {}
+  for (const anahtar of NESNE_ANAHTARLAR) {
+    try {
+      const ham = localStorage.getItem(anahtar);
+      if (ham !== null) {
+        const v = JSON.parse(ham) as unknown;
+        if (nesneMi(v)) veriler[anahtar] = v;
+      }
+    } catch {}
+  }
   return {
     uygulama: "tinios",
     surum: 1,
@@ -61,6 +78,10 @@ export function yedekYukle(data: unknown): YukleSonuc {
     const v = d.veriler[baz];
     if (v !== undefined && !Array.isArray(v)) return { ok: false, error: "Yedek dosyası bozuk görünüyor (liste bekleniyordu)." };
   }
+  for (const anahtar of NESNE_ANAHTARLAR) {
+    const v = d.veriler[anahtar];
+    if (v !== undefined && !nesneMi(v)) return { ok: false, error: "Yedek dosyası bozuk görünüyor (nesne bekleniyordu)." };
+  }
   const ayar = d.veriler[AYAR_KEY];
   if (ayar !== undefined && (typeof ayar !== "object" || ayar === null || Array.isArray(ayar))) {
     return { ok: false, error: "Yedek dosyası bozuk görünüyor (ayarlar nesne bekleniyordu)." };
@@ -77,6 +98,13 @@ export function yedekYukle(data: unknown): YukleSonuc {
     if (ayar !== undefined) {
       localStorage.setItem(AYAR_KEY, JSON.stringify(ayar));
       sayi++;
+    }
+    for (const anahtar of NESNE_ANAHTARLAR) {
+      const v = d.veriler[anahtar];
+      if (v !== undefined) {
+        localStorage.setItem(anahtar, JSON.stringify(v));
+        sayi++;
+      }
     }
     if (!sayi) return { ok: false, error: "Yedekte aktarılacak veri bulunamadı." };
     return { ok: true, sayi };

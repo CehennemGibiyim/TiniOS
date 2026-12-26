@@ -61,3 +61,31 @@ describe("yedekYukle", () => {
     expect(store.has("tinios-hesaplar")).toBe(false);
   });
 });
+
+describe("nesne anahtarları (dinleme sayaçları, avcı puanı)", () => {
+  it("yedekTopla dinleme ve puan nesnelerini de toplar", () => {
+    store.set("tinios-dinleme", JSON.stringify({ "grus-grus": 4 }));
+    store.set("tinios-avci-puan", JSON.stringify({ dogru: 7, yanlis: 2, seri: 3, enIyi: 5 }));
+    const y = yedekTopla();
+    expect(y.veriler["tinios-dinleme"]).toEqual({ "grus-grus": 4 });
+    expect((y.veriler["tinios-avci-puan"] as { dogru: number }).dogru).toBe(7);
+  });
+
+  it("yedekYukle nesneleri yazar; bozuk nesnede hiçbir şey yazmaz", () => {
+    const ok = yedekYukle({
+      uygulama: "tinios",
+      veriler: { "tinios-dinleme": { "grus-grus": 2 }, "tinios-avci-puan": { dogru: 1, yanlis: 0, seri: 1, enIyi: 1 } },
+    });
+    expect(ok.ok).toBe(true);
+    expect(JSON.parse(store.get("tinios-dinleme") ?? "{}")).toEqual({ "grus-grus": 2 });
+
+    store.set("tinios-yerel-notlar:a@ornek.com", JSON.stringify([{ id: 1, body: "eski" }]));
+    const bozuk = yedekYukle({
+      uygulama: "tinios",
+      veriler: { "tinios-yerel-notlar": [{ id: 2, body: "yeni" }], "tinios-dinleme": ["liste-olamaz"] },
+    });
+    expect(bozuk.ok).toBe(false);
+    expect(JSON.parse(store.get("tinios-yerel-notlar:a@ornek.com") ?? "[]")[0].body).toBe("eski");
+    expect(JSON.parse(store.get("tinios-dinleme") ?? "{}")).toEqual({ "grus-grus": 2 });
+  });
+});

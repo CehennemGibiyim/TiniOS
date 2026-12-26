@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { stop } from "@/lib/audio";
-import { izlemeKaydet, izlendiMi } from "@/lib/izleme";
+import { ilerlemeOku, izlemeKaydet, izlendiMi, izlemeListesi } from "@/lib/izleme";
 import { DOC_CLASSES } from "@/lib/doc-classes";
 import type { DocTarget, LibraryVideo, Provider, SourceState, SpeciesVideos, VideoLang } from "@/lib/types";
 import { Icon } from "../bits";
@@ -132,6 +132,18 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
   const grid = "grid grid-cols-2 gap-x-3 gap-y-5 @2xl:grid-cols-3 @4xl:grid-cols-4";
   const cards = (list: LibraryVideo[]) => list.map((v) => <Card key={keyOf(v)} v={v} on={!!playing && keyOf(playing) === keyOf(v)} onPlay={() => play(v)} onRemove={v.own ? () => void remove(v) : undefined} />);
   const sp = species?.q === query ? species : null;
+  // Son izlenenler: kayıt sırasının tersi, kütüphanede hâlâ duranlar (playing yenilenince tazelenir)
+  const sonIzlenenler = useMemo(() => {
+    const byKey = new Map((all ?? []).map((v) => [keyOf(v), v]));
+    const out: LibraryVideo[] = [];
+    for (const k of [...izlemeListesi()].reverse()) {
+      const v = byKey.get(k);
+      if (v) out.push(v);
+      if (out.length >= 12) break;
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all, playing]);
 
   return (
     <div className="grid min-h-full grid-cols-[minmax(0,1fr)] content-start gap-5 bg-ink p-4 text-white @3xl:p-6">
@@ -215,6 +227,14 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
 
       {all && (!query || term) && (
         <>
+          {!term && !classId && sonIzlenenler.length > 0 && (
+            <section aria-label="Son izlediklerin">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-[19px] font-bold">Son izlediklerin</h2>
+              </div>
+              <ul className={`mt-2 flex snap-x gap-3 overflow-x-auto pb-2 *:w-[190px] *:shrink-0 *:snap-start @3xl:*:w-[230px]`}>{cards(sonIzlenenler)}</ul>
+            </section>
+          )}
           {classId ? (
             <section>
               <h2 className="text-[22px] font-bold">{labelOf(classId)}</h2>
@@ -279,6 +299,7 @@ function Card({ v, on, onPlay, onRemove }: { v: LibraryVideo; on: boolean; onPla
           <span className="absolute inset-0 grid place-items-center"><span className="grid size-11 place-items-center rounded-full bg-black/65 group-hover:bg-needle"><Icon name="play" size={18} fill /></span></span>
           {(v.duration || v.kind === "playlist") && <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">{v.kind === "playlist" ? "Oynatma listesi" : length(v.duration!)}</span>}
           {izlendiMi(v.provider, v.id) && <span className="absolute left-1.5 top-1.5 rounded bg-[#1d7a4d] px-1.5 py-0.5 text-[11px] font-semibold text-white">İzlendi</span>}
+          {ilerlemeOku(v.provider, v.id) && <span className="absolute inset-x-0 bottom-0 h-1 bg-white/35"><span className="block h-full bg-[#e5484d]" style={{ width: `${Math.round(ilerlemeOku(v.provider, v.id)!.yuzde * 100)}%` }} /></span>}
         </span>
         <span className="mt-2 line-clamp-2 block text-[14px] font-semibold leading-snug group-hover:underline">{v.title}</span>
         <span className="mt-0.5 block truncate text-[12px] text-white/75">{v.channel}</span>
