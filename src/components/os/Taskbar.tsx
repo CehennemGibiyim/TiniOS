@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { setVolume, stop, useAudio } from "@/lib/audio";
+import { komutAyrıştır } from "@/lib/komut";
 import { yolda } from "@/lib/mode";
 import { fmt } from "@/lib/freq";
 import { Icon } from "../bits";
@@ -51,6 +52,7 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
         {au.key && (
           <button type="button" onClick={stop} aria-label="Sesi durdur" className="grid size-10 place-items-center rounded-full bg-needle lg:hidden"><Icon name="stop" size={15} fill /></button>
         )}
+        <SesliKomut />
         <div className="relative">
           <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={volume} aria-label="Ses düzeyi" className={btn}><Icon name="vol" size={20} /></button>
           {volume && (
@@ -119,5 +121,89 @@ function NowPlaying() {
         <span className="block text-[14px] font-bold leading-tight tabular-nums">{au.hz ? fmt(au.hz) : au.loading ? "Yükleniyor" : "Kayıt çalıyor"}</span>
       </button>
     </div>
+  );
+}
+
+/* ---- Sesli komut: konuşmayı eyleme çevirir; destek yoksa görünmez ---- */
+
+type Tanima = {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+function tanimaSinifi(): (new () => Tanima) | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { SpeechRecognition?: new () => Tanima; webkitSpeechRecognition?: new () => Tanima };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+function SesliKomut() {
+  const os = useOs();
+  const [dinliyor, setDinliyor] = useState(false);
+  const tanima = useRef<Tanima | null>(null);
+  const destek = tanimaSinifi() !== null;
+
+  if (!destek) return null;
+
+  const baslat = () => {
+    if (dinliyor) {
+      tanima.current?.stop();
+      return;
+    }
+    const Sinif = tanimaSinifi();
+    if (!Sinif) return;
+    const t = new Sinif();
+    tanima.current = t;
+    t.lang = "tr-TR";
+    t.interimResults = false;
+    t.maxAlternatives = 1;
+    t.onresult = (e) => {
+      const metin = e.results[0]?.[0]?.transcript ?? "";
+      const k = komutAyrıştır(metin, os.organisms);
+      if (k.tur === "canli") {
+        os.show({ kind: "arsiv", slug: k.slug }, { sound: true });
+        os.say(`“${metin}” — ${k.ad} açılıyor.`);
+      } else if (k.tur === "uygulama" && k.id in APPS) {
+        os.open(k.id as AppId);
+        os.say(`“${metin}” — ${k.ad} açılıyor.`);
+      } else if (k.tur === "belgesel") {
+        os.open("belgesel");
+        os.say(`“${metin}” — Belgesel açılıyor.`);
+      } else if (k.tur === "durdur") {
+        stop();
+        os.say("Ses durduruldu.");
+      } else {
+        os.say(`“${metin}” anlaşılamadı. Bir canlı adı ya da uygulama söyleyin.`);
+      }
+    };
+    t.onerror = (e) => {
+      os.say(e.error === "not-allowed" ? "Mikrofon izni verilmedi; sesli komut çalışmadı." : "Sesli komut çalışmadı; bir kez daha deneyin.");
+    };
+    t.onend = () => setDinliyor(false);
+    setDinliyor(true);
+    try {
+      t.start();
+    } catch {
+      setDinliyor(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={baslat}
+      aria-pressed={dinliyor}
+      aria-label={dinliyor ? "Dinleniyor; durdurmak için dokunun" : "Sesli komut"}
+      title="Sesli komut: “Tini, mavi balinayı aç” gibi söyleyin"
+      className={`grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/15 ${dinliyor ? "animate-pulse bg-needle hover:bg-needle" : ""}`}
+    >
+      <Icon name="mic" size={20} fill={dinliyor} />
+    </button>
   );
 }

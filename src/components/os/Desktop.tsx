@@ -8,6 +8,7 @@ import { yolda } from "@/lib/mode";
 import { AppIcon, APPS, DESKTOP } from "./apps";
 import { useOs } from "./context";
 import { dinlemeSayaclari } from "@/lib/dinleme";
+import { haftalikOzet } from "@/lib/olay";
 import { dinlemeProfili } from "@/lib/profil";
 import { GOREVLER, gorevDurumu, sonrakiGorev, yolSnapshot } from "@/lib/yol";
 
@@ -99,6 +100,41 @@ function DinlemeProfiliKarti() {
   );
 }
 
+
+/** Son 7 gün özeti: kaydedilen olaylardan üretilir. */
+function HaftalikOzetKarti() {
+  const ozet = haftalikOzet();
+  const satirlar = (
+    [
+      ["dinleme", "Dinleme"],
+      ["belgesel", "Belgesel"],
+      ["olcum", "Ölçüm"],
+      ["canli", "Yeni canlı"],
+    ] as const
+  ).filter(([k]) => ozet[k] > 0);
+  return (
+    <div className="rounded-2xl bg-[#0b1a12]/75 p-4 text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md">
+      <p className="text-[12px] text-white/80">Son 7 gün</p>
+      {ozet.toplam === 0 ? (
+        <p className="mt-1 text-[13px] leading-snug text-white/85">
+          Henüz hareket yok. Bir ses açın, belgesel izleyin ya da İstasyon’da ölçüm yapın.
+        </p>
+      ) : (
+        <>
+          <p className="mt-0.5 text-[18px] font-bold leading-tight">{count(ozet.toplam)} hareket</p>
+          <p className="mt-2 flex flex-wrap gap-1.5">
+            {satirlar.map(([k, ad]) => (
+              <span key={k} className="rounded-full bg-white/10 px-2 py-0.5 text-[12px] font-semibold">
+                {ad} {count(ozet[k])}
+              </span>
+            ))}
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext: (x: number, y: number) => void }) {
   const os = useOs();
   const au = useAudio();
@@ -164,6 +200,7 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
         )}
         <KesifYoluKarti />
         <DinlemeProfiliKarti />
+        <HaftalikOzetKarti />
         <button type="button" onClick={() => os.open("agac")} className={`${glass} p-4 text-left hover:bg-[#0b1a12]/90`}>
           <span className="block text-[12px] text-white/80">Açılabilen canlı türü adı</span>
           <span className="block min-h-9 text-[28px] font-bold leading-tight tabular-nums">{os.stats ? count(os.stats.known) : os.statsError ? "Alınamadı" : "…"}</span>
