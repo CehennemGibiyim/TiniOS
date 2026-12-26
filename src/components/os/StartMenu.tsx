@@ -33,7 +33,7 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
                     .filter((id) => id in APPS)
                     .map((id) => (
                       <li key={id}>
-                        <button type="button" onClick={() => open(id as AppId)} className="flex items-center gap-2 rounded-full bg-wash py-1 pl-1 pr-3 text-[13px] font-semibold hover:bg-[#dde8e0]">
+                        <button type="button" onClick={() => open(id as AppId)} className="flex items-center gap-2 rounded-full bg-wash py-1 pl-1 pr-3 text-[13px] font-semibold hover:bg-line">
                           <AppIcon app={id as AppId} size={28} />{APPS[id as AppId].label}
                         </button>
                       </li>
@@ -57,7 +57,7 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
                 <ul className="mt-1 flex flex-wrap gap-2">
                   {os.favorites.slice(0, 12).map((f) => (
                     <li key={f.ref}>
-                      <button type="button" onClick={() => { const s = selectionOf(f.ref, f.label); if (s) os.show(s); onClose(); }} className="flex items-center gap-2 rounded-full bg-wash py-1 pl-1 pr-3 text-[13px] font-semibold hover:bg-[#dde8e0]">
+                      <button type="button" onClick={() => { const s = selectionOf(f.ref, f.label); if (s) os.show(s); onClose(); }} className="flex items-center gap-2 rounded-full bg-wash py-1 pl-1 pr-3 text-[13px] font-semibold hover:bg-line">
                         <Thumb src={f.thumb} name={f.label} size={28} />{f.label}
                       </button>
                     </li>

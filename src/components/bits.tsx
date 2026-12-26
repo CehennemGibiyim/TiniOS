@@ -64,9 +64,9 @@ export function Thumb({ src, name, size, hz }: { src: string | null; name: strin
 
 export function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: { id: T; label: ReactNode }[]; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="group" aria-label={label} className="flex max-w-full overflow-x-auto rounded-lg bg-[#dde8e0] p-[3px]">
+    <div role="group" aria-label={label} className="flex max-w-full overflow-x-auto rounded-lg bg-wash p-[3px]">
       {options.map((x) => (
-        <button key={x.id} type="button" aria-pressed={value === x.id} onClick={() => onChange(x.id)} className={`flex-1 whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold ${value === x.id ? "bg-white shadow-[0_1px_2px_rgb(8_28_19/0.25)]" : "text-soft hover:text-ink"}`}>
+        <button key={x.id} type="button" aria-pressed={value === x.id} onClick={() => onChange(x.id)} className={`flex-1 whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold ${value === x.id ? "bg-pane shadow-[0_1px_2px_rgb(8_28_19/0.25)]" : "text-soft hover:text-ink"}`}>
           {x.label}
         </button>
       ))}

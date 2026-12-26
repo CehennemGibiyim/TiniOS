@@ -204,7 +204,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
                       <span className="block truncate text-[12px] text-soft">{[s.date, s.place].filter(Boolean).join(" · ") || "Yer belirtilmemiş"}</span>
                       <span className="block truncate text-[11px] text-soft">{s.credit} · {s.license}</span>
                     </button>
-                    <a href={s.page} target="_blank" rel="noreferrer" aria-label="Gözlem kaydını aç" className="grid size-9 shrink-0 place-items-center rounded hover:bg-white"><Icon name="link" size={15} /></a>
+                    <a href={s.page} target="_blank" rel="noreferrer" aria-label="Gözlem kaydını aç" className="grid size-9 shrink-0 place-items-center rounded hover:bg-wash"><Icon name="link" size={15} /></a>
                   </li>
                 );
               })}

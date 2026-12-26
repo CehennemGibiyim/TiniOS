@@ -63,7 +63,7 @@ export function Files() {
     <div className="flex min-h-full flex-col @xl:flex-row">
       <nav aria-label="Klasörler" className="flex shrink-0 gap-1 overflow-x-auto border-b border-line bg-wash p-2 @xl:w-44 @xl:flex-col @xl:border-b-0 @xl:border-r">
         {folders.map(([id, label, n]) => (
-          <button key={id} type="button" aria-current={folder === id || undefined} onClick={() => setFolder(id)} className={`flex shrink-0 items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-[14px] font-semibold ${folder === id ? "bg-white shadow-sm" : "hover:bg-white/60"}`}>
+          <button key={id} type="button" aria-current={folder === id || undefined} onClick={() => setFolder(id)} className={`flex shrink-0 items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-[14px] font-semibold ${folder === id ? "bg-pane shadow-sm" : "hover:bg-wash"}`}>
             {label}<span className="text-[12px] tabular-nums text-soft">{n}</span>
           </button>
         ))}
