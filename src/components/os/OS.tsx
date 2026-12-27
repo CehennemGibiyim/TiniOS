@@ -5,7 +5,7 @@ import { playOrganism, stop } from "@/lib/audio";
 import { apiFetch } from "@/lib/localApi";
 import { pencereDizilim } from "@/lib/diz";
 import { STATIK, bugunTarih, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
-import { olayKaydet, sonDinlemeSluglari } from "@/lib/olay";
+import { haftalikBildirimMetni, haftalikOzet, olayKaydet, sonDinlemeSluglari } from "@/lib/olay";
 import { sonUygulamaKaydet } from "@/lib/son";
 import { AddForm } from "../apps/AddForm";
 import { Archive } from "../apps/Archive";
@@ -122,37 +122,57 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
     return () => clearTimeout(t);
   }, [api, deep, open]);
 
-  // Günün canlısı hatırlatması: izin verilmişse ve bugün henüz gönderilmemişse bir kez bildirir.
+  // Hatırlatmalar: izin verilmişse günde bir günün canlısı, pazarları haftalık özet.
+  // Bildirim önce servis işçisi üzerinden denenir (mobil uyumu), olmazsa doğrudan.
   useEffect(() => {
-    if (!settings.hatirlatma || !todaySlug) return;
-    if (typeof window === "undefined" || !("Notification" in window) || Notification.permission !== "granted") return;
-    const anahtar = "tinios-hatirlatma-son";
+    if (!settings.hatirlatma || typeof window === "undefined") return;
+    const izinli = "Notification" in window && Notification.permission === "granted";
+    const swDestekli = "serviceWorker" in navigator;
+    if (!izinli && !swDestekli) return;
     const bugun = bugunTarih();
-    try {
-      if (localStorage.getItem(anahtar) === bugun) return;
-      localStorage.setItem(anahtar, bugun);
-    } catch {
-      return;
-    }
-    const t = setTimeout(() => {
+    const kilit = (k: string) => {
       try {
-        const o = organisms.find((x) => x.slug === todaySlug);
-        const n = new Notification("TınıOS — Günün canlısı", {
-          body: `${o?.name ?? "Günün canlısı"} bugün sizi bekliyor. Dinlemek için bildirime dokunun.`,
-          icon: yolda("/icons/icon-192.png"),
-          tag: "tinios-gunun-canlisi",
-        });
+        if (localStorage.getItem(k) === bugun) return false;
+        localStorage.setItem(k, bugun);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const gonder = async (baslik: string, govde: string, slug: string | undefined, tag: string) => {
+      try {
+        if (swDestekli) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) {
+            await reg.showNotification(baslik, { body: govde, icon: yolda("/icons/icon-192.png"), tag, data: { slug } });
+            return;
+          }
+        }
+      } catch {}
+      try {
+        const n = new Notification(baslik, { body: govde, icon: yolda("/icons/icon-192.png"), tag });
         n.onclick = () => {
           window.focus();
-          setSelection({ kind: "arsiv", slug: todaySlug });
-          setDocTarget({ kind: "arsiv", slug: todaySlug });
-          open("canli");
-          if (o) playOrganism(o);
+          if (slug) {
+            setSelection({ kind: "arsiv", slug });
+            setDocTarget({ kind: "arsiv", slug });
+            open("canli");
+            const o = organisms.find((x) => x.slug === slug);
+            if (o) playOrganism(o);
+          }
           n.close();
         };
       } catch {}
-    }, 4000);
-    return () => clearTimeout(t);
+    };
+    const zamanlar: ReturnType<typeof setTimeout>[] = [];
+    if (todaySlug && kilit("tinios-hatirlatma-son")) {
+      const o = organisms.find((x) => x.slug === todaySlug);
+      zamanlar.push(setTimeout(() => void gonder("TınıOS — Günün canlısı", `${o?.name ?? "Günün canlısı"} bugün sizi bekliyor. Dinlemek için bildirime dokunun.`, todaySlug, "tinios-gunun-canlisi"), 4000));
+    }
+    if (new Date().getDay() === 0 && kilit("tinios-haftalik-son")) {
+      zamanlar.push(setTimeout(() => void gonder("TınıOS — Haftalık özet", haftalikBildirimMetni(haftalikOzet()), undefined, "tinios-haftalik-ozet"), 7000));
+    }
+    return () => zamanlar.forEach(clearTimeout);
   }, [settings.hatirlatma, todaySlug, organisms, open]);
 
   useEffect(() => {

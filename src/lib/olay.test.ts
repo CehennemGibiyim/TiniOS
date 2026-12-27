@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
 import { dinlemeKaydet } from "./dinleme";
-import { haftalikOzet, olayKaydet, sonDinlemeSluglari } from "./olay";
+import { haftalikBildirimMetni, haftalikOzet, olayKaydet, sonDinlemeSluglari } from "./olay";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -75,5 +75,12 @@ describe("son dinlenenler", () => {
   it("refsiz eski kayıtlar son listesinde görünmez", () => {
     olayKaydet("dinleme", SIMDI);
     expect(sonDinlemeSluglari()).toEqual([]);
+  });
+});
+
+describe("haftalikBildirimMetni", () => {
+  it("dolu özette türleri sayar, boş özette davet eder", () => {
+    expect(haftalikBildirimMetni({ dinleme: 3, belgesel: 1, olcum: 0, canli: 2, toplam: 6 })).toBe("Bu hafta 3 dinleme, 1 belgesel, 2 yeni canlı yaptınız.");
+    expect(haftalikBildirimMetni({ dinleme: 0, belgesel: 0, olcum: 0, canli: 0, toplam: 0 })).toContain("sessizdi");
   });
 });

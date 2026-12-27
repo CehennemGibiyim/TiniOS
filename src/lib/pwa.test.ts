@@ -32,4 +32,11 @@ describe("PWA varlıkları", () => {
     expect(sw).toContain("caches.open(CACHE)");
     expect(sw).toContain("skipWaiting");
   });
+
+  it("servis işçisi bildirime dokununca odaklanır ve hedefe gider", () => {
+    const sw = readFileSync(pub("sw.js"), "utf8");
+    expect(sw).toContain("notificationclick");
+    expect(sw).toContain("openWindow");
+    expect(sw).toContain("navigate");
+  });
 });

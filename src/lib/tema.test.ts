@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
 
 describe("koyu tema (globals.css)", () => {
   it("belirteçleri çevirir ve istisnaları korur", () => {
@@ -15,6 +16,10 @@ describe("koyu tema (globals.css)", () => {
     expect(css).toContain('[data-app="radyo"]');
     // koyu temada .btn koyu kalır (beyaz metin üstünde görünür)
     expect(css).toMatch(/html\[data-tema="koyu"\] \.btn \{ background: #10231a/);
+  });
+
+  it("kök düzen betiği temayı açılışta uygular (giriş sayfası dahil)", () => {
+    expect(layout).toContain('dataset.tema="koyu"');
   });
 
   it("alanlar pane belirtecini kullanır (iki temada da okunur)", () => {
