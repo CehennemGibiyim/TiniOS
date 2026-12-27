@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
 import { dinlemeKaydet } from "./dinleme";
-import { haftalikBildirimMetni, haftalikOzet, olayKaydet, sonDinlemeSluglari } from "./olay";
+import { haftaninEnCokDinleneni, haftalikBildirimMetni, haftalikOzet, olayKaydet, sonDinlemeSluglari } from "./olay";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -82,5 +82,28 @@ describe("haftalikBildirimMetni", () => {
   it("dolu özette türleri sayar, boş özette davet eder", () => {
     expect(haftalikBildirimMetni({ dinleme: 3, belgesel: 1, olcum: 0, canli: 2, toplam: 6 })).toBe("Bu hafta 3 dinleme, 1 belgesel, 2 yeni canlı yaptınız.");
     expect(haftalikBildirimMetni({ dinleme: 0, belgesel: 0, olcum: 0, canli: 0, toplam: 0 })).toContain("sessizdi");
+  });
+});
+
+describe("haftaninEnCokDinleneni", () => {
+  it("son 7 günün dinleme olaylarından en çok dinleneni bulur", () => {
+    olayKaydet("dinleme", SIMDI - 1000, "a");
+    olayKaydet("dinleme", SIMDI - 2000, "a");
+    olayKaydet("dinleme", SIMDI - 500, "b");
+    olayKaydet("dinleme", SIMDI - 8 * GUN, "b");
+    olayKaydet("belgesel", SIMDI, "film");
+    expect(haftaninEnCokDinleneni(SIMDI)).toEqual({ slug: "a", adet: 2 });
+  });
+
+  it("eşitlikte en son dinlenilen kazanır; dinleme yoksa null", () => {
+    olayKaydet("dinleme", SIMDI - 2000, "a");
+    olayKaydet("dinleme", SIMDI - 1000, "b");
+    expect(haftaninEnCokDinleneni(SIMDI)).toEqual({ slug: "b", adet: 1 });
+    expect(haftaninEnCokDinleneni(SIMDI, [])).toBeNull();
+  });
+
+  it("bildirim metni en çok dinleneni ekler", () => {
+    const metin = haftalikBildirimMetni({ dinleme: 3, belgesel: 0, olcum: 0, canli: 0, toplam: 3 }, "Mavi Balina");
+    expect(metin).toBe("Bu hafta 3 dinleme yaptınız. En çok dinlediğiniz: Mavi Balina.");
   });
 });

@@ -12,6 +12,7 @@ export type Komut =
   | { tur: "son-dinleme" }
   | { tur: "rastgele" }
   | { tur: "bugunun-canlisi" }
+  | { tur: "haftalik-ozet" }
   | { tur: "durdur" }
   | { tur: "anlasilmadi" };
 
@@ -54,6 +55,7 @@ export function komutAyrıştır(metin: string, canlilar: readonly KomutCanli[])
   if (t.includes("son dinledig")) return { tur: "son-dinleme" };
   if (t.includes("rastgele")) return { tur: "rastgele" };
   if (t.includes("bugunun canlisi")) return { tur: "bugunun-canlisi" };
+  if (t.includes("haftalik ozet")) return { tur: "haftalik-ozet" };
 
   let enIyiCanli: { slug: string; ad: string; uzunluk: number } | null = null;
   for (const c of canlilar) {

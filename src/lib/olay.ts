@@ -71,12 +71,31 @@ export function sonDinlemeSluglari(liste: readonly Olay[] = oku(), adet = 3): st
 }
 
 /** Haftalık özet bildirimi metni (sıfırsa davetkâr bir cümle). */
-export function haftalikBildirimMetni(ozet: HaftalikOzet): string {
+export function haftalikBildirimMetni(ozet: HaftalikOzet, enCokAdi?: string): string {
   if (ozet.toplam === 0) return "Bu hafta TınıOS sessizdi; bir canlı sesi açmaya ne dersiniz?";
   const parcalar: string[] = [];
   if (ozet.dinleme) parcalar.push(`${ozet.dinleme} dinleme`);
   if (ozet.belgesel) parcalar.push(`${ozet.belgesel} belgesel`);
   if (ozet.olcum) parcalar.push(`${ozet.olcum} ölçüm`);
   if (ozet.canli) parcalar.push(`${ozet.canli} yeni canlı`);
-  return `Bu hafta ${parcalar.join(", ")} yaptınız.`;
+  const enCok = enCokAdi ? ` En çok dinlediğiniz: ${enCokAdi}.` : "";
+  return `Bu hafta ${parcalar.join(", ")} yaptınız.${enCok}`;
+}
+
+/** Son 7 günde en çok dinlenen canlı (eşitlikte son dinlenilen kazanır). */
+export function haftaninEnCokDinleneni(simdi: number = Date.now(), liste: readonly Olay[] = oku()): { slug: string; adet: number } | null {
+  const baslangic = simdi - 7 * GUN;
+  const sayac = new Map<string, { adet: number; sonTs: number }>();
+  for (const o of liste) {
+    if (o.tur !== "dinleme" || !o.ref || o.ts < baslangic || o.ts > simdi) continue;
+    const onceki = sayac.get(o.ref);
+    sayac.set(o.ref, { adet: (onceki?.adet ?? 0) + 1, sonTs: Math.max(o.ts, onceki?.sonTs ?? 0) });
+  }
+  let enIyi: { slug: string; adet: number; sonTs: number } | null = null;
+  for (const [slug, v] of sayac) {
+    if (!enIyi || v.adet > enIyi.adet || (v.adet === enIyi.adet && v.sonTs > enIyi.sonTs)) {
+      enIyi = { slug, adet: v.adet, sonTs: v.sonTs };
+    }
+  }
+  return enIyi ? { slug: enIyi.slug, adet: enIyi.adet } : null;
 }
