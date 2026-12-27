@@ -35,9 +35,9 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - **Frekans haritası**: Arşiv'de "Frekans haritası" düğmesi, süzülmüş canlıları 7 Hz – 1,3 MHz cetvelinde bölge renkleriyle gösterir; noktaya tıklamak dosyayı açar.
 - **Radyo uyku zamanlayıcısı**: Frekans Radyosu'nda süre seçin; dolunca ton durur (pencere açıkken işler).
 - **Ölçümden duvar kağıdı (Dosyalar)**: kayıtlı bir ölçümün spektrum çubuklarını duvar kağıdınız yapabilirsiniz; sağ tık menüsünden de son dinlediğiniz canlıyı çalabilirsiniz.
-- **Koyu tema**: Ayarlar > Tema bölümünden açık/koyu seçebilirsiniz (seçim cihazda saklanır). Pencere ve paneller koyulaşır; Belgesel ve Radyo kendi koyu tasarımlarını korur, masaüstü kabuğu her temada koyudur.
+- **Koyu tema**: Ayarlar > Tema bölümünden açık/koyu seçebilirsiniz (seçim cihazda saklanır). Pencere ve paneller koyulaşır; Belgesel ve Radyo kendi koyu tasarımlarını korur, masaüstü kabuğu her temada koyudur. Giriş sayfası da aynı temayla açılır.
 - **YouTube ilerlemesi**: YouTube videolarında da kaldığınız yer saklanır, tekrar açtığınızda oradan devam eder ve kartında ilerleme çubuğu görünür (yalnızca tek videolarda; oynatma listelerinde süre bilgisi paylaşılmaz).
-- **Günün canlısı hatırlatması**: Ayarlar > Hatırlatma bölümünden açarsanız, izin vermeniz koşuluyla her gün bir kez günün canlısı için bildirim alırsınız; bildirime dokununca dosya açılıp sesi çalar.
+- **Günün canlısı hatırlatması**: Ayarlar > Hatırlatma bölümünden açarsanız, izin vermeniz koşuluyla her gün bir kez günün canlısı için bildirim alırsınız; bildirime dokununca dosya açılıp sesi çalar. Bildirimler servis işçisi üzerinden de gönderilir; pazar günleri haftalık özet bildirimi gelir.
 - **Sesli anlatım**: her canlı dosyası (arşiv ve dünya türü) özetini tarayıcının Türkçe ses senteziyle okuyabilir; anlatım yereldir.
 - **Dinleme istatistikleri**: hangi canlıyı kaç kez dinlediğiniz bu cihazda tutulur; Arşiv'de "En çok dinlediğim" sıralaması ve satır içi sayaç görünür, canlı sayfasında dinleme sayınız yazar.
 - **Ölçüm dışa aktarımı**: Dosyalarım > Ölçümler bölümünden kayıtlarınız CSV olarak indirilebilir.

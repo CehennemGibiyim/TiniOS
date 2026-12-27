@@ -52,3 +52,26 @@ self.addEventListener("fetch", (event) => {
     })(),
   );
 });
+
+/* Bildirime dokununca: açık sekme varsa odakla ve hedefe gez, yoksa yeni sekme aç. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const slug = event.notification.data?.slug;
+  const hedef = new URL(slug ? `/?canli=${encodeURIComponent(slug)}` : "/", self.location.href).href;
+  event.waitUntil(
+    (async () => {
+      const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const acik = all.find((c) => "focus" in c);
+      if (acik) {
+        await acik.focus();
+        try {
+          await acik.navigate(hedef);
+        } catch {
+          await self.clients.openWindow(hedef);
+        }
+      } else {
+        await self.clients.openWindow(hedef);
+      }
+    })(),
+  );
+});

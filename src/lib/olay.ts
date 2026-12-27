@@ -69,3 +69,14 @@ export function sonDinlemeSluglari(liste: readonly Olay[] = oku(), adet = 3): st
   }
   return out;
 }
+
+/** Haftalık özet bildirimi metni (sıfırsa davetkâr bir cümle). */
+export function haftalikBildirimMetni(ozet: HaftalikOzet): string {
+  if (ozet.toplam === 0) return "Bu hafta TınıOS sessizdi; bir canlı sesi açmaya ne dersiniz?";
+  const parcalar: string[] = [];
+  if (ozet.dinleme) parcalar.push(`${ozet.dinleme} dinleme`);
+  if (ozet.belgesel) parcalar.push(`${ozet.belgesel} belgesel`);
+  if (ozet.olcum) parcalar.push(`${ozet.olcum} ölçüm`);
+  if (ozet.canli) parcalar.push(`${ozet.canli} yeni canlı`);
+  return `Bu hafta ${parcalar.join(", ")} yaptınız.`;
+}

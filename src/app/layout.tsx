@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0b1a12" };
 
-const FLAGS = `try{var d=document.documentElement,s=JSON.parse(localStorage.getItem("tinios-ayar")||"{}");d.dataset.wall=s.wallpaper||"orman";if(s.calm)d.dataset.calm="1";if(s.boot===false||sessionStorage.getItem("tinios-acik"))d.dataset.booted="1"}catch(e){}`;
+const FLAGS = `try{var d=document.documentElement,s=JSON.parse(localStorage.getItem("tinios-ayar")||"{}");d.dataset.wall=s.wallpaper||"orman";if(s.calm)d.dataset.calm="1";if(s.tema==="koyu")d.dataset.tema="koyu";if(s.boot===false||sessionStorage.getItem("tinios-acik"))d.dataset.booted="1"}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
