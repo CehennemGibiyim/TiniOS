@@ -5,7 +5,7 @@ import { playOrganism, stop } from "@/lib/audio";
 import { apiFetch } from "@/lib/localApi";
 import { pencereDizilim } from "@/lib/diz";
 import { STATIK, bugunTarih, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
-import { haftalikBildirimMetni, haftalikOzet, olayKaydet, sonDinlemeSluglari } from "@/lib/olay";
+import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, olayKaydet, sonDinlemeSluglari } from "@/lib/olay";
 import { sonUygulamaKaydet } from "@/lib/son";
 import { AddForm } from "../apps/AddForm";
 import { Archive } from "../apps/Archive";
@@ -170,7 +170,9 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
       zamanlar.push(setTimeout(() => void gonder("TınıOS — Günün canlısı", `${o?.name ?? "Günün canlısı"} bugün sizi bekliyor. Dinlemek için bildirime dokunun.`, todaySlug, "tinios-gunun-canlisi"), 4000));
     }
     if (new Date().getDay() === 0 && kilit("tinios-haftalik-son")) {
-      zamanlar.push(setTimeout(() => void gonder("TınıOS — Haftalık özet", haftalikBildirimMetni(haftalikOzet()), undefined, "tinios-haftalik-ozet"), 7000));
+      const enCok = haftaninEnCokDinleneni();
+      const enCokAdi = enCok ? organisms.find((x) => x.slug === enCok.slug)?.name : undefined;
+      zamanlar.push(setTimeout(() => void gonder("TınıOS — Haftalık özet", haftalikBildirimMetni(haftalikOzet(), enCokAdi), undefined, "tinios-haftalik-ozet"), 7000));
     }
     return () => zamanlar.forEach(clearTimeout);
   }, [settings.hatirlatma, todaySlug, organisms, open]);

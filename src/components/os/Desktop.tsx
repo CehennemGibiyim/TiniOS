@@ -9,7 +9,7 @@ import { yolda } from "@/lib/mode";
 import { AppIcon, APPS, DESKTOP } from "./apps";
 import { useOs } from "./context";
 import { dinlemeSayaclari } from "@/lib/dinleme";
-import { haftalikOzet, sonDinlemeSluglari } from "@/lib/olay";
+import { haftalikOzet, haftaninEnCokDinleneni, sonDinlemeSluglari } from "@/lib/olay";
 import { dinlemeProfili } from "@/lib/profil";
 import { GOREVLER, gorevDurumu, sonrakiGorev, yolSnapshot } from "@/lib/yol";
 
@@ -104,7 +104,10 @@ function DinlemeProfiliKarti() {
 
 /** Son 7 gün özeti: kaydedilen olaylardan üretilir. */
 function HaftalikOzetKarti() {
+  const os = useOs();
   const ozet = haftalikOzet();
+  const enCok = haftaninEnCokDinleneni();
+  const enCokCanli = enCok ? os.organisms.find((o) => o.slug === enCok.slug) : undefined;
   const satirlar = (
     [
       ["dinleme", "Dinleme"],
@@ -123,6 +126,11 @@ function HaftalikOzetKarti() {
       ) : (
         <>
           <p className="mt-0.5 text-[18px] font-bold leading-tight">{count(ozet.toplam)} hareket</p>
+          {enCokCanli && enCok && (
+            <p className="mt-1.5 text-[12px] leading-snug text-white/75">
+              En çok dinlediğiniz: <span className="font-semibold text-white">{enCokCanli.name}</span> ({count(enCok.adet)} kez)
+            </p>
+          )}
           <p className="mt-2 flex flex-wrap gap-1.5">
             {satirlar.map(([k, ad]) => (
               <span key={k} className="rounded-full bg-white/10 px-2 py-0.5 text-[12px] font-semibold">

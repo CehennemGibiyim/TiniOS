@@ -42,6 +42,10 @@ describe("komutAyrıştır", () => {
     expect(komutAyrıştır("bugünün canlısını aç", canlilar)).toEqual({ tur: "bugunun-canlisi" });
   });
 
+  it("haftalık özet komutunu tanır", () => {
+    expect(komutAyrıştır("haftalık özetimi söyle", canlilar)).toEqual({ tur: "haftalik-ozet" });
+  });
+
   it("anlaşılmazsa anlasilmadi döner", () => {
     expect(komutAyrıştır("hava bugün nasıl", canlilar)).toEqual({ tur: "anlasilmadi" });
     expect(komutAyrıştır("", canlilar)).toEqual({ tur: "anlasilmadi" });

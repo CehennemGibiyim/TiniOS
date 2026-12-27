@@ -75,13 +75,13 @@ export function Archive() {
               <button
                 key={n.slug}
                 type="button"
-                title={`${o.name} — ${short(o)}`}
+                title={`${o.slug === os.todaySlug ? "Bugünün canlısı: " : ""}${o.name} — ${short(o)}`}
                 aria-label={`${o.name} (${short(o)}) dosyasını aç`}
                 onClick={() => onSelect(o)}
                 className="absolute grid size-6 -translate-x-1/2 place-items-center"
                 style={{ left: `${n.yuzde}%`, bottom: `${22 + (i % 3) * 24}px` }}
               >
-                <span className="size-2.5 rounded-full ring-2 ring-white/70" style={{ background: ZONES[zoneOf(o.peak)].color }} />
+                <span className={`${o.slug === os.todaySlug ? "size-3.5 animate-pulse ring-needle" : "size-2.5 ring-white/70"} rounded-full ring-2`} style={{ background: ZONES[zoneOf(o.peak)].color }} />
               </button>
             );
           })}
