@@ -356,6 +356,7 @@ function Card({ v, on, onPlay, onRemove, ilerlemeYuzdesiGoster = false }: { v: L
   const [broken, setBroken] = useState(false);
   const iler = v.kind === "video" ? ilerlemeOku(v.provider, v.id) : null;
   const yuzde = iler ? Math.round(iler.yuzde * 100) : 0;
+  const kalan = iler ? Math.max(0, Math.round(iler.sure - iler.sn)) : 0;
   return (
     <li className="relative min-w-0">
       <button type="button" onClick={onPlay} aria-current={on || undefined} className="group block w-full text-left">
@@ -370,7 +371,7 @@ function Card({ v, on, onPlay, onRemove, ilerlemeYuzdesiGoster = false }: { v: L
           {iler && <span className="absolute inset-x-0 bottom-0 h-1 bg-white/35"><span className="block h-full bg-[#e5484d]" style={{ width: `${yuzde}%` }} /></span>}
         </span>
         <span className="mt-2 line-clamp-2 block text-[14px] font-semibold leading-snug group-hover:underline">{v.title}</span>
-        {ilerlemeYuzdesiGoster && iler && <span className="mt-0.5 block truncate text-[12px] font-semibold text-white/85">%{yuzde} izlendi</span>}
+        {ilerlemeYuzdesiGoster && iler && <span className="mt-0.5 block truncate text-[12px] font-semibold text-white/85">%{yuzde} izlendi{kalan > 0 && ` · ${length(kalan)} kaldı`}</span>}
         <span className="mt-0.5 block truncate text-[12px] text-white/75">{v.channel}</span>
         <span className="block truncate text-[12px] text-white/75">{v.channel.startsWith(PROVIDERS[v.provider]) ? "" : `${PROVIDERS[v.provider]} · `}{LANGS[v.lang]}</span>
       </button>

@@ -2,13 +2,21 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { aralikIci, haritaKonumlari } from "@/lib/harita";
+import { aralikAyristir, aralikIci, aralikMetni, haritaKonumlari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
 import { useOs } from "../os/context";
 import { norm } from "./search";
 import { dinlemeSayaclari, dinlemeSayisi } from "@/lib/dinleme";
+
+function urlAraligi(): [number, number] | null {
+  try {
+    return aralikAyristir(new URLSearchParams(window.location.search).get("aralik"));
+  } catch {
+    return null;
+  }
+}
 
 export function Archive() {
   const os = useOs();
@@ -22,14 +30,16 @@ export function Archive() {
   const [zone, setZone] = useState<Zone | "">("");
   const [fav, setFav] = useState(false);
   const [sort, setSort] = useState<"frekans" | "isim" | "dinleme">("frekans");
-  const [harita, setHarita] = useState(false);
-  const [aralik, setAralik] = useState<[number, number] | null>(null);
+  const [baslangicAralik] = useState(urlAraligi);
+  const [harita, setHarita] = useState(baslangicAralik !== null);
+  const [aralik, setAralik] = useState<[number, number] | null>(baslangicAralik);
   const [secimPct, setSecimPct] = useState<[number, number] | null>(null);
   const surukleRef = useRef<{ x0: number; tasindi: boolean } | null>(null);
   const surukleBittiRef = useRef(false);
   const haritaRef = useRef<HTMLDivElement>(null);
   const [odakKaydir, setOdakKaydir] = useState(0);
   const [islenenOdak, setIslenenOdak] = useState(0);
+  const [vurgu, setVurgu] = useState<{ slug: string; n: number } | null>(null);
   const au = useAudio();
   const used = useMemo(() => GROUPS.filter((g) => organisms.some((o) => o.group === g)), [organisms]);
   const haritaListesi = organisms.filter((o) => (!q || norm(`${o.name} ${o.latin} ${o.habitat}`).includes(norm(q.trim()))) && (!group || o.group === group) && (!zone || zoneOf(o.peak) === zone) && (!fav || favs.includes(`o:${o.slug}`)));
@@ -52,6 +62,7 @@ export function Archive() {
       setAralik([Math.max(1, o.peak / 2), o.peak * 2]);
       setHarita(true);
       setOdakKaydir(haritaOdak.n);
+      setVurgu({ slug: o.slug, n: haritaOdak.n });
     }
   }
   useEffect(() => {
@@ -63,6 +74,37 @@ export function Archive() {
     }, 60);
     return () => clearTimeout(t);
   }, [odakKaydir, harita, haritaOdakTemizle]);
+  // Seçili aralığı adrese yaz: bağlantı paylaşılırsa aynı harita açılır.
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const metin = aralikMetni(aralik);
+      if (metin) params.set("aralik", metin);
+      else params.delete("aralik");
+      const qs = params.toString();
+      history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    } catch {}
+  }, [aralik, selSlug]);
+  // Odak halkası geçici: birkaç saniye sonra kendiliğinden kalkar.
+  useEffect(() => {
+    if (!vurgu) return;
+    const t = setTimeout(() => setVurgu(null), 2600);
+    return () => clearTimeout(t);
+  }, [vurgu]);
+  const baglantiyiKopyala = async () => {
+    const params = new URLSearchParams(window.location.search);
+    const metin = aralikMetni(aralik);
+    if (metin) params.set("aralik", metin);
+    else params.delete("aralik");
+    const qs = params.toString();
+    const url = `${window.location.origin}${window.location.pathname}${qs ? `?${qs}` : ""}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      os.say("Harita aralığı bağlantısı kopyalandı.");
+    } catch {
+      os.say(url);
+    }
+  };
   const pctBas = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
@@ -124,9 +166,12 @@ export function Archive() {
           </label>
           <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>Frekans haritası</button>
           {aralik && (
-            <button type="button" onClick={() => setAralik(null)} aria-label="Frekans aralığını temizle" className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
-              {fmt(aralik[0])} – {fmt(aralik[1])} ×
-            </button>
+            <>
+              <button type="button" onClick={() => setAralik(null)} aria-label="Frekans aralığını temizle" className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
+                {fmt(aralik[0])} – {fmt(aralik[1])} ×
+              </button>
+              <button type="button" onClick={() => void baglantiyiKopyala()} className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line">Bağlantıyı kopyala</button>
+            </>
           )}
         </div>
       </div>
@@ -151,6 +196,7 @@ export function Archive() {
           {haritaKonumlari(haritaListesi).map((n, i) => {
             const o = haritaListesi.find((x) => x.slug === n.slug)!;
             const disarida = !!aralik && !aralikIci(o.peak, aralik);
+            const vurgulu = vurgu?.slug === o.slug;
             return (
               <button
                 key={n.slug}
@@ -161,6 +207,7 @@ export function Archive() {
                 className={`absolute grid size-6 -translate-x-1/2 place-items-center ${disarida ? "opacity-25 saturate-0" : ""}`}
                 style={{ left: `${n.yuzde}%`, bottom: `${22 + (i % 3) * 24}px` }}
               >
+                {vurgulu && <span className="absolute size-6 animate-ping rounded-full border-2 border-needle/70" aria-hidden="true" />}
                 <span className={`${o.slug === os.todaySlug ? "size-3.5 animate-pulse ring-needle" : "size-2.5 ring-white/70"} rounded-full ring-2`} style={{ background: ZONES[zoneOf(o.peak)].color }} />
               </button>
             );
