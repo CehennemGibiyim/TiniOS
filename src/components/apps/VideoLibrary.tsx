@@ -195,7 +195,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
 
   const chip = (on: boolean) => `whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold ${on ? "bg-white text-ink" : "bg-white/10 hover:bg-white/20"}`;
   const grid = "grid grid-cols-2 gap-x-3 gap-y-5 @2xl:grid-cols-3 @4xl:grid-cols-4";
-  const cards = (list: LibraryVideo[]) => list.map((v) => <Card key={keyOf(v)} v={v} on={!!playing && keyOf(playing) === keyOf(v)} onPlay={() => play(v)} onRemove={v.own ? () => void remove(v) : undefined} />);
+  const cards = (list: LibraryVideo[], ilerlemeYuzdesiGoster = false) => list.map((v) => <Card key={keyOf(v)} v={v} on={!!playing && keyOf(playing) === keyOf(v)} onPlay={() => play(v)} onRemove={v.own ? () => void remove(v) : undefined} ilerlemeYuzdesiGoster={ilerlemeYuzdesiGoster} />);
   const sp = species?.q === query ? species : null;
   // Son izlenenler: kayıt sırasının tersi, kütüphanede hâlâ duranlar (playing yenilenince tazelenir)
   const sonIzlenenler = useMemo(() => {
@@ -298,7 +298,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-[19px] font-bold">Son izlediklerin</h2>
               </div>
-              <ul className={`mt-2 flex snap-x gap-3 overflow-x-auto pb-2 *:w-[190px] *:shrink-0 *:snap-start @3xl:*:w-[230px]`}>{cards(sonIzlenenler)}</ul>
+              <ul className={`mt-2 flex snap-x gap-3 overflow-x-auto pb-2 *:w-[190px] *:shrink-0 *:snap-start @3xl:*:w-[230px]`}>{cards(sonIzlenenler, true)}</ul>
             </section>
           )}
           {classId ? (
@@ -352,8 +352,10 @@ function Outside({ query, sources }: { query: string; sources: SourceState[] }) 
   );
 }
 
-function Card({ v, on, onPlay, onRemove }: { v: LibraryVideo; on: boolean; onPlay: () => void; onRemove?: () => void }) {
+function Card({ v, on, onPlay, onRemove, ilerlemeYuzdesiGoster = false }: { v: LibraryVideo; on: boolean; onPlay: () => void; onRemove?: () => void; ilerlemeYuzdesiGoster?: boolean }) {
   const [broken, setBroken] = useState(false);
+  const iler = v.kind === "video" ? ilerlemeOku(v.provider, v.id) : null;
+  const yuzde = iler ? Math.round(iler.yuzde * 100) : 0;
   return (
     <li className="relative min-w-0">
       <button type="button" onClick={onPlay} aria-current={on || undefined} className="group block w-full text-left">
@@ -365,9 +367,10 @@ function Card({ v, on, onPlay, onRemove }: { v: LibraryVideo; on: boolean; onPla
           <span className="absolute inset-0 grid place-items-center"><span className="grid size-11 place-items-center rounded-full bg-black/65 group-hover:bg-needle"><Icon name="play" size={18} fill /></span></span>
           {(v.duration || v.kind === "playlist") && <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">{v.kind === "playlist" ? "Oynatma listesi" : length(v.duration!)}</span>}
           {izlendiMi(v.provider, v.id) && <span className="absolute left-1.5 top-1.5 rounded bg-[#1d7a4d] px-1.5 py-0.5 text-[11px] font-semibold text-white">İzlendi</span>}
-          {ilerlemeOku(v.provider, v.id) && <span className="absolute inset-x-0 bottom-0 h-1 bg-white/35"><span className="block h-full bg-[#e5484d]" style={{ width: `${Math.round(ilerlemeOku(v.provider, v.id)!.yuzde * 100)}%` }} /></span>}
+          {iler && <span className="absolute inset-x-0 bottom-0 h-1 bg-white/35"><span className="block h-full bg-[#e5484d]" style={{ width: `${yuzde}%` }} /></span>}
         </span>
         <span className="mt-2 line-clamp-2 block text-[14px] font-semibold leading-snug group-hover:underline">{v.title}</span>
+        {ilerlemeYuzdesiGoster && iler && <span className="mt-0.5 block truncate text-[12px] font-semibold text-white/85">%{yuzde} izlendi</span>}
         <span className="mt-0.5 block truncate text-[12px] text-white/75">{v.channel}</span>
         <span className="block truncate text-[12px] text-white/75">{v.channel.startsWith(PROVIDERS[v.provider]) ? "" : `${PROVIDERS[v.provider]} · `}{LANGS[v.lang]}</span>
       </button>

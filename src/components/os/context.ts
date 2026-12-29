@@ -19,6 +19,7 @@ export type Os = {
   measurements: Measurement[];
   selection: Selection;
   docTarget: DocTarget;
+  haritaOdak: { slug: string; n: number } | null;
   stats: Stats | null;
   statsError: string | null;
   loadStats: () => void;
@@ -30,6 +31,8 @@ export type Os = {
   close: (app: AppId) => void;
   show: (sel: Selection, opts?: { sound?: boolean; stay?: boolean }) => void;
   openDocumentary: (target: DocTarget) => void;
+  haritadaGoster: (slug: string) => void;
+  haritaOdakTemizle: () => void;
   toggleFavorite: (f: Favorite) => void;
   addNote: (ref: string, label: string, body: string) => Promise<void>;
   deleteNote: (id: number) => void;

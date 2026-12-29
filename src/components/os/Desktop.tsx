@@ -235,6 +235,9 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
               <span className="block px-4 pt-3 text-[12px] text-white/80">Bugünün canlısı</span>
               <span className="block px-4 text-[18px] font-bold leading-tight">{today.name}</span>
             </button>
+            <div className="px-4 pt-1">
+              <button type="button" aria-label={`${today.name} canlısını haritada göster`} onClick={() => os.haritadaGoster(today.slug)} className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold hover:bg-white/20">Haritada göster</button>
+            </div>
             <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-1">
               <span className="text-[24px] font-bold tabular-nums" style={{ color: ZONES[zoneOf(today.peak)].light }}>{short(today)}</span>
               <button type="button" aria-label={playing ? "Sesi durdur" : `${today.name} sesini çal`} onClick={() => (playing ? stop() : playOrganism(today))} className="grid size-11 place-items-center rounded-full bg-needle">
