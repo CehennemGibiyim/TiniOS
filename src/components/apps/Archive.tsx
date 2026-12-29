@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { aralikAyristir, aralikDaralt, aralikGenislet, aralikIci, aralikMetni, haritaKonumlari } from "@/lib/harita";
+import { aralikAyristir, aralikDaralt, aralikGenislet, aralikIci, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -15,6 +15,23 @@ function urlAraligi(): [number, number] | null {
     return aralikAyristir(new URLSearchParams(window.location.search).get("aralik"));
   } catch {
     return null;
+  }
+}
+
+function urlAra(): string {
+  try {
+    return new URLSearchParams(window.location.search).get("ara")?.trim().slice(0, 100) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function urlGrup(): string {
+  try {
+    const v = new URLSearchParams(window.location.search).get("grup") ?? "";
+    return (GROUPS as readonly string[]).includes(v) ? v : "";
+  } catch {
+    return "";
   }
 }
 
@@ -34,8 +51,10 @@ export function Archive() {
   const selSlug = os.selection.kind === "arsiv" ? os.selection.slug : null;
   const onSelect = (o: Organism) => os.show({ kind: "arsiv", slug: o.slug });
   const onAdd = () => os.open("ekle");
-  const [q, setQ] = useState("");
-  const [group, setGroup] = useState("");
+  const [baslangicAra] = useState(urlAra);
+  const [q, setQ] = useState(baslangicAra);
+  const [baslangicGrup] = useState(urlGrup);
+  const [group, setGroup] = useState(baslangicGrup);
   const [baslangicBant] = useState(urlBant);
   const [zone, setZone] = useState<Zone | "">(baslangicBant);
   const [fav, setFav] = useState(false);
@@ -50,6 +69,7 @@ export function Archive() {
   const [odakKaydir, setOdakKaydir] = useState(0);
   const [islenenOdak, setIslenenOdak] = useState(0);
   const [vurgu, setVurgu] = useState<{ slug: string; n: number } | null>(null);
+  const [satirVurgu, setSatirVurgu] = useState<{ slug: string; n: number } | null>(null);
   const au = useAudio();
   const used = useMemo(() => GROUPS.filter((g) => organisms.some((o) => o.group === g)), [organisms]);
   const haritaListesi = organisms.filter((o) => (!q || norm(`${o.name} ${o.latin} ${o.habitat}`).includes(norm(q.trim()))) && (!group || o.group === group) && (!zone || zoneOf(o.peak) === zone) && (!fav || favs.includes(`o:${o.slug}`)));
@@ -84,7 +104,7 @@ export function Archive() {
     }, 60);
     return () => clearTimeout(t);
   }, [odakKaydir, harita, haritaOdakTemizle]);
-  // Seçili aralığı adrese yaz: bağlantı paylaşılırsa aynı harita açılır.
+  // Arşiv süzgeçlerini adrese yaz: bağlantı paylaşılırsa aynı görünüm açılır.
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -93,16 +113,30 @@ export function Archive() {
       else params.delete("aralik");
       if (zone) params.set("bant", zone);
       else params.delete("bant");
+      if (group) params.set("grup", group);
+      else params.delete("grup");
+      const ara = q.trim();
+      if (ara) params.set("ara", ara.slice(0, 100));
+      else params.delete("ara");
       const qs = params.toString();
       history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
     } catch {}
-  }, [aralik, selSlug, zone]);
-  // Odak halkası geçici: birkaç saniye sonra kendiliğinden kalkar.
+  }, [aralik, selSlug, zone, group, q]);
+  // Odak halkası geçici: bitince liste satırına kısa bir vurgu devreder.
   useEffect(() => {
     if (!vurgu) return;
-    const t = setTimeout(() => setVurgu(null), 2600);
+    const biten = vurgu;
+    const t = setTimeout(() => {
+      setVurgu(null);
+      setSatirVurgu(biten);
+    }, 2600);
     return () => clearTimeout(t);
   }, [vurgu]);
+  useEffect(() => {
+    if (!satirVurgu) return;
+    const t = setTimeout(() => setSatirVurgu(null), 1800);
+    return () => clearTimeout(t);
+  }, [satirVurgu]);
   const baglantiyiKopyala = async () => {
     const params = new URLSearchParams(window.location.search);
     const metin = aralikMetni(aralik);
@@ -110,6 +144,11 @@ export function Archive() {
     else params.delete("aralik");
     if (zone) params.set("bant", zone);
     else params.delete("bant");
+    if (group) params.set("grup", group);
+    else params.delete("grup");
+    const ara = q.trim();
+    if (ara) params.set("ara", ara.slice(0, 100));
+    else params.delete("ara");
     const qs = params.toString();
     const url = `${window.location.origin}${window.location.pathname}${qs ? `?${qs}` : ""}`;
     try {
@@ -153,6 +192,8 @@ export function Archive() {
   const filtered = q || group || zone || fav || aralik || sort !== "frekans";
   const aralikTam = !!aralik && aralik[0] <= F_MIN && aralik[1] >= F_MAX;
   const aralikNokta = !!aralik && aralik[0] >= aralik[1];
+  const aralikSolTam = !!aralik && aralik[0] <= F_MIN;
+  const aralikSagTam = !!aralik && aralik[1] >= F_MAX;
 
   return (
     <div className="flex min-h-full flex-col">
@@ -188,9 +229,13 @@ export function Archive() {
               </button>
               <button type="button" disabled={aralikNokta} onClick={() => setAralik(aralikDaralt(aralik))} aria-label="Frekans aralığını daralt" className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50">Daralt</button>
               <button type="button" disabled={aralikTam} onClick={() => setAralik(aralikGenislet(aralik))} aria-label="Frekans aralığını genişlet" className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50">Genişlet</button>
+              <button type="button" disabled={aralikSolTam} onClick={() => setAralik(aralikSoluGenislet(aralik))} aria-label="Frekans aralığının sol kenarını genişlet" className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50">Solu genişlet</button>
+              <button type="button" disabled={aralikNokta} onClick={() => setAralik(aralikSoluDaralt(aralik))} aria-label="Frekans aralığının sol kenarını daralt" className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50">Solu daralt</button>
+              <button type="button" disabled={aralikNokta} onClick={() => setAralik(aralikSagiDaralt(aralik))} aria-label="Frekans aralığının sağ kenarını daralt" className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50">Sağı daralt</button>
+              <button type="button" disabled={aralikSagTam} onClick={() => setAralik(aralikSagiGenislet(aralik))} aria-label="Frekans aralığının sağ kenarını genişlet" className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50">Sağı genişlet</button>
             </>
           )}
-          {(aralik || zone) && (
+          {(aralik || zone || group || q.trim()) && (
             <button type="button" onClick={() => void baglantiyiKopyala()} className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line">Bağlantıyı kopyala</button>
           )}
         </div>
@@ -241,8 +286,9 @@ export function Archive() {
         <ul className="grid flex-1 content-start gap-x-2 p-1.5 @xl:grid-cols-2 @4xl:grid-cols-3">
           {sirali.map((o) => {
             const on = !!au.key?.endsWith(`:${o.slug}`);
+            const satirVurgulu = satirVurgu?.slug === o.slug;
             return (
-              <li key={o.id} className={`flex items-center rounded-lg ${o.slug === selSlug ? "bg-wash" : "hover:bg-wash"}`}>
+              <li key={o.id} className={`flex items-center rounded-lg ${satirVurgulu ? "bg-needle/15 ring-1 ring-inset ring-needle/50" : o.slug === selSlug ? "bg-wash" : "hover:bg-wash"}`}>
                 <button type="button" onClick={() => onSelect(o)} aria-current={o.slug === selSlug || undefined} className="flex min-w-0 flex-1 items-center gap-3 p-1.5 text-left">
                   <Thumb src={o.thumb} name={o.name} size={44} hz={o.peak} />
                   <span className="min-w-0 flex-1">
