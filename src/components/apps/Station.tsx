@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { measure, type Measure } from "@/lib/analyse";
 import { spektrumNoktalari } from "@/lib/cizim";
+import { olayKaydet } from "@/lib/olay";
 import { ozelDuvarYaz, taslakCanliYaz } from "@/lib/mode";
 import { decode, playBuffer, stop, useAudio } from "@/lib/audio";
 import { fmt, hzParts, stretch, ZONES, zoneOf } from "@/lib/freq";
@@ -241,7 +242,7 @@ export function Station() {
               suanki={result.spectrum}
               olcumler={os.measurements}
               secili={karsId}
-              onSec={setKarsId}
+              onSec={(id) => { setKarsId(id); if (id) olayKaydet("karsilastirma"); }}
             />
           )}
         </section>

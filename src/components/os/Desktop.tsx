@@ -114,6 +114,7 @@ function HaftalikOzetKarti() {
       ["belgesel", "Belgesel"],
       ["olcum", "Ölçüm"],
       ["canli", "Yeni canlı"],
+      ["karsilastirma", "Karşılaştırma"],
     ] as const
   ).filter(([k]) => ozet[k] > 0);
   return (

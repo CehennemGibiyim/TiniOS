@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
 import { dinlemeKaydet } from "./dinleme";
-import { haftaninEnCokDinleneni, haftalikBildirimMetni, haftalikOzet, olayKaydet, sonDinlemeSluglari } from "./olay";
+import { haftaninEnCokDinleneni, haftalikBildirimMetni, haftalikOzet, olayKaydet, olaySayisi, sonDinlemeSluglari } from "./olay";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -26,7 +26,7 @@ describe("olay günlüğü ve haftalık özet", () => {
     olayKaydet("olcum", SIMDI - 7 * GUN - 1); // sınır dışı
     olayKaydet("canli", SIMDI + 1000); // gelecek: özet dışı
     const ozet = haftalikOzet(SIMDI);
-    expect(ozet).toEqual({ dinleme: 2, belgesel: 1, olcum: 0, canli: 0, toplam: 3 });
+    expect(ozet).toEqual({ dinleme: 2, belgesel: 1, olcum: 0, canli: 0, karsilastirma: 0, toplam: 3 });
   });
 
   it("35 günden eski olayları bir sonraki kayıtta budar", () => {
@@ -80,8 +80,8 @@ describe("son dinlenenler", () => {
 
 describe("haftalikBildirimMetni", () => {
   it("dolu özette türleri sayar, boş özette davet eder", () => {
-    expect(haftalikBildirimMetni({ dinleme: 3, belgesel: 1, olcum: 0, canli: 2, toplam: 6 })).toBe("Bu hafta 3 dinleme, 1 belgesel, 2 yeni canlı yaptınız.");
-    expect(haftalikBildirimMetni({ dinleme: 0, belgesel: 0, olcum: 0, canli: 0, toplam: 0 })).toContain("sessizdi");
+    expect(haftalikBildirimMetni({ dinleme: 3, belgesel: 1, olcum: 0, canli: 2, karsilastirma: 0, toplam: 6 })).toBe("Bu hafta 3 dinleme, 1 belgesel, 2 yeni canlı yaptınız.");
+    expect(haftalikBildirimMetni({ dinleme: 0, belgesel: 0, olcum: 0, canli: 0, karsilastirma: 0, toplam: 0 })).toContain("sessizdi");
   });
 });
 
@@ -103,7 +103,17 @@ describe("haftaninEnCokDinleneni", () => {
   });
 
   it("bildirim metni en çok dinleneni ekler", () => {
-    const metin = haftalikBildirimMetni({ dinleme: 3, belgesel: 0, olcum: 0, canli: 0, toplam: 3 }, "Mavi Balina");
-    expect(metin).toBe("Bu hafta 3 dinleme yaptınız. En çok dinlediğiniz: Mavi Balina.");
+    const metin = haftalikBildirimMetni({ dinleme: 3, belgesel: 0, olcum: 0, canli: 0, karsilastirma: 1, toplam: 4 }, "Mavi Balina");
+    expect(metin).toBe("Bu hafta 3 dinleme, 1 karşılaştırma yaptınız. En çok dinlediğiniz: Mavi Balina.");
+  });
+});
+
+describe("olaySayisi", () => {
+  it("tür başına toplam olay sayar", () => {
+    olayKaydet("karsilastirma", SIMDI);
+    olayKaydet("karsilastirma", SIMDI);
+    olayKaydet("dinleme", SIMDI, "a");
+    expect(olaySayisi("karsilastirma")).toBe(2);
+    expect(olaySayisi("olcum")).toBe(0);
   });
 });

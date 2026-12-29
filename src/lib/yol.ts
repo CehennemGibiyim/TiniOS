@@ -3,6 +3,7 @@ import { acilanRozetler, puanOku } from "./avci";
 import { dinlemeSayaclari } from "./dinleme";
 import { izlemeCesitSayisi } from "./izleme";
 import { yerelAnahtar, yerelOku } from "./mode";
+import { olaySayisi } from "./olay";
 import { dinlemeProfili } from "./profil";
 
 /**
@@ -21,6 +22,7 @@ export type YolSnapshot = {
   rozet: number;
   belgesel: number;
   atlas: number;
+  karsilastirma: number;
   /** Dinlenilen farklı frekans bölgesi sayısı (0-3) */
   bolgeCesit: number;
 };
@@ -33,6 +35,7 @@ export const GOREVLER: Gorev[] = [
   { id: "ilk-not", ad: "İlk Not", aciklama: "Bir canlıya not yaz", kosul: (s) => s.not >= 1 },
   { id: "ilk-olcum", ad: "İlk Ölçüm", aciklama: "Dinleme İstasyonu'nda ölçüm kaydet", kosul: (s) => s.olcum >= 1 },
   { id: "ilk-atlas", ad: "İlk Atlas Ölçümü", aciklama: "Frekans Atlası'na kendi ölçümünü ekle", kosul: (s) => s.atlas >= 1 },
+  { id: "ilk-karsilastirma", ad: "İlk Karşılaştırma", aciklama: "İstasyon'da ölçümünü kayıtlı bir ölçümle karşılaştır", kosul: (s) => s.karsilastirma >= 1 },
   { id: "kesif-5", ad: "Beş Farklı Ses", aciklama: "5 farklı canlı dinle", kosul: (s) => s.dinlenenCesit >= 5 },
   { id: "uc-bolge", ad: "Üç Bölgeyi de Duy", aciklama: "İnfrases, duyulabilir ve ultrases bölgelerinden birer canlı dinle", kosul: (s) => s.bolgeCesit >= 3 },
   { id: "ilk-belgesel", ad: "İlk Gösterim", aciklama: "Bir belgesel aç", kosul: (s) => s.belgesel >= 1 },
@@ -67,6 +70,7 @@ export function yolSnapshot(sayimlar: { favori: number; not: number; olcum: numb
     rozet: acilanRozetler(puan).length,
     belgesel: izlemeCesitSayisi(),
     atlas: atlasSayisi(),
+    karsilastirma: olaySayisi("karsilastirma"),
     bolgeCesit: (["infra", "ses", "ultra"] as const).filter((z) => profil.bolgeler[z] > 0).length,
   };
 }
