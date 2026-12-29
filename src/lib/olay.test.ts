@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
 import { dinlemeKaydet } from "./dinleme";
-import { haftaninEnCokDinleneni, haftalikBildirimMetni, haftalikOzet, olayKaydet, olaySayisi, sonDinlemeSluglari } from "./olay";
+import { haftaninEnCokDinleneni, haftaninEnCokIzleneni, haftalikBildirimMetni, haftalikOzet, olayKaydet, olaySayisi, sonDinlemeSluglari } from "./olay";
+import { izlemeKaydet } from "./izleme";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -115,5 +116,20 @@ describe("olaySayisi", () => {
     olayKaydet("dinleme", SIMDI, "a");
     expect(olaySayisi("karsilastirma")).toBe(2);
     expect(olaySayisi("olcum")).toBe(0);
+  });
+});
+
+describe("haftaninEnCokIzleneni", () => {
+  it("izlemeKaydet anahtarla kaydeder; en çok açılanı bulur", () => {
+    izlemeKaydet("youtube", "film1");
+    izlemeKaydet("youtube", "film1");
+    izlemeKaydet("archive", "film2");
+    expect(haftaninEnCokIzleneni()).toEqual({ anahtar: "youtube:film1", adet: 2 });
+    const metin = haftalikBildirimMetni({ dinleme: 1, belgesel: 3, olcum: 0, canli: 0, karsilastirma: 0, toplam: 4 }, undefined, "Derin Denizler");
+    expect(metin).toContain("En çok izlediğiniz belgesel: Derin Denizler.");
+  });
+
+  it("izleme yoksa null döner", () => {
+    expect(haftaninEnCokIzleneni()).toBeNull();
   });
 });

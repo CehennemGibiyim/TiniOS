@@ -71,7 +71,7 @@ export function sonDinlemeSluglari(liste: readonly Olay[] = oku(), adet = 3): st
 }
 
 /** Haftalık özet bildirimi metni (sıfırsa davetkâr bir cümle). */
-export function haftalikBildirimMetni(ozet: HaftalikOzet, enCokAdi?: string): string {
+export function haftalikBildirimMetni(ozet: HaftalikOzet, enCokAdi?: string, enCokBelgeselAdi?: string): string {
   if (ozet.toplam === 0) return "Bu hafta TınıOS sessizdi; bir canlı sesi açmaya ne dersiniz?";
   const parcalar: string[] = [];
   if (ozet.dinleme) parcalar.push(`${ozet.dinleme} dinleme`);
@@ -80,7 +80,8 @@ export function haftalikBildirimMetni(ozet: HaftalikOzet, enCokAdi?: string): st
   if (ozet.canli) parcalar.push(`${ozet.canli} yeni canlı`);
   if (ozet.karsilastirma) parcalar.push(`${ozet.karsilastirma} karşılaştırma`);
   const enCok = enCokAdi ? ` En çok dinlediğiniz: ${enCokAdi}.` : "";
-  return `Bu hafta ${parcalar.join(", ")} yaptınız.${enCok}`;
+  const enCokBelgesel = enCokBelgeselAdi ? ` En çok izlediğiniz belgesel: ${enCokBelgeselAdi}.` : "";
+  return `Bu hafta ${parcalar.join(", ")} yaptınız.${enCok}${enCokBelgesel}`;
 }
 
 /** Son 7 günde en çok dinlenen canlı (eşitlikte son dinlenilen kazanır). */
@@ -104,4 +105,22 @@ export function haftaninEnCokDinleneni(simdi: number = Date.now(), liste: readon
 /** Belirli türdeki tüm olayların sayısı (keşif yolu sayaçları için). */
 export function olaySayisi(tur: OlayTur, liste: readonly Olay[] = oku()): number {
   return liste.filter((o) => o.tur === tur).length;
+}
+
+/** Son 7 günde en çok açılan belgesel (anahtar: "provider:id"). */
+export function haftaninEnCokIzleneni(simdi: number = Date.now(), liste: readonly Olay[] = oku()): { anahtar: string; adet: number } | null {
+  const baslangic = simdi - 7 * GUN;
+  const sayac = new Map<string, { adet: number; sonTs: number }>();
+  for (const o of liste) {
+    if (o.tur !== "belgesel" || !o.ref || o.ts < baslangic || o.ts > simdi) continue;
+    const onceki = sayac.get(o.ref);
+    sayac.set(o.ref, { adet: (onceki?.adet ?? 0) + 1, sonTs: Math.max(o.ts, onceki?.sonTs ?? 0) });
+  }
+  let enIyi: { anahtar: string; adet: number; sonTs: number } | null = null;
+  for (const [anahtar, v] of sayac) {
+    if (!enIyi || v.adet > enIyi.adet || (v.adet === enIyi.adet && v.sonTs > enIyi.sonTs)) {
+      enIyi = { anahtar, adet: v.adet, sonTs: v.sonTs };
+    }
+  }
+  return enIyi ? { anahtar: enIyi.anahtar, adet: enIyi.adet } : null;
 }

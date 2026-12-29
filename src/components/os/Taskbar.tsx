@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { setVolume, stop, useAudio } from "@/lib/audio";
 import { komutAyrıştır } from "@/lib/komut";
-import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, sonDinlemeSluglari } from "@/lib/olay";
+import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, haftaninEnCokIzleneni, sonDinlemeSluglari } from "@/lib/olay";
 import { yolda } from "@/lib/mode";
 import { fmt } from "@/lib/freq";
 import { Icon } from "../bits";
@@ -193,21 +193,31 @@ function SesliKomut() {
           os.say(`“${metin}” — Bugünün canlısı: ${o.name}.`);
         } else os.say("Bugünün canlısı bulunamadı.");
       } else if (k.tur === "haftalik-ozet") {
-        const enCok = haftaninEnCokDinleneni();
-        const enCokAdi = enCok ? os.organisms.find((x) => x.slug === enCok.slug)?.name : undefined;
-        const metin2 = haftalikBildirimMetni(haftalikOzet(), enCokAdi);
-        try {
-          if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(metin2);
-            u.lang = "tr-TR";
-            u.rate = 0.95;
-            window.speechSynthesis.speak(u);
+        void (async () => {
+          const enCok = haftaninEnCokDinleneni();
+          const enCokAdi = enCok ? os.organisms.find((x) => x.slug === enCok.slug)?.name : undefined;
+          const enCokBelgesel = haftaninEnCokIzleneni();
+          let belgeselAdi: string | undefined;
+          if (enCokBelgesel) {
+            try {
+              const vids = await os.api<{ provider: string; id: string; title: string }[]>("/api/video");
+              belgeselAdi = vids.find((v) => `${v.provider}:${v.id}` === enCokBelgesel.anahtar)?.title;
+            } catch {}
           }
-          os.say(metin2);
-        } catch {
-          os.say(metin2);
-        }
+          const metin2 = haftalikBildirimMetni(haftalikOzet(), enCokAdi, belgeselAdi);
+          try {
+            if ("speechSynthesis" in window) {
+              window.speechSynthesis.cancel();
+              const u = new SpeechSynthesisUtterance(metin2);
+              u.lang = "tr-TR";
+              u.rate = 0.95;
+              window.speechSynthesis.speak(u);
+            }
+            os.say(metin2);
+          } catch {
+            os.say(metin2);
+          }
+        })();
       } else if (k.tur === "belgesel") {
         os.open("belgesel");
         os.say(`“${metin}” — Belgesel açılıyor.`);
