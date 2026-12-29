@@ -4,6 +4,11 @@ import { toPos } from "./freq";
 
 export type HaritaNoktasi = { slug: string; yuzde: number };
 
+/** Zirve, seçili frekans aralığındaysa (ya da aralık yoksa) true. */
+export function aralikIci(peak: number, aralik: readonly [number, number] | null): boolean {
+  return !aralik || (peak >= aralik[0] && peak <= aralik[1]);
+}
+
 export function haritaKonumlari(canlilar: readonly { slug: string; peak: number }[]): HaritaNoktasi[] {
   return canlilar
     .filter((o) => Number.isFinite(o.peak) && o.peak > 0)

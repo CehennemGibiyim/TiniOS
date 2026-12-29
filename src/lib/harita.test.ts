@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { haritaKonumlari } from "./harita";
+import { aralikIci, haritaKonumlari } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -17,5 +17,16 @@ describe("haritaKonumlari", () => {
 
   it("geçersiz zirveleri atlar", () => {
     expect(haritaKonumlari([{ slug: "x", peak: 0 }, { slug: "y", peak: Number.NaN }])).toEqual([]);
+  });
+});
+
+describe("aralikIci", () => {
+  it("aralık sınırlarını kapsar, yoksa her şeyi geçirir", () => {
+    expect(aralikIci(100, null)).toBe(true);
+    expect(aralikIci(100, [50, 150])).toBe(true);
+    expect(aralikIci(50, [50, 150])).toBe(true);
+    expect(aralikIci(150, [50, 150])).toBe(true);
+    expect(aralikIci(49, [50, 150])).toBe(false);
+    expect(aralikIci(151, [50, 150])).toBe(false);
   });
 });

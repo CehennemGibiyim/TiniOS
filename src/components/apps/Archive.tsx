@@ -1,8 +1,8 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
-import { short, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { haritaKonumlari } from "@/lib/harita";
+import { fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
+import { aralikIci, haritaKonumlari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -23,14 +23,49 @@ export function Archive() {
   const [fav, setFav] = useState(false);
   const [sort, setSort] = useState<"frekans" | "isim" | "dinleme">("frekans");
   const [harita, setHarita] = useState(false);
+  const [aralik, setAralik] = useState<[number, number] | null>(null);
+  const [secimPct, setSecimPct] = useState<[number, number] | null>(null);
+  const surukleRef = useRef<{ x0: number; tasindi: boolean } | null>(null);
+  const surukleBittiRef = useRef(false);
   const au = useAudio();
   const used = useMemo(() => GROUPS.filter((g) => organisms.some((o) => o.group === g)), [organisms]);
-  const list = organisms.filter((o) => (!q || norm(`${o.name} ${o.latin} ${o.habitat}`).includes(norm(q.trim()))) && (!group || o.group === group) && (!zone || zoneOf(o.peak) === zone) && (!fav || favs.includes(`o:${o.slug}`)));
+  const list = organisms.filter((o) => (!q || norm(`${o.name} ${o.latin} ${o.habitat}`).includes(norm(q.trim()))) && (!group || o.group === group) && (!zone || zoneOf(o.peak) === zone) && (!fav || favs.includes(`o:${o.slug}`)) && aralikIci(o.peak, aralik));
   const sirali = sort === "frekans" ? list : [...list].sort((a, b) =>
     sort === "isim" ? a.name.localeCompare(b.name, "tr") : dinlemeSayisi(b.slug) - dinlemeSayisi(a.slug) || a.peak - b.peak,
   );
   const dinlemeler = useMemo(() => dinlemeSayaclari(), [au.key]);
-  const filtered = q || group || zone || fav || sort !== "frekans";
+  const pctBas = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  };
+  const surukleBas = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const p = pctBas(e);
+    surukleRef.current = { x0: p, tasindi: false };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {}
+    setSecimPct([p * 100, p * 100]);
+  };
+  const surukleDevam = (e: PointerEvent<HTMLDivElement>) => {
+    const d = surukleRef.current;
+    if (!d) return;
+    const p = pctBas(e);
+    if (Math.abs(p - d.x0) > 0.01) d.tasindi = true;
+    setSecimPct([Math.min(d.x0, p) * 100, Math.max(d.x0, p) * 100]);
+  };
+  const surukleBit = () => {
+    const d = surukleRef.current;
+    surukleRef.current = null;
+    const pct = secimPct;
+    setSecimPct(null);
+    if (d?.tasindi && pct) {
+      setAralik([toHz(pct[0] / 100), toHz(pct[1] / 100)]);
+      surukleBittiRef.current = true;
+    }
+  };
+  const kaplamaPct: [number, number] | null = secimPct ?? (aralik ? [toPos(aralik[0]) * 100, toPos(aralik[1]) * 100] : null);
+  const filtered = q || group || zone || fav || aralik || sort !== "frekans";
 
   return (
     <div className="flex min-h-full flex-col">
@@ -59,15 +94,20 @@ export function Archive() {
             </select>
           </label>
           <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>Frekans haritası</button>
+          {aralik && (
+            <button type="button" onClick={() => setAralik(null)} aria-label="Frekans aralığını temizle" className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
+              {fmt(aralik[0])} – {fmt(aralik[1])} ×
+            </button>
+          )}
         </div>
       </div>
       {harita && list.length > 0 && (
-        <div className="relative mx-3 mt-3 h-36 shrink-0 overflow-hidden rounded-xl ring-1 ring-line" role="group" aria-label="Frekans haritası: noktalar canlılara karşılık gelir; tıklayınca dosyası açılır">
+        <div className="relative mx-3 mt-3 h-36 shrink-0 touch-none overflow-hidden rounded-xl ring-1 ring-line" role="group" aria-label="Frekans haritası: noktalar canlılara karşılık gelir; tıklayınca dosyası açılır, sürükleyince frekans aralığı seçilir" onPointerDown={surukleBas} onPointerMove={surukleDevam} onPointerUp={surukleBit} onPointerCancel={() => { surukleRef.current = null; setSecimPct(null); }}>
           {([["infra", `${toPos(20) * 100}%`, undefined], ["ses", `${toPos(20) * 100}%`, `${(toPos(20000) - toPos(20)) * 100}%`], ["ultra", `${toPos(20000) * 100}%`, undefined]] as const).map(([z, sol, gen]) => (
             <button
               key={z}
               type="button"
-              onClick={() => setZone(zone === z ? "" : z)}
+              onClick={() => { if (surukleBittiRef.current) { surukleBittiRef.current = false; return; } setZone(zone === z ? "" : z); }}
               aria-pressed={zone === z}
               aria-label={`${ZONES[z].label} bandına göre süz`}
               title={`${ZONES[z].label} — ${ZONES[z].hint.toLocaleLowerCase("tr")}`}
@@ -75,6 +115,7 @@ export function Archive() {
               style={{ left: z === "infra" ? 0 : sol, width: gen ?? (z === "infra" ? sol : undefined), right: z === "ultra" ? 0 : undefined, background: ZONES[z].tint, boxShadow: zone === z ? `inset 0 0 0 2px ${ZONES[z].color}` : undefined }}
             />
           ))}
+          {kaplamaPct && <span className="pointer-events-none absolute inset-y-0 bg-needle/25" style={{ left: `${kaplamaPct[0]}%`, width: `${kaplamaPct[1] - kaplamaPct[0]}%` }} />}
           <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
           <span className="pointer-events-none absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>Duyulabilir</span>
           <span className="pointer-events-none absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>Ultrases</span>
@@ -86,7 +127,7 @@ export function Archive() {
                 type="button"
                 title={`${o.slug === os.todaySlug ? "Bugünün canlısı: " : ""}${o.name} — ${short(o)}`}
                 aria-label={`${o.name} (${short(o)}) dosyasını aç`}
-                onClick={() => onSelect(o)}
+                onClick={() => { if (surukleBittiRef.current) { surukleBittiRef.current = false; return; } onSelect(o); }}
                 className="absolute grid size-6 -translate-x-1/2 place-items-center"
                 style={{ left: `${n.yuzde}%`, bottom: `${22 + (i % 3) * 24}px` }}
               >
@@ -122,7 +163,7 @@ export function Archive() {
       ) : (
         <div className="grid flex-1 content-start gap-3 p-5 text-[14px]">
           <p>{fav && !favs.length ? "Henüz favoriniz yok. Bir canlının sayfasındaki yıldıza basarak ekleyin." : "Bu ölçütlere uyan canlı yok."}</p>
-          {filtered && <button type="button" className="btn btn-line" onClick={() => { setQ(""); setGroup(""); setZone(""); setFav(false); setSort("frekans"); }}>Süzgeçleri temizle</button>}
+          {filtered && <button type="button" className="btn btn-line" onClick={() => { setQ(""); setGroup(""); setZone(""); setFav(false); setSort("frekans"); setAralik(null); }}>Süzgeçleri temizle</button>}
           <button type="button" className="btn" onClick={onAdd}>Bu canlıyı siz ekleyin</button>
         </div>
       )}

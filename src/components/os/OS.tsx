@@ -1,11 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { Account, DocTarget, Favorite, Measurement, Note, Organism, Selection, Stats } from "@/lib/types";
+import type { Account, DocTarget, Favorite, LibraryVideo, Measurement, Note, Organism, Selection, Stats } from "@/lib/types";
 import { playOrganism, stop } from "@/lib/audio";
 import { apiFetch } from "@/lib/localApi";
 import { pencereDizilim } from "@/lib/diz";
 import { STATIK, bugunTarih, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
-import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, olayKaydet, sonDinlemeSluglari } from "@/lib/olay";
+import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, haftaninEnCokIzleneni, olayKaydet, sonDinlemeSluglari } from "@/lib/olay";
 import { sonUygulamaKaydet } from "@/lib/son";
 import { AddForm } from "../apps/AddForm";
 import { Archive } from "../apps/Archive";
@@ -181,10 +181,20 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
     if (new Date().getDay() === 0 && kilit("tinios-haftalik-son")) {
       const enCok = haftaninEnCokDinleneni();
       const enCokAdi = enCok ? organisms.find((x) => x.slug === enCok.slug)?.name : undefined;
-      zamanlar.push(setTimeout(() => void gonder("TınıOS — Haftalık özet", haftalikBildirimMetni(haftalikOzet(), enCokAdi), undefined, "tinios-haftalik-ozet"), 7000));
+      const enCokBelgesel = haftaninEnCokIzleneni();
+      zamanlar.push(setTimeout(() => void (async () => {
+        let belgeselAdi: string | undefined;
+        if (enCokBelgesel) {
+          try {
+            const vids = await api<LibraryVideo[]>("/api/video");
+            belgeselAdi = vids.find((v) => `${v.provider}:${v.id}` === enCokBelgesel.anahtar)?.title;
+          } catch {}
+        }
+        await gonder("TınıOS — Haftalık özet", haftalikBildirimMetni(haftalikOzet(), enCokAdi, belgeselAdi), undefined, "tinios-haftalik-ozet");
+      })(), 7000));
     }
     return () => zamanlar.forEach(clearTimeout);
-  }, [settings.hatirlatma, todaySlug, organisms, open]);
+  }, [settings.hatirlatma, todaySlug, organisms, open, api]);
 
   useEffect(() => {
     if (!toast) return;

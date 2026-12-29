@@ -26,7 +26,7 @@ export function izlemeKaydet(provider: string, id: string): void {
     if (onceki >= 0) liste.splice(onceki, 1);
     liste.push(k);
     localStorage.setItem(yerelAnahtar(BAZ), JSON.stringify(liste.slice(-500)));
-    olayKaydet("belgesel");
+    olayKaydet("belgesel", Date.now(), k);
   } catch {}
 }
 
