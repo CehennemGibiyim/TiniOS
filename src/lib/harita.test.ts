@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { aralikAyristir, aralikDaralt, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari } from "./harita";
+import { aralikAyristir, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -94,5 +94,24 @@ describe("aralik kenarlari", () => {
   it("geçersiz aralıkta null döner", () => {
     expect(aralikKenari(null, "sol", 0.8)).toBeNull();
     expect(aralikSagiGenislet([0, 100])).toBeNull();
+  });
+});
+
+describe("aralik sayi yazimi", () => {
+  it("yazılan değeri çözer, geçersizde null döner", () => {
+    expect(aralikDegeri("20")).toBe(20);
+    expect(aralikDegeri(" 1,5 ")).toBe(1.5);
+    expect(aralikDegeri("1300000")).toBe(1300000);
+    expect(aralikDegeri("abc")).toBeNull();
+    expect(aralikDegeri("0")).toBeNull();
+    expect(aralikDegeri("-5")).toBeNull();
+    expect(aralikDegeri("")).toBeNull();
+  });
+
+  it("sayı metni cetvelle kıstırır", () => {
+    expect(aralikSayiMetni(20)).toBe("20");
+    expect(aralikSayiMetni(1.5)).toBe("7");
+    expect(aralikSayiMetni(99999999)).toBe("1300000");
+    expect(aralikSayiMetni(Number.NaN)).toBe("");
   });
 });
