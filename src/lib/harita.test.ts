@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSoluDaralt, aralikSoluGenislet, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSayisi, aralikSoluDaralt, aralikSoluGenislet, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -144,5 +144,16 @@ describe("bantSayisi", () => {
     expect(bantSayisi(liste, 100000)).toBe(2);
     expect(bantSayisi([{ peak: 0 }, { peak: Number.NaN }, { peak: 100 }], 100)).toBe(1);
     expect(bantSayisi(liste, 0)).toBe(0);
+  });
+});
+
+describe("aralikSayisi", () => {
+  it("aralık içindeki canlıları sayar", () => {
+    const liste = [7, 19, 20, 1000, 20000, 20001, 1300000].map((peak) => ({ peak }));
+    expect(aralikSayisi(liste, [20, 20000])).toBe(3);
+    expect(aralikSayisi(liste, [20000, 20])).toBe(3);
+    expect(aralikSayisi(liste, [7, 20])).toBe(3);
+    expect(aralikSayisi(liste, null)).toBe(0);
+    expect(aralikSayisi([{ peak: 0 }, { peak: 100 }], [0, 200])).toBe(0);
   });
 });

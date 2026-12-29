@@ -36,6 +36,16 @@ export function bantSayisi(canlilar: readonly { peak: number }[], hz: number): n
   return canlilar.filter((o) => Number.isFinite(o.peak) && o.peak > 0 && zoneOf(o.peak) === bant).length;
 }
 
+/** Verilen aralığın içine düşen canlıların sayısı. */
+export function aralikSayisi(canlilar: readonly { peak: number }[], aralik: readonly [number, number] | null): number {
+  if (!aralik) return 0;
+  const [a, b] = aralik;
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) return 0;
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  return canlilar.filter((o) => Number.isFinite(o.peak) && o.peak > 0 && o.peak >= lo && o.peak <= hi).length;
+}
+
 /** Zirve, seçili frekans aralığındaysa (ya da aralık yoksa) true. */
 export function aralikIci(peak: number, aralik: readonly [number, number] | null): boolean {
   return !aralik || (peak >= aralik[0] && peak <= aralik[1]);

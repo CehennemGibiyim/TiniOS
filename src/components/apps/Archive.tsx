@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -22,6 +22,7 @@ function urlAraligi(): [number, number] | null {
 type AyarUygula = (a: readonly [number, number] | null, carpan: number) => [number, number] | null;
 
 const HAZIR_BANT: Record<string, Zone> = { insan: "ses", infra: "infra", ultra: "ultra" };
+const BANT_TEMSILI: Record<Zone, number> = { infra: 10, ses: 1000, ultra: 100000 };
 
 function urlFavori(): boolean {
   try {
@@ -126,6 +127,7 @@ export function Archive() {
   const au = useAudio();
   const used = useMemo(() => GROUPS.filter((g) => organisms.some((o) => o.group === g)), [organisms]);
   const haritaListesi = organisms.filter((o) => (!q || norm(`${o.name} ${o.latin} ${o.habitat}`).includes(norm(q.trim()))) && (!group || o.group === group) && (!zone || zoneOf(o.peak) === zone) && (!fav || favs.includes(`o:${o.slug}`)));
+  const sayimListesi = organisms.filter((o) => (!q || norm(`${o.name} ${o.latin} ${o.habitat}`).includes(norm(q.trim()))) && (!group || o.group === group) && (!fav || favs.includes(`o:${o.slug}`)));
   const list = haritaListesi.filter((o) => aralikIci(o.peak, aralik));
   const sirali = sort === "frekans" ? list : [...list].sort((a, b) =>
     sort === "isim" ? a.name.localeCompare(b.name, "tr") : dinlemeSayisi(b.slug) - dinlemeSayisi(a.slug) || a.peak - b.peak,
@@ -233,9 +235,13 @@ export function Archive() {
     if (kenar === "lo") setAralik([Math.min(kisitli, aralik[1]), aralik[1]]);
     else setAralik([aralik[0], Math.max(kisitli, aralik[0])]);
   };
-  const bantEtiketi = (v: number | null) => (v === null ? "geçersiz" : `${ZONES[zoneOf(v)].label} (${bantSayisi(haritaListesi, v)} canlı)`);
+  const bantEtiketi = (v: number | null) => (v === null ? "geçersiz" : `${ZONES[zoneOf(v)].label} (${bantSayisi(sayimListesi, v)} canlı)`);
   const altBand = !aralik ? "" : yazilan.lo !== null ? bantEtiketi(aralikDegeri(yazilan.lo)) : bantEtiketi(aralik[0]);
   const ustBand = !aralik ? "" : yazilan.hi !== null ? bantEtiketi(aralikDegeri(yazilan.hi)) : bantEtiketi(aralik[1]);
+  const ipucuLo = (yazilan.lo !== null ? aralikDegeri(yazilan.lo) : null) ?? aralik?.[0] ?? null;
+  const ipucuHi = (yazilan.hi !== null ? aralikDegeri(yazilan.hi) : null) ?? aralik?.[1] ?? null;
+  const onizlemeAralik: [number, number] | null = ipucuLo !== null && ipucuHi !== null ? [Math.min(ipucuLo, ipucuHi), Math.max(ipucuLo, ipucuHi)] : aralik;
+  const aralikCanliSayisi = aralikSayisi(haritaListesi, onizlemeAralik);
   const tekrarRef = useRef<{ zaman: ReturnType<typeof setTimeout> | null } | null>(null);
   const basildiRef = useRef(false);
   const basilisBittiRef = useRef(0);
@@ -368,7 +374,7 @@ export function Archive() {
           ))}
           {aralik && (
             <>
-              <button type="button" onClick={() => setAralik(null)} aria-label={hazirSecili ? `${hazirSecili.ad} aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])})` : "Frekans aralığını temizle"} title={hazirSecili ? `${fmt(aralik[0])} – ${fmt(aralik[1])}` : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
+              <button type="button" onClick={() => setAralik(null)} aria-label={hazirSecili ? `${hazirSecili.ad} aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])})` : "Frekans aralığını temizle"} title={hazirSecili ? `${fmt(aralik[0])} – ${fmt(aralik[1])}` : undefined} style={hazirSecili ? { background: ZONES[HAZIR_BANT[hazirSecili.anahtar]].color } : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
                 {hazirSecili ? `${hazirSecili.ad} ×` : `${fmt(aralik[0])} – ${fmt(aralik[1])} ×`}
               </button>
               <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label="Frekans aralığını daralt" className={ayarDugmesiSinifi}>Daralt</button>
@@ -383,11 +389,14 @@ export function Archive() {
               <label className="flex items-center gap-1.5 text-[13px]">Üst Hz
                 <input key={`ust-${sinirAnahtar}-${aralik[1]}`} defaultValue={aralikSayiMetni(aralik[1])} type="text" inputMode="decimal" aria-label="Aralık üst sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onChange={(e) => setYazilan((y) => ({ ...y, hi: e.currentTarget.value }))} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[1]) ? undefined : sinirUygula("hi", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
               </label>
-              <span className="text-[12px] text-soft" aria-live="polite">Alt bandı: {altBand} · Üst bandı: {ustBand}</span>
+              <span className="text-[12px] text-soft" aria-live="polite">Alt bandı: {altBand} · Üst bandı: {ustBand} · Aralıkta {aralikCanliSayisi} canlı</span>
             </>
           )}
           {(aralik || zone || group || q.trim() || fav || sort !== "frekans" || harita) && (
             <button type="button" onClick={() => void baglantiyiKopyala()} className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line">Bağlantıyı kopyala</button>
+          )}
+          {zone && (
+            <span className="text-[13px] text-soft">{ZONES[zone].label} bandında {bantSayisi(sayimListesi, BANT_TEMSILI[zone])} canlı</span>
           )}
         </div>
       </div>
@@ -399,8 +408,8 @@ export function Archive() {
               type="button"
               onClick={() => { if (surukleBittiRef.current) { surukleBittiRef.current = false; return; } setZone(zone === z ? "" : z); }}
               aria-pressed={zone === z}
-              aria-label={`${ZONES[z].label} bandına göre süz`}
-              title={`${ZONES[z].label} — ${ZONES[z].hint.toLocaleLowerCase("tr")}`}
+              aria-label={`${ZONES[z].label} bandına göre süz (${bantSayisi(sayimListesi, BANT_TEMSILI[z])} canlı)`}
+              title={`${ZONES[z].label} — ${ZONES[z].hint.toLocaleLowerCase("tr")} (${bantSayisi(sayimListesi, BANT_TEMSILI[z])} canlı)`}
               className="absolute inset-y-0 cursor-pointer"
               style={{ left: z === "infra" ? 0 : sol, width: gen ?? (z === "infra" ? sol : undefined), right: z === "ultra" ? 0 : undefined, background: ZONES[z].tint, boxShadow: zone === z ? `inset 0 0 0 2px ${ZONES[z].color}` : undefined }}
             />
