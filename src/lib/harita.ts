@@ -31,6 +31,17 @@ export function aralikAyristir(metin: string | null | undefined): [number, numbe
   return a <= b ? [a, b] : [b, a];
 }
 
+/** Sayı yazma alanları için aralığın Hz metni (cetvelle kıstırılmış). */
+export function aralikSayiMetni(n: number): string {
+  return Number.isFinite(n) ? sayiMetni(Math.max(F_MIN, Math.min(F_MAX, n))) : "";
+}
+
+/** Yazılan Hz değerini çözer ("20", "1,5"); geçersizde null. */
+export function aralikDegeri(metin: string): number | null {
+  const v = Number(metin.trim().replace(/\s+/g, "").replace(",", "."));
+  return Number.isFinite(v) && v > 0 ? v : null;
+}
+
 /** Aralığı logaritmik merkez çevresinde ölçekler; cetvel sınırlarına kıstırır. */
 export function aralikOlcekle(aralik: readonly [number, number] | null, carpan: number): [number, number] | null {
   if (!aralik) return null;

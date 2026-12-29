@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { aralikAyristir, aralikDaralt, aralikGenislet, aralikIci, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari } from "@/lib/harita";
+import { aralikAyristir, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -35,6 +35,15 @@ function urlSira(): "frekans" | "isim" | "dinleme" {
     return v === "isim" || v === "dinleme" ? v : "frekans";
   } catch {
     return "frekans";
+  }
+}
+
+function urlHaritaAcik(): boolean {
+  try {
+    const v = new URLSearchParams(window.location.search).get("harita");
+    return v === "1" || v === "true";
+  } catch {
+    return false;
   }
 }
 
@@ -82,7 +91,8 @@ export function Archive() {
   const [baslangicSira] = useState(urlSira);
   const [sort, setSort] = useState<"frekans" | "isim" | "dinleme">(baslangicSira);
   const [baslangicAralik] = useState(urlAraligi);
-  const [harita, setHarita] = useState(baslangicAralik !== null);
+  const [baslangicHarita] = useState(urlHaritaAcik);
+  const [harita, setHarita] = useState(baslangicHarita || baslangicAralik !== null);
   const [aralik, setAralik] = useState<[number, number] | null>(baslangicAralik);
   const [secimPct, setSecimPct] = useState<[number, number] | null>(null);
   const surukleRef = useRef<{ x0: number; tasindi: boolean } | null>(null);
@@ -94,6 +104,7 @@ export function Archive() {
   const [islenenOdak, setIslenenOdak] = useState(0);
   const [vurgu, setVurgu] = useState<{ slug: string; n: number } | null>(null);
   const [satirVurgu, setSatirVurgu] = useState<{ slug: string; n: number } | null>(null);
+  const [sinirAnahtar, setSinirAnahtar] = useState(0);
   useEffect(() => {
     aralikRef.current = aralik;
   }, [aralik]);
@@ -149,10 +160,12 @@ export function Archive() {
       else params.delete("favori");
       if (sort !== "frekans") params.set("sira", sort);
       else params.delete("sira");
+      if (harita) params.set("harita", "1");
+      else params.delete("harita");
       const qs = params.toString();
       history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
     } catch {}
-  }, [aralik, selSlug, zone, group, q, fav, sort]);
+  }, [aralik, selSlug, zone, group, q, fav, sort, harita]);
   // Odak halkası geçici: bitince liste satırına kısa bir vurgu devreder.
   useEffect(() => {
     if (!vurgu) return;
@@ -185,6 +198,8 @@ export function Archive() {
     else params.delete("favori");
     if (sort !== "frekans") params.set("sira", sort);
     else params.delete("sira");
+    if (harita) params.set("harita", "1");
+    else params.delete("harita");
     const qs = params.toString();
     const url = `${window.location.origin}${window.location.pathname}${qs ? `?${qs}` : ""}`;
     try {
@@ -194,16 +209,23 @@ export function Archive() {
       os.say(url);
     }
   };
-  const tekrarRef = useRef<{ bekle: ReturnType<typeof setTimeout>; ara?: ReturnType<typeof setInterval> } | null>(null);
+  const sinirUygula = (kenar: "lo" | "hi", metin: string) => {
+    const v = aralikDegeri(metin);
+    if (v === null || !aralik) {
+      setSinirAnahtar((k) => k + 1);
+      return;
+    }
+    const kisitli = Math.max(F_MIN, Math.min(F_MAX, v));
+    if (kenar === "lo") setAralik([Math.min(kisitli, aralik[1]), aralik[1]]);
+    else setAralik([aralik[0], Math.max(kisitli, aralik[0])]);
+  };
+  const tekrarRef = useRef<{ zaman: ReturnType<typeof setTimeout> | null } | null>(null);
   const basildiRef = useRef(false);
   const basilisBittiRef = useRef(0);
   const ayarDurdur = useCallback(() => {
     const kayit = tekrarRef.current;
-    if (kayit) {
-      clearTimeout(kayit.bekle);
-      if (kayit.ara) clearInterval(kayit.ara);
-      tekrarRef.current = null;
-    }
+    if (kayit?.zaman != null) clearTimeout(kayit.zaman);
+    tekrarRef.current = null;
     basildiRef.current = false;
     basilisBittiRef.current = Date.now();
   }, []);
@@ -221,19 +243,20 @@ export function Archive() {
     ayarDurdur();
     basildiRef.current = true;
     setAralik((onceki) => uygula(onceki));
-    const kayit: { bekle: ReturnType<typeof setTimeout>; ara?: ReturnType<typeof setInterval> } = {
-      bekle: setTimeout(() => {
-        kayit.ara = setInterval(() => {
-          const simdiki = aralikRef.current;
-          const sonraki = uygula(simdiki);
-          if (!sonraki || !simdiki || (sonraki[0] === simdiki[0] && sonraki[1] === simdiki[1])) {
-            ayarDurdur();
-            return;
-          }
-          setAralik(sonraki);
-        }, 90);
-      }, 350),
+    const kayit: { zaman: ReturnType<typeof setTimeout> | null } = { zaman: null };
+    let adim = 0;
+    const dongu = () => {
+      const simdiki = aralikRef.current;
+      const sonraki = uygula(simdiki);
+      if (!sonraki || !simdiki || (sonraki[0] === simdiki[0] && sonraki[1] === simdiki[1])) {
+        ayarDurdur();
+        return;
+      }
+      setAralik(sonraki);
+      adim++;
+      kayit.zaman = setTimeout(dongu, Math.max(45, 150 * Math.pow(0.85, adim)));
     };
+    kayit.zaman = setTimeout(dongu, 350);
     tekrarRef.current = kayit;
   };
   const ayarTikla = (uygula: AyarUygula) => () => {
@@ -245,11 +268,8 @@ export function Archive() {
   };
   const ayarBitir = () => () => {
     const kayit = tekrarRef.current;
-    if (kayit) {
-      clearTimeout(kayit.bekle);
-      if (kayit.ara) clearInterval(kayit.ara);
-      tekrarRef.current = null;
-    }
+    if (kayit?.zaman != null) clearTimeout(kayit.zaman);
+    tekrarRef.current = null;
     basildiRef.current = false;
     basilisBittiRef.current = Date.now();
   };
@@ -336,9 +356,15 @@ export function Archive() {
               <button type="button" disabled={aralikNokta} {...ayarOlaylari(aralikSoluDaralt)} aria-label="Frekans aralığının sol kenarını daralt" className={ayarDugmesiSinifi}>Solu daralt</button>
               <button type="button" disabled={aralikNokta} {...ayarOlaylari(aralikSagiDaralt)} aria-label="Frekans aralığının sağ kenarını daralt" className={ayarDugmesiSinifi}>Sağı daralt</button>
               <button type="button" disabled={aralikSagTam} {...ayarOlaylari(aralikSagiGenislet)} aria-label="Frekans aralığının sağ kenarını genişlet" className={ayarDugmesiSinifi}>Sağı genişlet</button>
+              <label className="flex items-center gap-1.5 text-[13px]">Alt Hz
+                <input key={`alt-${sinirAnahtar}-${aralik[0]}`} defaultValue={aralikSayiMetni(aralik[0])} type="text" inputMode="decimal" aria-label="Aralık alt sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[0]) ? undefined : sinirUygula("lo", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+              </label>
+              <label className="flex items-center gap-1.5 text-[13px]">Üst Hz
+                <input key={`ust-${sinirAnahtar}-${aralik[1]}`} defaultValue={aralikSayiMetni(aralik[1])} type="text" inputMode="decimal" aria-label="Aralık üst sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[1]) ? undefined : sinirUygula("hi", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+              </label>
             </>
           )}
-          {(aralik || zone || group || q.trim() || fav || sort !== "frekans") && (
+          {(aralik || zone || group || q.trim() || fav || sort !== "frekans" || harita) && (
             <button type="button" onClick={() => void baglantiyiKopyala()} className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line">Bağlantıyı kopyala</button>
           )}
         </div>
