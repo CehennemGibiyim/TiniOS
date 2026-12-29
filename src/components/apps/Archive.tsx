@@ -105,6 +105,7 @@ export function Archive() {
   const [fav, setFav] = useState(baslangicFavori);
   const [baslangicSira] = useState(urlSira);
   const [sort, setSort] = useState<"frekans" | "isim" | "dinleme">(baslangicSira);
+  const [hazirBantSec, setHazirBantSec] = useState(false);
   const [baslangicAralik] = useState(urlAraligi);
   const [baslangicHarita] = useState(urlHaritaAcik);
   const [harita, setHarita] = useState(baslangicHarita || baslangicAralik !== null);
@@ -334,6 +335,7 @@ export function Archive() {
     }
   };
   const kaplamaPct: [number, number] | null = secimPct ?? (aralik ? [toPos(aralik[0]) * 100, toPos(aralik[1]) * 100] : null);
+  const suruklemeSayisi = secimPct && secimPct[1] - secimPct[0] > 0.01 ? aralikSayisi(haritaListesi, [toHz(secimPct[0] / 100), toHz(secimPct[1] / 100)]) : null;
   const filtered = q || group || zone || fav || aralik || sort !== "frekans";
   const aralikTam = !!aralik && aralik[0] <= F_MIN && aralik[1] >= F_MAX;
   const aralikNokta = !!aralik && aralik[0] >= aralik[1];
@@ -353,7 +355,7 @@ export function Archive() {
           </select>
           <select className="field" value={zone} onChange={(e) => setZone(e.target.value as Zone | "")} aria-label="Frekans bandı">
             <option value="">Tüm bantlar</option>
-            {(Object.keys(ZONES) as Zone[]).map((z) => <option key={z} value={z}>{ZONES[z].label}</option>)}
+            {(Object.keys(ZONES) as Zone[]).map((z) => <option key={z} value={z}>{ZONES[z].label} ({bantSayisi(sayimListesi, BANT_TEMSILI[z])} canlı)</option>)}
           </select>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -369,8 +371,11 @@ export function Archive() {
             </select>
           </label>
           <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>Frekans haritası</button>
+          <label className="flex items-center gap-2 py-0.5 text-[13px]">
+            <input type="checkbox" checked={hazirBantSec} onChange={(e) => setHazirBantSec(e.target.checked)} className="size-4 accent-ink" /> Hazırda bandı da seç
+          </label>
           {HAZIR_ARALIKLAR.map((h) => (
-            <button key={h.anahtar} type="button" aria-pressed={aralikAyni(aralik, h.aralik)} aria-label={`${h.ad} aralığını seç (${fmt(h.aralik[0])} – ${fmt(h.aralik[1])})`} title={`${h.ad}: ${fmt(h.aralik[0])} – ${fmt(h.aralik[1])}`} onClick={() => { if (aralikAyni(aralik, h.aralik)) setAralik(null); else { setAralik([...h.aralik]); setHarita(true); } }} style={{ background: aralikAyni(aralik, h.aralik) ? ZONES[HAZIR_BANT[h.anahtar]].color : ZONES[HAZIR_BANT[h.anahtar]].tint, color: aralikAyni(aralik, h.aralik) ? "#fff" : ZONES[HAZIR_BANT[h.anahtar]].color, borderColor: ZONES[HAZIR_BANT[h.anahtar]].color }} className="rounded-full border px-3 py-1 text-[13px] font-semibold hover:opacity-90">{h.ad}</button>
+            <button key={h.anahtar} type="button" aria-pressed={aralikAyni(aralik, h.aralik)} aria-label={`${h.ad} aralığını seç (${fmt(h.aralik[0])} – ${fmt(h.aralik[1])})`} title={`${h.ad}: ${fmt(h.aralik[0])} – ${fmt(h.aralik[1])}`} onClick={() => { if (aralikAyni(aralik, h.aralik)) setAralik(null); else { setAralik([...h.aralik]); setHarita(true); if (hazirBantSec) setZone(HAZIR_BANT[h.anahtar]); } }} style={{ background: aralikAyni(aralik, h.aralik) ? ZONES[HAZIR_BANT[h.anahtar]].color : ZONES[HAZIR_BANT[h.anahtar]].tint, color: aralikAyni(aralik, h.aralik) ? "#fff" : ZONES[HAZIR_BANT[h.anahtar]].color, borderColor: ZONES[HAZIR_BANT[h.anahtar]].color }} className="rounded-full border px-3 py-1 text-[13px] font-semibold hover:opacity-90">{h.ad}</button>
           ))}
           {aralik && (
             <>
@@ -415,6 +420,7 @@ export function Archive() {
             />
           ))}
           {kaplamaPct && <span className="pointer-events-none absolute inset-y-0 bg-needle/25" style={{ left: `${kaplamaPct[0]}%`, width: `${kaplamaPct[1] - kaplamaPct[0]}%` }} />}
+          {suruklemeSayisi !== null && <span className="pointer-events-none absolute left-1/2 top-7 -translate-x-1/2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">{suruklemeSayisi} canlı</span>}
           <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
           <span className="pointer-events-none absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>Duyulabilir</span>
           <span className="pointer-events-none absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>Ultrases</span>
