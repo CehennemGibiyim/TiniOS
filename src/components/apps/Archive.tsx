@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
-import { fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { aralikAyristir, aralikIci, aralikMetni, haritaKonumlari } from "@/lib/harita";
+import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
+import { aralikAyristir, aralikDaralt, aralikGenislet, aralikIci, aralikMetni, haritaKonumlari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -18,6 +18,15 @@ function urlAraligi(): [number, number] | null {
   }
 }
 
+function urlBant(): Zone | "" {
+  try {
+    const v = new URLSearchParams(window.location.search).get("bant");
+    return v === "infra" || v === "ses" || v === "ultra" ? v : "";
+  } catch {
+    return "";
+  }
+}
+
 export function Archive() {
   const os = useOs();
   const { organisms, haritaOdak, haritaOdakTemizle } = os;
@@ -27,7 +36,8 @@ export function Archive() {
   const onAdd = () => os.open("ekle");
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("");
-  const [zone, setZone] = useState<Zone | "">("");
+  const [baslangicBant] = useState(urlBant);
+  const [zone, setZone] = useState<Zone | "">(baslangicBant);
   const [fav, setFav] = useState(false);
   const [sort, setSort] = useState<"frekans" | "isim" | "dinleme">("frekans");
   const [baslangicAralik] = useState(urlAraligi);
@@ -81,10 +91,12 @@ export function Archive() {
       const metin = aralikMetni(aralik);
       if (metin) params.set("aralik", metin);
       else params.delete("aralik");
+      if (zone) params.set("bant", zone);
+      else params.delete("bant");
       const qs = params.toString();
       history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
     } catch {}
-  }, [aralik, selSlug]);
+  }, [aralik, selSlug, zone]);
   // Odak halkası geçici: birkaç saniye sonra kendiliğinden kalkar.
   useEffect(() => {
     if (!vurgu) return;
@@ -96,11 +108,13 @@ export function Archive() {
     const metin = aralikMetni(aralik);
     if (metin) params.set("aralik", metin);
     else params.delete("aralik");
+    if (zone) params.set("bant", zone);
+    else params.delete("bant");
     const qs = params.toString();
     const url = `${window.location.origin}${window.location.pathname}${qs ? `?${qs}` : ""}`;
     try {
       await navigator.clipboard.writeText(url);
-      os.say("Harita aralığı bağlantısı kopyalandı.");
+      os.say("Harita bağlantısı kopyalandı.");
     } catch {
       os.say(url);
     }
@@ -137,6 +151,8 @@ export function Archive() {
   };
   const kaplamaPct: [number, number] | null = secimPct ?? (aralik ? [toPos(aralik[0]) * 100, toPos(aralik[1]) * 100] : null);
   const filtered = q || group || zone || fav || aralik || sort !== "frekans";
+  const aralikTam = !!aralik && aralik[0] <= F_MIN && aralik[1] >= F_MAX;
+  const aralikNokta = !!aralik && aralik[0] >= aralik[1];
 
   return (
     <div className="flex min-h-full flex-col">
@@ -170,8 +186,12 @@ export function Archive() {
               <button type="button" onClick={() => setAralik(null)} aria-label="Frekans aralığını temizle" className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
                 {fmt(aralik[0])} – {fmt(aralik[1])} ×
               </button>
-              <button type="button" onClick={() => void baglantiyiKopyala()} className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line">Bağlantıyı kopyala</button>
+              <button type="button" disabled={aralikNokta} onClick={() => setAralik(aralikDaralt(aralik))} aria-label="Frekans aralığını daralt" className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50">Daralt</button>
+              <button type="button" disabled={aralikTam} onClick={() => setAralik(aralikGenislet(aralik))} aria-label="Frekans aralığını genişlet" className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50">Genişlet</button>
             </>
+          )}
+          {(aralik || zone) && (
+            <button type="button" onClick={() => void baglantiyiKopyala()} className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line">Bağlantıyı kopyala</button>
           )}
         </div>
       </div>

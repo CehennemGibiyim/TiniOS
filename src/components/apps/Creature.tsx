@@ -109,6 +109,7 @@ export function Creature({ o }: { o: Organism }) {
           {o.basis && <p className="mt-1 max-w-[60ch] text-[13px] text-soft">{o.basis}</p>}
           <div className="mt-4"><RangeBar min={o.min} max={o.max} color={z.color} /></div>
           <p className="mt-2 text-[13px] text-soft">Aralığı <b className="font-semibold text-ink">{fmtRange(o)}</b>. Açık yeşil bölüm insan kulağının aralığı.</p>
+          <button type="button" aria-label={`${o.name} canlısını haritada göster`} onClick={() => os.haritadaGoster(o.slug)} className="btn btn-line mt-3">Haritada göster</button>
         </section>
 
         <section>
