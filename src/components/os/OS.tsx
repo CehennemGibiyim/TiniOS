@@ -57,6 +57,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
   const [selection, setSelection] = useState<Selection>(deep ?? { kind: "arsiv", slug: todaySlug });
   const [docTarget, setDocTarget] = useState<DocTarget>(deep ?? { kind: "arsiv", slug: todaySlug });
+  const [haritaOdak, setHaritaOdak] = useState<{ slug: string; n: number } | null>(null);
   const [wins, setWins] = useState(() => fresh(deep ? "canli" : undefined));
   const [order, setOrder] = useState<AppId[]>(() => [...IDS.filter((i) => i !== "canli"), "canli"]);
   const [start, setStart] = useState(false);
@@ -259,6 +260,13 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
       setDocTarget({ ...target, focus: true });
       open("belgesel");
     };
+    const haritadaGoster: Os["haritadaGoster"] = (slug) => {
+      setSelection({ kind: "arsiv", slug });
+      setDocTarget({ kind: "arsiv", slug });
+      setHaritaOdak({ slug, n: Date.now() });
+      open("arsiv");
+    };
+    const haritaOdakTemizle: Os["haritaOdakTemizle"] = () => setHaritaOdak(null);
     return {
       account,
       todaySlug,
@@ -274,7 +282,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
         window.location.href = yolda("/giris");
       },
       organisms: sorted,
-      notes, favorites, measurements, selection, docTarget, stats, statsError, loadStats, settings, api, open, show, openDocumentary,
+      notes, favorites, measurements, selection, docTarget, haritaOdak, stats, statsError, loadStats, settings, api, open, show, openDocumentary, haritadaGoster, haritaOdakTemizle,
       say: setToast,
       close: (id) => patch(id, { open: false }),
       setSettings: (p) =>
@@ -378,7 +386,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
       },
       screensaver: () => setSaver(true),
     };
-  }, [account, organisms, sorted, notes, favorites, measurements, selection, docTarget, stats, statsError, loadStats, settings, api, open, patch, todaySlug]);
+  }, [account, organisms, sorted, notes, favorites, measurements, selection, docTarget, haritaOdak, stats, statsError, loadStats, settings, api, open, patch, todaySlug]);
 
   const sonDinlenenSlug = sonDinlemeSluglari()[0];
   const sonDinlenen = sonDinlenenSlug ? organisms.find((o) => o.slug === sonDinlenenSlug) : undefined;

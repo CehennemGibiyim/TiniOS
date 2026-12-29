@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
 import { aralikIci, haritaKonumlari } from "@/lib/harita";
@@ -12,7 +12,7 @@ import { dinlemeSayaclari, dinlemeSayisi } from "@/lib/dinleme";
 
 export function Archive() {
   const os = useOs();
-  const { organisms } = os;
+  const { organisms, haritaOdak, haritaOdakTemizle } = os;
   const favs = os.favorites.map((f) => f.ref);
   const selSlug = os.selection.kind === "arsiv" ? os.selection.slug : null;
   const onSelect = (o: Organism) => os.show({ kind: "arsiv", slug: o.slug });
@@ -27,13 +27,42 @@ export function Archive() {
   const [secimPct, setSecimPct] = useState<[number, number] | null>(null);
   const surukleRef = useRef<{ x0: number; tasindi: boolean } | null>(null);
   const surukleBittiRef = useRef(false);
+  const haritaRef = useRef<HTMLDivElement>(null);
+  const [odakKaydir, setOdakKaydir] = useState(0);
+  const [islenenOdak, setIslenenOdak] = useState(0);
   const au = useAudio();
   const used = useMemo(() => GROUPS.filter((g) => organisms.some((o) => o.group === g)), [organisms]);
-  const list = organisms.filter((o) => (!q || norm(`${o.name} ${o.latin} ${o.habitat}`).includes(norm(q.trim()))) && (!group || o.group === group) && (!zone || zoneOf(o.peak) === zone) && (!fav || favs.includes(`o:${o.slug}`)) && aralikIci(o.peak, aralik));
+  const haritaListesi = organisms.filter((o) => (!q || norm(`${o.name} ${o.latin} ${o.habitat}`).includes(norm(q.trim()))) && (!group || o.group === group) && (!zone || zoneOf(o.peak) === zone) && (!fav || favs.includes(`o:${o.slug}`)));
+  const list = haritaListesi.filter((o) => aralikIci(o.peak, aralik));
   const sirali = sort === "frekans" ? list : [...list].sort((a, b) =>
     sort === "isim" ? a.name.localeCompare(b.name, "tr") : dinlemeSayisi(b.slug) - dinlemeSayisi(a.slug) || a.peak - b.peak,
   );
   const dinlemeler = useMemo(() => dinlemeSayaclari(), [au.key]);
+  // Masaüstündeki "Haritada göster" isteği: render aşamasında state'leri hizala
+  // (effect içinde setState lint kuralına takılmaz, VideoLibrary deseniyle aynı).
+  if (haritaOdak && haritaOdak.n !== islenenOdak) {
+    const o = organisms.find((x) => x.slug === haritaOdak.slug);
+    if (o) {
+      setIslenenOdak(haritaOdak.n);
+      setQ("");
+      setGroup("");
+      setZone(zoneOf(o.peak));
+      setFav(false);
+      setSort("frekans");
+      setAralik([Math.max(1, o.peak / 2), o.peak * 2]);
+      setHarita(true);
+      setOdakKaydir(haritaOdak.n);
+    }
+  }
+  useEffect(() => {
+    if (!odakKaydir || !harita) return;
+    const t = setTimeout(() => {
+      haritaRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      haritaOdakTemizle();
+      setOdakKaydir(0);
+    }, 60);
+    return () => clearTimeout(t);
+  }, [odakKaydir, harita, haritaOdakTemizle]);
   const pctBas = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
@@ -101,8 +130,8 @@ export function Archive() {
           )}
         </div>
       </div>
-      {harita && list.length > 0 && (
-        <div className="relative mx-3 mt-3 h-36 shrink-0 touch-none overflow-hidden rounded-xl ring-1 ring-line" role="group" aria-label="Frekans haritası: noktalar canlılara karşılık gelir; tıklayınca dosyası açılır, sürükleyince frekans aralığı seçilir" onPointerDown={surukleBas} onPointerMove={surukleDevam} onPointerUp={surukleBit} onPointerCancel={() => { surukleRef.current = null; setSecimPct(null); }}>
+      {harita && haritaListesi.length > 0 && (
+        <div ref={haritaRef} className="relative mx-3 mt-3 h-36 shrink-0 touch-none overflow-hidden rounded-xl ring-1 ring-line" role="group" aria-label="Frekans haritası: noktalar canlılara karşılık gelir; tıklayınca dosyası açılır, sürükleyince frekans aralığı seçilir" onPointerDown={surukleBas} onPointerMove={surukleDevam} onPointerUp={surukleBit} onPointerCancel={() => { surukleRef.current = null; setSecimPct(null); }}>
           {([["infra", `${toPos(20) * 100}%`, undefined], ["ses", `${toPos(20) * 100}%`, `${(toPos(20000) - toPos(20)) * 100}%`], ["ultra", `${toPos(20000) * 100}%`, undefined]] as const).map(([z, sol, gen]) => (
             <button
               key={z}
@@ -119,16 +148,17 @@ export function Archive() {
           <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
           <span className="pointer-events-none absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>Duyulabilir</span>
           <span className="pointer-events-none absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>Ultrases</span>
-          {haritaKonumlari(list).map((n, i) => {
-            const o = list.find((x) => x.slug === n.slug)!;
+          {haritaKonumlari(haritaListesi).map((n, i) => {
+            const o = haritaListesi.find((x) => x.slug === n.slug)!;
+            const disarida = !!aralik && !aralikIci(o.peak, aralik);
             return (
               <button
                 key={n.slug}
                 type="button"
-                title={`${o.slug === os.todaySlug ? "Bugünün canlısı: " : ""}${o.name} — ${short(o)}`}
-                aria-label={`${o.name} (${short(o)}) dosyasını aç`}
+                title={`${o.slug === os.todaySlug ? "Bugünün canlısı: " : ""}${o.name} — ${short(o)}${disarida ? " · seçili aralığın dışında" : ""}`}
+                aria-label={`${o.name} (${short(o)})${disarida ? " — seçili aralığın dışında" : ""} dosyasını aç`}
                 onClick={() => { if (surukleBittiRef.current) { surukleBittiRef.current = false; return; } onSelect(o); }}
-                className="absolute grid size-6 -translate-x-1/2 place-items-center"
+                className={`absolute grid size-6 -translate-x-1/2 place-items-center ${disarida ? "opacity-25 saturate-0" : ""}`}
                 style={{ left: `${n.yuzde}%`, bottom: `${22 + (i % 3) * 24}px` }}
               >
                 <span className={`${o.slug === os.todaySlug ? "size-3.5 animate-pulse ring-needle" : "size-2.5 ring-white/70"} rounded-full ring-2`} style={{ background: ZONES[zoneOf(o.peak)].color }} />
