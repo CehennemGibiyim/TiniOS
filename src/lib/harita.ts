@@ -11,6 +11,24 @@ export function aralikAyni(a: readonly [number, number] | null, b: readonly [num
   return !!a && !!b && a[0] === b[0] && a[1] === b[1];
 }
 
+export type HazirAralik = { anahtar: string; ad: string; aralik: [number, number] };
+
+/** Tek dokunuşla seçilen hazır aralıklar; bağlantıda kısa adlarıyla taşınır. */
+export const HAZIR_ARALIKLAR: HazirAralik[] = [
+  { anahtar: "insan", ad: "İnsan kulağı", aralik: INSAN_KULAGI_ARALIGI },
+  { anahtar: "infra", ad: "İnfrases", aralik: [F_MIN, 20] },
+  { anahtar: "ultra", ad: "Ultrases", aralik: [20000, F_MAX] },
+];
+
+export function hazirAralikAnahtari(aralik: readonly [number, number] | null): string | null {
+  return HAZIR_ARALIKLAR.find((h) => aralikAyni(aralik, h.aralik))?.anahtar ?? null;
+}
+
+export function hazirAralik(anahtar: string | null | undefined): [number, number] | null {
+  const h = HAZIR_ARALIKLAR.find((x) => x.anahtar === anahtar);
+  return h ? [...h.aralik] as [number, number] : null;
+}
+
 /** Zirve, seçili frekans aralığındaysa (ya da aralık yoksa) true. */
 export function aralikIci(peak: number, aralik: readonly [number, number] | null): boolean {
   return !aralik || (peak >= aralik[0] && peak <= aralik[1]);

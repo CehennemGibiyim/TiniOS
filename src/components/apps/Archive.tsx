@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { INSAN_KULAGI_ARALIGI, aralikAyni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, haritaKonumlari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -12,7 +12,8 @@ import { dinlemeSayaclari, dinlemeSayisi } from "@/lib/dinleme";
 
 function urlAraligi(): [number, number] | null {
   try {
-    return aralikAyristir(new URLSearchParams(window.location.search).get("aralik"));
+    const params = new URLSearchParams(window.location.search);
+    return aralikAyristir(params.get("aralik")) ?? hazirAralik(params.get("hazir"));
   } catch {
     return null;
   }
@@ -35,6 +36,17 @@ function urlSira(): "frekans" | "isim" | "dinleme" {
     return v === "isim" || v === "dinleme" ? v : "frekans";
   } catch {
     return "frekans";
+  }
+}
+
+function aralikParametreleri(params: URLSearchParams, aralik: [number, number] | null): void {
+  const anahtar = hazirAralikAnahtari(aralik);
+  if (anahtar) {
+    params.set("hazir", anahtar);
+    params.delete("aralik");
+  } else {
+    params.delete("hazir");
+    aralikParametreleri(params, aralik);
   }
 }
 
@@ -105,6 +117,7 @@ export function Archive() {
   const [vurgu, setVurgu] = useState<{ slug: string; n: number } | null>(null);
   const [satirVurgu, setSatirVurgu] = useState<{ slug: string; n: number } | null>(null);
   const [sinirAnahtar, setSinirAnahtar] = useState(0);
+  const [yazilan, setYazilan] = useState<{ lo: string | null; hi: string | null }>({ lo: null, hi: null });
   useEffect(() => {
     aralikRef.current = aralik;
   }, [aralik]);
@@ -146,9 +159,7 @@ export function Archive() {
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      const metin = aralikMetni(aralik);
-      if (metin) params.set("aralik", metin);
-      else params.delete("aralik");
+      aralikParametreleri(params, aralik);
       if (zone) params.set("bant", zone);
       else params.delete("bant");
       if (group) params.set("grup", group);
@@ -210,6 +221,7 @@ export function Archive() {
     }
   };
   const sinirUygula = (kenar: "lo" | "hi", metin: string) => {
+    setYazilan((y) => (kenar === "lo" ? { ...y, lo: null } : { ...y, hi: null }));
     const v = aralikDegeri(metin);
     if (v === null || !aralik) {
       setSinirAnahtar((k) => k + 1);
@@ -219,6 +231,9 @@ export function Archive() {
     if (kenar === "lo") setAralik([Math.min(kisitli, aralik[1]), aralik[1]]);
     else setAralik([aralik[0], Math.max(kisitli, aralik[0])]);
   };
+  const bantEtiketi = (v: number | null) => (v === null ? "geçersiz" : ZONES[zoneOf(v)].label);
+  const altBand = !aralik ? "" : yazilan.lo !== null ? bantEtiketi(aralikDegeri(yazilan.lo)) : bantEtiketi(aralik[0]);
+  const ustBand = !aralik ? "" : yazilan.hi !== null ? bantEtiketi(aralikDegeri(yazilan.hi)) : bantEtiketi(aralik[1]);
   const tekrarRef = useRef<{ zaman: ReturnType<typeof setTimeout> | null } | null>(null);
   const basildiRef = useRef(false);
   const basilisBittiRef = useRef(0);
@@ -345,7 +360,9 @@ export function Archive() {
             </select>
           </label>
           <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>Frekans haritası</button>
-          <button type="button" aria-pressed={aralikAyni(aralik, INSAN_KULAGI_ARALIGI)} aria-label="İnsan kulağı aralığını seç (20 Hz – 20 kHz)" title="İnsan kulağı: 20 Hz – 20 kHz" onClick={() => { if (aralikAyni(aralik, INSAN_KULAGI_ARALIGI)) setAralik(null); else { setAralik([...INSAN_KULAGI_ARALIGI]); setHarita(true); } }} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${aralikAyni(aralik, INSAN_KULAGI_ARALIGI) ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>İnsan kulağı</button>
+          {HAZIR_ARALIKLAR.map((h) => (
+            <button key={h.anahtar} type="button" aria-pressed={aralikAyni(aralik, h.aralik)} aria-label={`${h.ad} aralığını seç (${fmt(h.aralik[0])} – ${fmt(h.aralik[1])})`} title={`${h.ad}: ${fmt(h.aralik[0])} – ${fmt(h.aralik[1])}`} onClick={() => { if (aralikAyni(aralik, h.aralik)) setAralik(null); else { setAralik([...h.aralik]); setHarita(true); } }} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${aralikAyni(aralik, h.aralik) ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>{h.ad}</button>
+          ))}
           {aralik && (
             <>
               <button type="button" onClick={() => setAralik(null)} aria-label="Frekans aralığını temizle" className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
@@ -358,11 +375,12 @@ export function Archive() {
               <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(0.8, c)))} aria-label="Frekans aralığının sağ kenarını daralt" className={ayarDugmesiSinifi}>Sağı daralt</button>
               <button type="button" disabled={aralikSagTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(1.25, c)))} aria-label="Frekans aralığının sağ kenarını genişlet" className={ayarDugmesiSinifi}>Sağı genişlet</button>
               <label className="flex items-center gap-1.5 text-[13px]">Alt Hz
-                <input key={`alt-${sinirAnahtar}-${aralik[0]}`} defaultValue={aralikSayiMetni(aralik[0])} type="text" inputMode="decimal" aria-label="Aralık alt sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[0]) ? undefined : sinirUygula("lo", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+                <input key={`alt-${sinirAnahtar}-${aralik[0]}`} defaultValue={aralikSayiMetni(aralik[0])} type="text" inputMode="decimal" aria-label="Aralık alt sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onChange={(e) => setYazilan((y) => ({ ...y, lo: e.currentTarget.value }))} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[0]) ? undefined : sinirUygula("lo", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
               </label>
               <label className="flex items-center gap-1.5 text-[13px]">Üst Hz
-                <input key={`ust-${sinirAnahtar}-${aralik[1]}`} defaultValue={aralikSayiMetni(aralik[1])} type="text" inputMode="decimal" aria-label="Aralık üst sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[1]) ? undefined : sinirUygula("hi", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+                <input key={`ust-${sinirAnahtar}-${aralik[1]}`} defaultValue={aralikSayiMetni(aralik[1])} type="text" inputMode="decimal" aria-label="Aralık üst sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onChange={(e) => setYazilan((y) => ({ ...y, hi: e.currentTarget.value }))} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[1]) ? undefined : sinirUygula("hi", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
               </label>
+              <span className="text-[12px] text-soft" aria-live="polite">Alt bandı: {altBand} · Üst bandı: {ustBand}</span>
             </>
           )}
           {(aralik || zone || group || q.trim() || fav || sort !== "frekans" || harita) && (
