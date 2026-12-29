@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { aralikAyristir, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari } from "./harita";
+import { INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -102,6 +102,11 @@ describe("aralik sayi yazimi", () => {
     expect(aralikDegeri("20")).toBe(20);
     expect(aralikDegeri(" 1,5 ")).toBe(1.5);
     expect(aralikDegeri("1300000")).toBe(1300000);
+    expect(aralikDegeri("20k")).toBe(20000);
+    expect(aralikDegeri("20 khz")).toBe(20000);
+    expect(aralikDegeri("20hz")).toBe(20);
+    expect(aralikDegeri("2M")).toBe(2000000);
+    expect(aralikDegeri("20x")).toBeNull();
     expect(aralikDegeri("abc")).toBeNull();
     expect(aralikDegeri("0")).toBeNull();
     expect(aralikDegeri("-5")).toBeNull();
@@ -113,5 +118,14 @@ describe("aralik sayi yazimi", () => {
     expect(aralikSayiMetni(1.5)).toBe("7");
     expect(aralikSayiMetni(99999999)).toBe("1300000");
     expect(aralikSayiMetni(Number.NaN)).toBe("");
+  });
+});
+
+describe("insan kulagi hazir araligi", () => {
+  it("20 Hz - 20 kHz değerindedir ve eşitliği denetler", () => {
+    expect(INSAN_KULAGI_ARALIGI).toEqual([20, 20000]);
+    expect(aralikAyni([20, 20000], INSAN_KULAGI_ARALIGI)).toBe(true);
+    expect(aralikAyni([20, 20001], INSAN_KULAGI_ARALIGI)).toBe(false);
+    expect(aralikAyni(null, INSAN_KULAGI_ARALIGI)).toBe(false);
   });
 });

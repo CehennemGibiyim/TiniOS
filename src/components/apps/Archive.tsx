@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { aralikAyristir, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari } from "@/lib/harita";
+import { INSAN_KULAGI_ARALIGI, aralikAyni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, haritaKonumlari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -18,7 +18,7 @@ function urlAraligi(): [number, number] | null {
   }
 }
 
-type AyarUygula = (a: readonly [number, number] | null) => [number, number] | null;
+type AyarUygula = (a: readonly [number, number] | null, carpan: number) => [number, number] | null;
 
 function urlFavori(): boolean {
   try {
@@ -242,12 +242,12 @@ export function Archive() {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     ayarDurdur();
     basildiRef.current = true;
-    setAralik((onceki) => uygula(onceki));
+    setAralik((onceki) => uygula(onceki, 1));
     const kayit: { zaman: ReturnType<typeof setTimeout> | null } = { zaman: null };
     let adim = 0;
     const dongu = () => {
       const simdiki = aralikRef.current;
-      const sonraki = uygula(simdiki);
+      const sonraki = uygula(simdiki, Math.min(4, 1 + adim * 0.5));
       if (!sonraki || !simdiki || (sonraki[0] === simdiki[0] && sonraki[1] === simdiki[1])) {
         ayarDurdur();
         return;
@@ -264,7 +264,7 @@ export function Archive() {
       basildiRef.current = false;
       return;
     }
-    setAralik((onceki) => uygula(onceki));
+    setAralik((onceki) => uygula(onceki, 1));
   };
   const ayarBitir = () => () => {
     const kayit = tekrarRef.current;
@@ -345,17 +345,18 @@ export function Archive() {
             </select>
           </label>
           <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>Frekans haritası</button>
+          <button type="button" aria-pressed={aralikAyni(aralik, INSAN_KULAGI_ARALIGI)} aria-label="İnsan kulağı aralığını seç (20 Hz – 20 kHz)" title="İnsan kulağı: 20 Hz – 20 kHz" onClick={() => { if (aralikAyni(aralik, INSAN_KULAGI_ARALIGI)) setAralik(null); else { setAralik([...INSAN_KULAGI_ARALIGI]); setHarita(true); } }} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${aralikAyni(aralik, INSAN_KULAGI_ARALIGI) ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>İnsan kulağı</button>
           {aralik && (
             <>
               <button type="button" onClick={() => setAralik(null)} aria-label="Frekans aralığını temizle" className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
                 {fmt(aralik[0])} – {fmt(aralik[1])} ×
               </button>
-              <button type="button" disabled={aralikNokta} {...ayarOlaylari(aralikDaralt)} aria-label="Frekans aralığını daralt" className={ayarDugmesiSinifi}>Daralt</button>
-              <button type="button" disabled={aralikTam} {...ayarOlaylari(aralikGenislet)} aria-label="Frekans aralığını genişlet" className={ayarDugmesiSinifi}>Genişlet</button>
-              <button type="button" disabled={aralikSolTam} {...ayarOlaylari(aralikSoluGenislet)} aria-label="Frekans aralığının sol kenarını genişlet" className={ayarDugmesiSinifi}>Solu genişlet</button>
-              <button type="button" disabled={aralikNokta} {...ayarOlaylari(aralikSoluDaralt)} aria-label="Frekans aralığının sol kenarını daralt" className={ayarDugmesiSinifi}>Solu daralt</button>
-              <button type="button" disabled={aralikNokta} {...ayarOlaylari(aralikSagiDaralt)} aria-label="Frekans aralığının sağ kenarını daralt" className={ayarDugmesiSinifi}>Sağı daralt</button>
-              <button type="button" disabled={aralikSagTam} {...ayarOlaylari(aralikSagiGenislet)} aria-label="Frekans aralığının sağ kenarını genişlet" className={ayarDugmesiSinifi}>Sağı genişlet</button>
+              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label="Frekans aralığını daralt" className={ayarDugmesiSinifi}>Daralt</button>
+              <button type="button" disabled={aralikTam} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(1.25, c)))} aria-label="Frekans aralığını genişlet" className={ayarDugmesiSinifi}>Genişlet</button>
+              <button type="button" disabled={aralikSolTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(0.8, c)))} aria-label="Frekans aralığının sol kenarını genişlet" className={ayarDugmesiSinifi}>Solu genişlet</button>
+              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(1.25, c)))} aria-label="Frekans aralığının sol kenarını daralt" className={ayarDugmesiSinifi}>Solu daralt</button>
+              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(0.8, c)))} aria-label="Frekans aralığının sağ kenarını daralt" className={ayarDugmesiSinifi}>Sağı daralt</button>
+              <button type="button" disabled={aralikSagTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(1.25, c)))} aria-label="Frekans aralığının sağ kenarını genişlet" className={ayarDugmesiSinifi}>Sağı genişlet</button>
               <label className="flex items-center gap-1.5 text-[13px]">Alt Hz
                 <input key={`alt-${sinirAnahtar}-${aralik[0]}`} defaultValue={aralikSayiMetni(aralik[0])} type="text" inputMode="decimal" aria-label="Aralık alt sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[0]) ? undefined : sinirUygula("lo", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
               </label>
