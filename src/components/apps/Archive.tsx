@@ -63,12 +63,21 @@ export function Archive() {
       </div>
       {harita && list.length > 0 && (
         <div className="relative mx-3 mt-3 h-36 shrink-0 overflow-hidden rounded-xl ring-1 ring-line" role="group" aria-label="Frekans haritası: noktalar canlılara karşılık gelir; tıklayınca dosyası açılır">
-          <span className="absolute inset-y-0 left-0" style={{ width: `${toPos(20) * 100}%`, background: ZONES.infra.tint }} />
-          <span className="absolute inset-y-0" style={{ left: `${toPos(20) * 100}%`, width: `${(toPos(20000) - toPos(20)) * 100}%`, background: ZONES.ses.tint }} />
-          <span className="absolute inset-y-0 right-0" style={{ left: `${toPos(20000) * 100}%`, background: ZONES.ultra.tint }} />
-          <span className="absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
-          <span className="absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>Duyulabilir</span>
-          <span className="absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>Ultrases</span>
+          {([["infra", `${toPos(20) * 100}%`, undefined], ["ses", `${toPos(20) * 100}%`, `${(toPos(20000) - toPos(20)) * 100}%`], ["ultra", `${toPos(20000) * 100}%`, undefined]] as const).map(([z, sol, gen]) => (
+            <button
+              key={z}
+              type="button"
+              onClick={() => setZone(zone === z ? "" : z)}
+              aria-pressed={zone === z}
+              aria-label={`${ZONES[z].label} bandına göre süz`}
+              title={`${ZONES[z].label} — ${ZONES[z].hint.toLocaleLowerCase("tr")}`}
+              className="absolute inset-y-0 cursor-pointer"
+              style={{ left: z === "infra" ? 0 : sol, width: gen ?? (z === "infra" ? sol : undefined), right: z === "ultra" ? 0 : undefined, background: ZONES[z].tint, boxShadow: zone === z ? `inset 0 0 0 2px ${ZONES[z].color}` : undefined }}
+            />
+          ))}
+          <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
+          <span className="pointer-events-none absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>Duyulabilir</span>
+          <span className="pointer-events-none absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>Ultrases</span>
           {haritaKonumlari(list).map((n, i) => {
             const o = list.find((x) => x.slug === n.slug)!;
             return (

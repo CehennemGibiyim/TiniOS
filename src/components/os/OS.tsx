@@ -153,7 +153,16 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
         const n = new Notification(baslik, { body: govde, icon: yolda("/icons/icon-192.png"), tag });
         n.onclick = () => {
           window.focus();
-          if (slug) {
+          if (!slug) {
+            try {
+              if ("speechSynthesis" in window) {
+                const u = new SpeechSynthesisUtterance(govde);
+                u.lang = "tr-TR";
+                u.rate = 0.95;
+                window.speechSynthesis.speak(u);
+              }
+            } catch {}
+          } else {
             setSelection({ kind: "arsiv", slug });
             setDocTarget({ kind: "arsiv", slug });
             open("canli");

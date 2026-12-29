@@ -7,12 +7,12 @@ import { yerelAnahtar, yerelOku } from "./mode";
  * olaylar bir sonraki kayıtta budanır.
  */
 
-export type OlayTur = "dinleme" | "belgesel" | "olcum" | "canli";
+export type OlayTur = "dinleme" | "belgesel" | "olcum" | "canli" | "karsilastirma";
 export type Olay = { ts: number; tur: OlayTur; ref?: string };
 
 const BAZ = "tinios-olaylar";
 const GUN = 86_400_000;
-const TURLAR: readonly OlayTur[] = ["dinleme", "belgesel", "olcum", "canli"];
+const TURLAR: readonly OlayTur[] = ["dinleme", "belgesel", "olcum", "canli", "karsilastirma"];
 
 function oku(): Olay[] {
   try {
@@ -47,7 +47,7 @@ export type HaftalikOzet = Record<OlayTur, number> & { toplam: number };
 /** Son 7 günün (şimdi dahil) tür başına olay sayımı. */
 export function haftalikOzet(simdi: number = Date.now(), liste: readonly Olay[] = oku()): HaftalikOzet {
   const baslangic = simdi - 7 * GUN;
-  const out: HaftalikOzet = { dinleme: 0, belgesel: 0, olcum: 0, canli: 0, toplam: 0 };
+  const out: HaftalikOzet = { dinleme: 0, belgesel: 0, olcum: 0, canli: 0, karsilastirma: 0, toplam: 0 };
   for (const o of liste) {
     if (o.ts >= baslangic && o.ts <= simdi) {
       out[o.tur]++;
@@ -78,6 +78,7 @@ export function haftalikBildirimMetni(ozet: HaftalikOzet, enCokAdi?: string): st
   if (ozet.belgesel) parcalar.push(`${ozet.belgesel} belgesel`);
   if (ozet.olcum) parcalar.push(`${ozet.olcum} ölçüm`);
   if (ozet.canli) parcalar.push(`${ozet.canli} yeni canlı`);
+  if (ozet.karsilastirma) parcalar.push(`${ozet.karsilastirma} karşılaştırma`);
   const enCok = enCokAdi ? ` En çok dinlediğiniz: ${enCokAdi}.` : "";
   return `Bu hafta ${parcalar.join(", ")} yaptınız.${enCok}`;
 }
@@ -98,4 +99,9 @@ export function haftaninEnCokDinleneni(simdi: number = Date.now(), liste: readon
     }
   }
   return enIyi ? { slug: enIyi.slug, adet: enIyi.adet } : null;
+}
+
+/** Belirli türdeki tüm olayların sayısı (keşif yolu sayaçları için). */
+export function olaySayisi(tur: OlayTur, liste: readonly Olay[] = oku()): number {
+  return liste.filter((o) => o.tur === tur).length;
 }

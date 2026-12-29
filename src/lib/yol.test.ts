@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { dinlemeKaydet } from "./dinleme";
 import { puanYaz } from "./avci";
+import { olayKaydet } from "./olay";
 import { yerelAnahtar, yerelHesapYaz } from "./mode";
 import { GOREVLER, gorevDurumu, sonrakiGorev, yolSnapshot, type YolSnapshot } from "./yol";
 
@@ -14,7 +15,7 @@ vi.stubGlobal("localStorage", {
 beforeEach(() => store.clear());
 
 const bos = (kismi: Partial<YolSnapshot> = {}): YolSnapshot => ({
-  dinlenenCesit: 0, dinlemeToplam: 0, favori: 0, not: 0, olcum: 0, avciDogru: 0, rozet: 0, belgesel: 0, atlas: 0, bolgeCesit: 0, ...kismi,
+  dinlenenCesit: 0, dinlemeToplam: 0, favori: 0, not: 0, olcum: 0, avciDogru: 0, rozet: 0, belgesel: 0, atlas: 0, karsilastirma: 0, bolgeCesit: 0, ...kismi,
 });
 
 describe("keşif yolu görevleri", () => {
@@ -30,12 +31,12 @@ describe("keşif yolu görevleri", () => {
     expect(sonrakiGorev(bos({ dinlemeToplam: 1, favori: 1 }))?.id).toBe("ilk-not");
     expect(sonrakiGorev(bos({ dinlemeToplam: 1, favori: 1, not: 1 }))?.id).toBe("ilk-olcum");
     expect(sonrakiGorev(bos({ dinlemeToplam: 1, favori: 1, not: 1, olcum: 1 }))?.id).toBe("ilk-atlas");
-    expect(sonrakiGorev(bos({ dinlemeToplam: 5, dinlenenCesit: 5, favori: 1, not: 1, olcum: 1, atlas: 1, belgesel: 1 }))?.id).toBe("uc-bolge");
-    expect(sonrakiGorev(bos({ dinlemeToplam: 5, dinlenenCesit: 5, favori: 1, not: 1, olcum: 1, atlas: 1, bolgeCesit: 3, belgesel: 1 }))?.id).toBe("avci-ilk");
+    expect(sonrakiGorev(bos({ dinlemeToplam: 5, dinlenenCesit: 5, favori: 1, not: 1, olcum: 1, atlas: 1, karsilastirma: 1, belgesel: 1 }))?.id).toBe("uc-bolge");
+    expect(sonrakiGorev(bos({ dinlemeToplam: 5, dinlenenCesit: 5, favori: 1, not: 1, olcum: 1, atlas: 1, karsilastirma: 1, bolgeCesit: 3, belgesel: 1 }))?.id).toBe("avci-ilk");
   });
 
   it("her şey tamamlanınca sıradaki görev null olur", () => {
-    const hepsi = bos({ dinlemeToplam: 20, dinlenenCesit: 15, favori: 1, not: 1, olcum: 1, avciDogru: 1, rozet: 1, belgesel: 5, atlas: 1, bolgeCesit: 3 });
+    const hepsi = bos({ dinlemeToplam: 20, dinlenenCesit: 15, favori: 1, not: 1, olcum: 1, avciDogru: 1, rozet: 1, belgesel: 5, atlas: 1, karsilastirma: 1, bolgeCesit: 3 });
     expect(sonrakiGorev(hepsi)).toBeNull();
     expect(gorevDurumu(hepsi).every((d) => d.tamam)).toBe(true);
   });
@@ -53,6 +54,11 @@ describe("yolSnapshot", () => {
     expect(s.avciDogru).toBe(1);
     expect(s.rozet).toBeGreaterThanOrEqual(1);
     expect(s.favori).toBe(2);
+  });
+
+  it("karşılaştırma olaylarını sayar", () => {
+    olayKaydet("karsilastirma");
+    expect(yolSnapshot({ favori: 0, not: 0, olcum: 0 }).karsilastirma).toBe(1);
   });
 });
 

@@ -26,7 +26,7 @@ function embedUrl(v: LibraryVideo) {
     return v.kind === "playlist" ? `https://www.youtube-nocookie.com/embed/videoseries?list=${id}&${common}` : `https://www.youtube-nocookie.com/embed/${id}?${common}`;
   }
   if (v.provider === "dailymotion") return `https://geo.dailymotion.com/player.html?video=${id}`;
-  if (v.provider === "vimeo") return `https://player.vimeo.com/video/${id}?autoplay=1&texttrack=tr`;
+  if (v.provider === "vimeo") return `https://player.vimeo.com/video/${id}?autoplay=1&texttrack=tr&api=1`;
   return `https://archive.org/embed/${id}?autoplay=1`;
 }
 function pageUrl(v: LibraryVideo) {
@@ -121,6 +121,35 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
       clearInterval(iv);
       clearTimeout(ilk);
     };
+  }, [playing]);
+
+  // Vimeo ilerlemesi: playProgress olayları konumu bildirir; hazır olunca kaldığı yere sarılır.
+  useEffect(() => {
+    if (!playing || playing.provider !== "vimeo") return;
+    const hedefId = playing.id;
+    const gonder = (obj: Record<string, unknown>) => {
+      try {
+        cerceve.current?.contentWindow?.postMessage(JSON.stringify(obj), "https://player.vimeo.com");
+      } catch {}
+    };
+    const dinle = (e: MessageEvent) => {
+      if (e.origin !== "https://player.vimeo.com") return;
+      if (cerceve.current && e.source !== cerceve.current.contentWindow) return;
+      try {
+        const d = JSON.parse(typeof e.data === "string" ? e.data : "") as { event?: string; data?: { seconds?: unknown; duration?: unknown } };
+        if (d.event === "ready") {
+          gonder({ method: "addEventListener", value: "playProgress" });
+          const iler = ilerlemeOku("vimeo", hedefId);
+          if (iler && iler.sn >= 10) gonder({ method: "seekTo", value: iler.sn });
+        } else if (d.event === "playProgress") {
+          const sn = d.data?.seconds;
+          const dur = d.data?.duration;
+          if (typeof sn === "number" && typeof dur === "number" && dur > 0) ilerlemeKaydet("vimeo", hedefId, sn, dur);
+        }
+      } catch {}
+    };
+    window.addEventListener("message", dinle);
+    return () => window.removeEventListener("message", dinle);
   }, [playing]);
 
   const play = useCallback((v: LibraryVideo) => {
