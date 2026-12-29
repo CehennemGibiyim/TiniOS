@@ -4,6 +4,13 @@ import { F_MAX, F_MIN, toPos } from "./freq";
 
 export type HaritaNoktasi = { slug: string; yuzde: number };
 
+/** İnsan kulağının kabaca duyduğu aralık; hazır düğmenin değeri. */
+export const INSAN_KULAGI_ARALIGI: [number, number] = [20, 20000];
+
+export function aralikAyni(a: readonly [number, number] | null, b: readonly [number, number] | null): boolean {
+  return !!a && !!b && a[0] === b[0] && a[1] === b[1];
+}
+
 /** Zirve, seçili frekans aralığındaysa (ya da aralık yoksa) true. */
 export function aralikIci(peak: number, aralik: readonly [number, number] | null): boolean {
   return !aralik || (peak >= aralik[0] && peak <= aralik[1]);
@@ -36,9 +43,14 @@ export function aralikSayiMetni(n: number): string {
   return Number.isFinite(n) ? sayiMetni(Math.max(F_MIN, Math.min(F_MAX, n))) : "";
 }
 
-/** Yazılan Hz değerini çözer ("20", "1,5"); geçersizde null. */
+/** Yazılan değeri çözer ("20", "1,5", "20k", "20 khz", "2M"); geçersizde null. */
 export function aralikDegeri(metin: string): number | null {
-  const v = Number(metin.trim().replace(/\s+/g, "").replace(",", "."));
+  const m = /^([0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)([a-zA-Z]*)$/.exec(metin.trim().replace(/\s+/g, ""));
+  if (!m) return null;
+  const birim = m[2].toLowerCase();
+  const carpan = birim === "" || birim === "hz" ? 1 : birim === "k" || birim === "khz" ? 1000 : birim === "m" || birim === "mhz" ? 1000000 : 0;
+  if (!carpan) return null;
+  const v = Number(m[1].replace(",", ".")) * carpan;
   return Number.isFinite(v) && v > 0 ? v : null;
 }
 
