@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -20,6 +20,8 @@ function urlAraligi(): [number, number] | null {
 }
 
 type AyarUygula = (a: readonly [number, number] | null, carpan: number) => [number, number] | null;
+
+const HAZIR_BANT: Record<string, Zone> = { insan: "ses", infra: "infra", ultra: "ultra" };
 
 function urlFavori(): boolean {
   try {
@@ -231,7 +233,7 @@ export function Archive() {
     if (kenar === "lo") setAralik([Math.min(kisitli, aralik[1]), aralik[1]]);
     else setAralik([aralik[0], Math.max(kisitli, aralik[0])]);
   };
-  const bantEtiketi = (v: number | null) => (v === null ? "geçersiz" : ZONES[zoneOf(v)].label);
+  const bantEtiketi = (v: number | null) => (v === null ? "geçersiz" : `${ZONES[zoneOf(v)].label} (${bantSayisi(haritaListesi, v)} canlı)`);
   const altBand = !aralik ? "" : yazilan.lo !== null ? bantEtiketi(aralikDegeri(yazilan.lo)) : bantEtiketi(aralik[0]);
   const ustBand = !aralik ? "" : yazilan.hi !== null ? bantEtiketi(aralikDegeri(yazilan.hi)) : bantEtiketi(aralik[1]);
   const tekrarRef = useRef<{ zaman: ReturnType<typeof setTimeout> | null } | null>(null);
@@ -331,6 +333,7 @@ export function Archive() {
   const aralikNokta = !!aralik && aralik[0] >= aralik[1];
   const aralikSolTam = !!aralik && aralik[0] <= F_MIN;
   const aralikSagTam = !!aralik && aralik[1] >= F_MAX;
+  const hazirSecili = HAZIR_ARALIKLAR.find((h) => aralikAyni(aralik, h.aralik));
   const ayarDugmesiSinifi = "rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50 touch-none select-none";
 
   return (
@@ -361,12 +364,12 @@ export function Archive() {
           </label>
           <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>Frekans haritası</button>
           {HAZIR_ARALIKLAR.map((h) => (
-            <button key={h.anahtar} type="button" aria-pressed={aralikAyni(aralik, h.aralik)} aria-label={`${h.ad} aralığını seç (${fmt(h.aralik[0])} – ${fmt(h.aralik[1])})`} title={`${h.ad}: ${fmt(h.aralik[0])} – ${fmt(h.aralik[1])}`} onClick={() => { if (aralikAyni(aralik, h.aralik)) setAralik(null); else { setAralik([...h.aralik]); setHarita(true); } }} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${aralikAyni(aralik, h.aralik) ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>{h.ad}</button>
+            <button key={h.anahtar} type="button" aria-pressed={aralikAyni(aralik, h.aralik)} aria-label={`${h.ad} aralığını seç (${fmt(h.aralik[0])} – ${fmt(h.aralik[1])})`} title={`${h.ad}: ${fmt(h.aralik[0])} – ${fmt(h.aralik[1])}`} onClick={() => { if (aralikAyni(aralik, h.aralik)) setAralik(null); else { setAralik([...h.aralik]); setHarita(true); } }} style={{ background: aralikAyni(aralik, h.aralik) ? ZONES[HAZIR_BANT[h.anahtar]].color : ZONES[HAZIR_BANT[h.anahtar]].tint, color: aralikAyni(aralik, h.aralik) ? "#fff" : ZONES[HAZIR_BANT[h.anahtar]].color, borderColor: ZONES[HAZIR_BANT[h.anahtar]].color }} className="rounded-full border px-3 py-1 text-[13px] font-semibold hover:opacity-90">{h.ad}</button>
           ))}
           {aralik && (
             <>
-              <button type="button" onClick={() => setAralik(null)} aria-label="Frekans aralığını temizle" className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
-                {fmt(aralik[0])} – {fmt(aralik[1])} ×
+              <button type="button" onClick={() => setAralik(null)} aria-label={hazirSecili ? `${hazirSecili.ad} aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])})` : "Frekans aralığını temizle"} title={hazirSecili ? `${fmt(aralik[0])} – ${fmt(aralik[1])}` : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
+                {hazirSecili ? `${hazirSecili.ad} ×` : `${fmt(aralik[0])} – ${fmt(aralik[1])} ×`}
               </button>
               <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label="Frekans aralığını daralt" className={ayarDugmesiSinifi}>Daralt</button>
               <button type="button" disabled={aralikTam} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(1.25, c)))} aria-label="Frekans aralığını genişlet" className={ayarDugmesiSinifi}>Genişlet</button>

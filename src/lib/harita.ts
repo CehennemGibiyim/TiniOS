@@ -1,4 +1,4 @@
-import { F_MAX, F_MIN, toPos } from "./freq";
+import { F_MAX, F_MIN, toPos, zoneOf } from "./freq";
 
 /** Arşiv haritası: her canlının logaritmik frekans cetvelindeki yüzde konumu. */
 
@@ -27,6 +27,13 @@ export function hazirAralikAnahtari(aralik: readonly [number, number] | null): s
 export function hazirAralik(anahtar: string | null | undefined): [number, number] | null {
   const h = HAZIR_ARALIKLAR.find((x) => x.anahtar === anahtar);
   return h ? [...h.aralik] as [number, number] : null;
+}
+
+/** Verilen Hz değerinin bandına düşen canlıların sayısı. */
+export function bantSayisi(canlilar: readonly { peak: number }[], hz: number): number {
+  if (!Number.isFinite(hz) || hz <= 0) return 0;
+  const bant = zoneOf(hz);
+  return canlilar.filter((o) => Number.isFinite(o.peak) && o.peak > 0 && zoneOf(o.peak) === bant).length;
 }
 
 /** Zirve, seçili frekans aralığındaysa (ya da aralık yoksa) true. */
