@@ -60,6 +60,26 @@ export function aralikGenislet(aralik: readonly [number, number] | null): [numbe
   return aralikOlcekle(aralik, 1.25);
 }
 
+/** Tek kenarı çarparak kaydırır (sol: alt sınır, sağ: üst sınır); diğer kenarı ve cetveli aşamaz. */
+export function aralikKenari(aralik: readonly [number, number] | null, kenar: "sol" | "sag", carpan: number): [number, number] | null {
+  if (!aralik) return null;
+  const [a, b] = aralik;
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) return null;
+  let [lo, hi] = a <= b ? [a, b] : [b, a];
+  lo = Math.max(F_MIN, Math.min(F_MAX, lo));
+  hi = Math.max(F_MIN, Math.min(F_MAX, hi));
+  if (hi < lo) hi = lo;
+  if (!Number.isFinite(carpan) || carpan <= 0) return [lo, hi];
+  if (kenar === "sol") lo = Math.max(F_MIN, Math.min(hi, lo * carpan));
+  else hi = Math.min(F_MAX, Math.max(lo, hi * carpan));
+  return [lo, hi];
+}
+
+export const aralikSoluGenislet = (aralik: readonly [number, number] | null) => aralikKenari(aralik, "sol", 0.8);
+export const aralikSoluDaralt = (aralik: readonly [number, number] | null) => aralikKenari(aralik, "sol", 1.25);
+export const aralikSagiDaralt = (aralik: readonly [number, number] | null) => aralikKenari(aralik, "sag", 0.8);
+export const aralikSagiGenislet = (aralik: readonly [number, number] | null) => aralikKenari(aralik, "sag", 1.25);
+
 export function haritaKonumlari(canlilar: readonly { slug: string; peak: number }[]): HaritaNoktasi[] {
   return canlilar
     .filter((o) => Number.isFinite(o.peak) && o.peak > 0)

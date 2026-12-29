@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { aralikAyristir, aralikDaralt, aralikGenislet, aralikIci, aralikMetni, haritaKonumlari } from "./harita";
+import { aralikAyristir, aralikDaralt, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -72,5 +72,27 @@ describe("aralik daralt/genislet", () => {
   it("geçersiz aralıkta null döner", () => {
     expect(aralikDaralt(null)).toBeNull();
     expect(aralikGenislet([0, 100])).toBeNull();
+  });
+});
+
+describe("aralik kenarlari", () => {
+  it("her kenarı ayrı ayrı kaydırır", () => {
+    expect(aralikSoluGenislet([100, 10000])).toEqual([80, 10000]);
+    expect(aralikSoluDaralt([100, 10000])).toEqual([125, 10000]);
+    expect(aralikSagiDaralt([100, 10000])).toEqual([100, 8000]);
+    expect(aralikSagiGenislet([100, 10000])).toEqual([100, 12500]);
+    expect(aralikKenari([100, 10000], "sol", 2)).toEqual([200, 10000]);
+  });
+
+  it("cetvele ve öbür kenara kıstırır", () => {
+    expect(aralikSoluGenislet([7, 100])).toEqual([7, 100]);
+    expect(aralikSagiGenislet([100, 1300000])).toEqual([100, 1300000]);
+    expect(aralikSoluDaralt([9000, 10000])).toEqual([10000, 10000]);
+    expect(aralikSagiDaralt([1000, 1100])).toEqual([1000, 1000]);
+  });
+
+  it("geçersiz aralıkta null döner", () => {
+    expect(aralikKenari(null, "sol", 0.8)).toBeNull();
+    expect(aralikSagiGenislet([0, 100])).toBeNull();
   });
 });
