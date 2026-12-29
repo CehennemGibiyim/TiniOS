@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSoluDaralt, aralikSoluGenislet, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -127,5 +127,11 @@ describe("insan kulagi hazir araligi", () => {
     expect(aralikAyni([20, 20000], INSAN_KULAGI_ARALIGI)).toBe(true);
     expect(aralikAyni([20, 20001], INSAN_KULAGI_ARALIGI)).toBe(false);
     expect(aralikAyni(null, INSAN_KULAGI_ARALIGI)).toBe(false);
+    expect(HAZIR_ARALIKLAR.map((h) => h.anahtar)).toEqual(["insan", "infra", "ultra"]);
+    expect(hazirAralikAnahtari(INSAN_KULAGI_ARALIGI)).toBe("insan");
+    expect(hazirAralikAnahtari([7, 20])).toBe("infra");
+    expect(hazirAralikAnahtari([100, 200])).toBeNull();
+    expect(hazirAralik("ultra")).toEqual([20000, 1300000]);
+    expect(hazirAralik("yok")).toBeNull();
   });
 });
