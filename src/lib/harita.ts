@@ -1,4 +1,4 @@
-import { toPos } from "./freq";
+import { F_MAX, F_MIN, toPos } from "./freq";
 
 /** Arşiv haritası: her canlının logaritmik frekans cetvelindeki yüzde konumu. */
 
@@ -29,6 +29,35 @@ export function aralikAyristir(metin: string | null | undefined): [number, numbe
   const b = Number(m[2].replace(",", "."));
   if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) return null;
   return a <= b ? [a, b] : [b, a];
+}
+
+/** Aralığı logaritmik merkez çevresinde ölçekler; cetvel sınırlarına kıstırır. */
+export function aralikOlcekle(aralik: readonly [number, number] | null, carpan: number): [number, number] | null {
+  if (!aralik) return null;
+  const [a, b] = aralik;
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) return null;
+  let [lo, hi] = a <= b ? [a, b] : [b, a];
+  lo = Math.max(F_MIN, Math.min(F_MAX, lo));
+  hi = Math.max(F_MIN, Math.min(F_MAX, hi));
+  if (hi < lo) hi = lo;
+  if (!Number.isFinite(carpan) || carpan <= 0) return [lo, hi];
+  const merkez = Math.sqrt(lo * hi);
+  let yari = Math.log(hi / lo) / 2;
+  if (yari === 0) yari = carpan > 1 ? Math.log(1.5) : 0;
+  const yeniYari = Math.max(0, yari * carpan);
+  const yeniLo = Math.max(F_MIN, merkez * Math.exp(-yeniYari));
+  const yeniHi = Math.min(F_MAX, merkez * Math.exp(yeniYari));
+  return yeniHi < yeniLo ? [yeniLo, yeniLo] : [yeniLo, yeniHi];
+}
+
+/** Aralığı merkez çevresinde daraltır (sürükleyemeyenler için klavye yolu). */
+export function aralikDaralt(aralik: readonly [number, number] | null): [number, number] | null {
+  return aralikOlcekle(aralik, 0.8);
+}
+
+/** Aralığı merkez çevresinde genişletir. */
+export function aralikGenislet(aralik: readonly [number, number] | null): [number, number] | null {
+  return aralikOlcekle(aralik, 1.25);
 }
 
 export function haritaKonumlari(canlilar: readonly { slug: string; peak: number }[]): HaritaNoktasi[] {

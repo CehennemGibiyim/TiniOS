@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { aralikAyristir, aralikIci, aralikMetni, haritaKonumlari } from "./harita";
+import { aralikAyristir, aralikDaralt, aralikGenislet, aralikIci, aralikMetni, haritaKonumlari } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -48,5 +48,29 @@ describe("aralik bağlantısı", () => {
     expect(aralikAyristir("abc")).toBeNull();
     expect(aralikAyristir("20")).toBeNull();
     expect(aralikAyristir("-5-10")).toBeNull();
+  });
+});
+
+describe("aralik daralt/genislet", () => {
+  it("logaritmik merkez çevresinde simetrik ölçekler", () => {
+    const dar = aralikDaralt([100, 10000])!;
+    expect(Math.sqrt(dar[0] * dar[1])).toBeCloseTo(1000, 6);
+    expect(dar[1] / dar[0]).toBeCloseTo(Math.pow(100, 0.8), 6);
+    const gen = aralikGenislet([100, 10000])!;
+    expect(Math.sqrt(gen[0] * gen[1])).toBeCloseTo(1000, 6);
+    expect(gen[1] / gen[0]).toBeCloseTo(Math.pow(100, 1.25), 6);
+  });
+
+  it("cetvel sınırlarına kıstırır, tek noktayı genişletebilir", () => {
+    expect(aralikGenislet([7, 1300000])).toEqual([7, 1300000]);
+    const nokta = aralikGenislet([1000, 1000])!;
+    expect(nokta[0]).toBeLessThan(1000);
+    expect(nokta[1]).toBeGreaterThan(1000);
+    expect(aralikDaralt([1000, 1000])).toEqual([1000, 1000]);
+  });
+
+  it("geçersiz aralıkta null döner", () => {
+    expect(aralikDaralt(null)).toBeNull();
+    expect(aralikGenislet([0, 100])).toBeNull();
   });
 });
