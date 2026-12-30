@@ -84,7 +84,8 @@ function ozetIcerigi(ozet: YedekOzeti): string {
   const bolumler = ozet.bolumler.length ? ` (${ozet.bolumler.map((b) => `${BOLUM_ETIKET[b.anahtar] ?? b.anahtar}: ${b.kayit}`).join(" · ")})` : "";
   const ek = ozet.ekNesneler.length ? ", dinleme sayaçları ve Avcı puanı dahil" : "";
   const ayar = ozet.ayarVar ? (ozet.hazirBant === null ? "dahil" : `dahil (hazır bant tercihi ${ozet.hazirBant ? "açık" : "kapalı"})`) : "yok";
-  return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}. Ayarlar: ${ayar}.`;
+  const sesli = `${ozet.sesliOnay === null ? "" : `. Sesli onay: ${ozet.sesliOnay ? "açık" : "kapalı"}`}${ozet.sesliKisa === null ? "" : `. Kısa sesli onay: ${ozet.sesliKisa ? "açık" : "kapalı"}`}`;
+  return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}. Ayarlar: ${ayar}${sesli}.`;
 }
 
 /** Statik verinin JSON yedeğini indirme ve geri yükleme. */
@@ -165,7 +166,7 @@ function YedekAraclari() {
             <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={kapsamAnladim} onChange={(e) => setKapsamAnladim(e.target.checked)} className="size-4 accent-ink" /> Farklı kapsama ait olduğunu anladım</label>
           )}
           <div className="mt-2 flex flex-wrap gap-2">
-            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" disabled={!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && !kapsamAnladim} onClick={yukle}>{onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "Bu hesaba yükle" : "Yedeği yükle"}</button>}
+            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" disabled={!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && !kapsamAnladim} title={onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? (kapsamAnladim ? "Bu yedek bu hesabın kapsamına yazılacak" : "Önce farklı kapsama ait olduğunu anladığını işaretle") : undefined} onClick={yukle}>{onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "Bu hesaba yükle" : "Yedeği yükle"}</button>}
             <button type="button" className="btn btn-line" onClick={() => { setOnizleme(null); setKapsamAnladim(false); setHata(null); }}>Vazgeç</button>
           </div>
         </div>
