@@ -136,6 +136,7 @@ export function Archive() {
   const [aralik, setAralik] = useState<[number, number] | null>(baslangicAralik);
   const [aralikDuyuru, setAralikDuyuru] = useState("");
   const [duyurulanAralik, setDuyurulanAralik] = useState(() => (baslangicAralik ? baslangicAralik.join("-") : ""));
+  const oncekiAralikRef = useRef<[number, number] | null>(baslangicAralik);
   const [secimPct, setSecimPct] = useState<[number, number] | null>(null);
   const surukleRef = useRef<{ x0: number; tasindi: boolean } | null>(null);
   const surukleBittiRef = useRef(false);
@@ -449,9 +450,11 @@ export function Archive() {
   // Çip değişimini (kısa gecikmeyle, basılı tutma sırasında boğmadan) canlı bölgeden duyurur.
   useEffect(() => {
     if (aralikAnahtar === duyurulanAralik) return;
+    const onceki = oncekiAralikRef.current;
+    if (aralik) oncekiAralikRef.current = aralik;
     const metin = aralik
       ? `${hazirSecili ? `${hazirSecili.ad} aralığı seçildi` : "Frekans aralığı seçildi"}: ${fmt(aralik[0])} – ${fmt(aralik[1])}${bantMetni}, ${list.length} canlı, %${aralikYuzde}.`
-      : "Frekans aralığı temizlendi.";
+      : onceki ? `Frekans aralığı temizlendi (${fmt(onceki[0])} – ${fmt(onceki[1])}).` : "Frekans aralığı temizlendi.";
     const t = setTimeout(() => {
       setDuyurulanAralik(aralikAnahtar);
       setAralikDuyuru(metin);

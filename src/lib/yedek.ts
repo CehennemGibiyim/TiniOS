@@ -135,7 +135,7 @@ function yedekDogrula(data: unknown): { ok: true; yedek: Yedek } | { ok: false; 
   if (hazirBant !== undefined && typeof hazirBant !== "boolean") {
     return { ok: false, error: "Yedek dosyası bozuk görünüyor (hazır bant tercihi bozuk)." };
   }
-  for (const anahtar of ["rozetSesOnay", "rozetSesKisa"] as const) {
+  for (const anahtar of ["rozetSesOnay", "rozetSesKisa", "dokumHatirla"] as const) {
     const v = (ayar as Record<string, unknown> | undefined)?.[anahtar];
     if (v !== undefined && typeof v !== "boolean") {
       return { ok: false, error: "Yedek dosyası bozuk görünüyor (sesli onay tercihi bozuk)." };

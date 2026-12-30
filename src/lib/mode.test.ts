@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { safeNext, yolda,
   bugunTarih,
-  HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY,
+  DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -38,5 +38,6 @@ describe("harita sürükleme ipucu anahtarı", () => {
   it("sabit anahtar ve sıfırlama olayını verir", () => {
     expect(HARITA_SURUKLE_IPUCU_KEY).toBe("tinios-harita-surukle-ipucu");
     expect(HARITA_IPUCU_SIFIRLA_EVENT).toBe("tinios-harita-ipucu-sifirla");
+    expect(DOKUM_ACIK_KEY).toBe("tinios-dokum-acik");
   });
 });

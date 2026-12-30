@@ -24,6 +24,9 @@ export const HARITA_SURUKLE_IPUCU_KEY = "tinios-harita-surukle-ipucu";
 /** Ayarlar'dan ipucu sıfırlanınca yayımlanan olay (açık Arşiv anında yeniden gösterir). */
 export const HARITA_IPUCU_SIFIRLA_EVENT = "tinios-harita-ipucu-sifirla";
 
+/** Ayar dökümünün açık/kapalı seçimini cihazda saklayan anahtar (tercih açıksa kullanılır). */
+export const DOKUM_ACIK_KEY = "tinios-dokum-acik";
+
 export type YerelHesap = { name: string; email: string; guest: boolean };
 
 export function yerelHesap(): YerelHesap | null {
