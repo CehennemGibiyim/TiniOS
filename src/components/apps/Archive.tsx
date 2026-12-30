@@ -449,20 +449,24 @@ export function Archive() {
   const duyuruAltBand = aralik ? bantEtiketi(aralik[0]) : "";
   const duyuruUstBand = aralik ? bantEtiketi(aralik[1]) : "";
   const bantMetni = aralik ? (duyuruAltBand === duyuruUstBand ? ` (${duyuruAltBand})` : ` (${duyuruAltBand} – ${duyuruUstBand})`) : "";
+  const bantAdi = aralik ? (duyuruAltBand === duyuruUstBand ? duyuruAltBand : `${duyuruAltBand} – ${duyuruUstBand}`) : "";
   const sonBantMetni = sonAralik ? (bantEtiketi(sonAralik[0]) === bantEtiketi(sonAralik[1]) ? `, ${bantEtiketi(sonAralik[0])}` : `, ${bantEtiketi(sonAralik[0])} – ${bantEtiketi(sonAralik[1])}`) : "";
   const sonHazir = HAZIR_ARALIKLAR.find((h) => aralikAyni(sonAralik, h.aralik));
+  const sonAltBand = sonAralik ? bantEtiketi(sonAralik[0]) : "";
+  const sonUstBand = sonAralik ? bantEtiketi(sonAralik[1]) : "";
+  const sonBantAdi = sonAralik ? (sonAltBand === sonUstBand ? sonAltBand : `${sonAltBand} – ${sonUstBand}`) : "";
   // Çip değişimini (kısa gecikmeyle, basılı tutma sırasında boğmadan) canlı bölgeden duyurur.
   useEffect(() => {
     if (aralikAnahtar === duyurulanAralik) return;
     const metin = aralik
-      ? `${hazirSecili ? `${hazirSecili.ad} aralığı seçildi` : "Frekans aralığı seçildi"}: ${fmt(aralik[0])} – ${fmt(aralik[1])}${bantMetni}, ${list.length} canlı, %${aralikYuzde}.`
-      : sonAralik ? `${sonHazir ? `${sonHazir.ad} aralığı temizlendi` : "Frekans aralığı temizlendi"} (${fmt(sonAralik[0])} – ${fmt(sonAralik[1])}${sonBantMetni}).` : "Frekans aralığı temizlendi.";
+      ? `${hazirSecili ? `${hazirSecili.ad} (${bantAdi}) aralığı seçildi` : "Frekans aralığı seçildi"}: ${fmt(aralik[0])} – ${fmt(aralik[1])}${hazirSecili ? "" : bantMetni}, ${list.length} canlı, %${aralikYuzde}.`
+      : sonAralik ? `${sonHazir ? `${sonHazir.ad} (${sonBantAdi}) aralığı temizlendi` : "Frekans aralığı temizlendi"} (${fmt(sonAralik[0])} – ${fmt(sonAralik[1])}${sonHazir ? "" : sonBantMetni}).` : "Frekans aralığı temizlendi.";
     const t = setTimeout(() => {
       setDuyurulanAralik(aralikAnahtar);
       setAralikDuyuru(metin);
     }, 350);
     return () => clearTimeout(t);
-  }, [aralikAnahtar, aralik, hazirSecili, list.length, aralikYuzde, duyurulanAralik, bantMetni, sonAralik, sonBantMetni, sonHazir]);
+  }, [aralikAnahtar, aralik, hazirSecili, list.length, aralikYuzde, duyurulanAralik, bantMetni, sonAralik, sonBantMetni, sonHazir, bantAdi, sonBantAdi]);
   const ayarDugmesiSinifi = "rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50 touch-none select-none";
 
   return (
