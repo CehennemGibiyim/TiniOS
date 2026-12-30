@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, BAGLANTI_KOPYALA_METNI, BANT_SECIM_ETIKETI, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HARITA_SURUKLE_IPUCU_METNI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, BANT_SECIM_ETIKETI, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HARITA_SURUKLE_IPUCU_METNI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -470,11 +470,11 @@ export function Archive() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="sticky top-0 z-10 grid gap-2 border-b border-line bg-pane p-3">
-        <input className="field" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Canlı ara" aria-label="Canlı ara" />
+        <input className="field" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={ARA_ETIKETI} aria-label={ARA_ETIKETI} />
         <span className="sr-only" role="status">{aralikDuyuru}</span>
         <div className="grid grid-cols-2 gap-2">
-          <select className="field" value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Grup">
-            <option value="">Tüm gruplar</option>
+          <select className="field" value={group} onChange={(e) => setGroup(e.target.value)} aria-label={GRUP_ETIKETI}>
+            <option value="">{GRUP_TUM_METNI}</option>
             {used.map((g) => <option key={g}>{g}</option>)}
           </select>
           <select className="field" value={zone} onChange={(e) => setZone(e.target.value as Zone | "")} aria-label={BANT_SECIM_ETIKETI}>
@@ -487,11 +487,9 @@ export function Archive() {
             <input type="checkbox" checked={fav} onChange={(e) => setFav(e.target.checked)} className="size-4 accent-ink" /> {YALNIZCA_FAVORILER_METNI}
           </label>
           <label className="flex items-center gap-2 py-0.5 text-[13px]">
-            Sıralama
-            <select className="field w-auto py-1" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sıralama">
-              <option value="frekans">Frekansa göre</option>
-              <option value="isim">İsme göre</option>
-              <option value="dinleme">En çok dinlediğim</option>
+            {SIRALAMA_ETIKETI}
+            <select className="field w-auto py-1" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={SIRALAMA_ETIKETI}>
+              {SIRALAMA_SECENEKLERI.map((s) => <option key={s.deger} value={s.deger}>{s.metin}</option>)}
             </select>
           </label>
           <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>{HARITA_DUGME_METNI}</button>
@@ -559,9 +557,9 @@ export function Archive() {
               <button ref={ipucuKapatRef} type="button" aria-label={SURUKLEME_IPUCU_KAPAT_ETIKETI} title={SURUKLEME_IPUCU_KAPAT_BASLIGI} onClick={(e) => { e.stopPropagation(); surukleIpucunuKapat(); }} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
             </span>
           )}
-          <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
-          <span className="pointer-events-none absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>Duyulabilir</span>
-          <span className="pointer-events-none absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>Ultrases</span>
+          <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>{ZONES.infra.label}</span>
+          <span className="pointer-events-none absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>{ZONES.ses.label}</span>
+          <span className="pointer-events-none absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>{ZONES.ultra.label}</span>
           {haritaKonumlari(haritaListesi).map((n, i) => {
             const o = haritaListesi.find((x) => x.slug === n.slug)!;
             const disarida = !!aralik && !aralikIci(o.peak, aralik);
@@ -570,8 +568,8 @@ export function Archive() {
               <button
                 key={n.slug}
                 type="button"
-                title={`${o.slug === os.todaySlug ? "Bugünün canlısı: " : ""}${o.name} — ${short(o)}${disarida ? " · seçili aralığın dışında" : ""}`}
-                aria-label={`${o.name} (${short(o)})${disarida ? " — seçili aralığın dışında" : ""} dosyasını aç`}
+                title={noktaBasligi(o.name, short(o), o.slug === os.todaySlug, disarida)}
+                aria-label={noktaEtiketi(o.name, short(o), disarida)}
                 onClick={() => { if (surukleBittiRef.current) { surukleBittiRef.current = false; return; } onSelect(o); }}
                 className={`absolute grid size-6 -translate-x-1/2 place-items-center ${disarida ? "opacity-25 saturate-0" : ""}`}
                 style={{ left: `${n.yuzde}%`, bottom: `${22 + (i % 3) * 24}px` }}

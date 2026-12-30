@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { F_MAX, F_MIN, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, BAGLANTI_KOPYALA_METNI, BANT_SECIM_ETIKETI, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, ayarDugmeMetni, bantIpucuMetni, canliHaritaEtiketi, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
+import { F_MAX, F_MIN, ZONES, toPos } from "./freq";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, BANT_SECIM_ETIKETI, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, ayarDugmeMetni, bantIpucuMetni, canliHaritaEtiketi, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -302,5 +302,35 @@ describe("harita ve seçim sabitleri", () => {
     expect(BANT_SECIM_TUM_METNI).toBe("Tüm bantlar");
     expect(YALNIZCA_FAVORILER_METNI).toBe("Yalnızca favoriler");
     expect(HAZIRDA_BANDI_SEC_METNI).toBe("Hazırda bandı da seç");
+  });
+});
+
+describe("arama/grup/sıralama sabitleri", () => {
+  it("etiketler ve tüm seçeneği sabittir", () => {
+    expect(ARA_ETIKETI).toBe("Canlı ara");
+    expect(GRUP_ETIKETI).toBe("Grup");
+    expect(GRUP_TUM_METNI).toBe("Tüm gruplar");
+    expect(SIRALAMA_ETIKETI).toBe("Sıralama");
+  });
+
+  it("sıralama seçenekleri değer ve metniyle tek listedir", () => {
+    expect(SIRALAMA_SECENEKLERI).toEqual([
+      { deger: "frekans", metin: "Frekansa göre" },
+      { deger: "isim", metin: "İsme göre" },
+      { deger: "dinleme", metin: "En çok dinlediğim" },
+    ]);
+  });
+});
+
+describe("nokta düğme metinleri", () => {
+  it("etiketi ve başlığı ad, özet ve aralık dışı durumuna göre kurar", () => {
+    expect(noktaEtiketi("Grus grus", "921,6 Hz", false)).toBe("Grus grus (921,6 Hz) dosyasını aç");
+    expect(noktaEtiketi("Grus grus", "921,6 Hz", true)).toBe("Grus grus (921,6 Hz) — seçili aralığın dışında dosyasını aç");
+    expect(noktaBasligi("Grus grus", "921,6 Hz", false, false)).toBe("Grus grus — 921,6 Hz");
+    expect(noktaBasligi("Grus grus", "921,6 Hz", true, true)).toBe("Bugünün canlısı: Grus grus — 921,6 Hz · seçili aralığın dışında");
+  });
+
+  it("bölge adları şerit başlıklarıyla aynı kaynaktan gelir", () => {
+    expect([ZONES.infra.label, ZONES.ses.label, ZONES.ultra.label]).toEqual(["İnfrases", "Duyulabilir", "Ultrases"]);
   });
 });
