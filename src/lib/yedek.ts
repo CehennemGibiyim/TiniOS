@@ -233,3 +233,23 @@ export function yedekOzetMetni(ozet: YedekOzeti): string {
   const sesli = `${ozet.sesliOnay === null ? "" : `. Sesli onay: ${ozet.sesliOnay ? "açık" : "kapalı"}`}${ozet.sesliKisa === null ? "" : `. Kısa sesli onay: ${ozet.sesliKisa ? "açık" : "kapalı"}`}${ozet.dokumHatirla === null ? "" : `. Döküm hafızası kalıcı: ${ozet.dokumHatirla ? "açık" : "kapalı"}`}`;
   return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}. Ayarlar: ${ayar}${sesli}.`;
 }
+
+/** Döküm uyarı metni; hem önizlemede hem onay düğmesi başlığında aynı söylenir. */
+export const DOKUM_UYARI = "Kalıcı döküm tercihi kapalıyken döküm seçimi cihaza yazılmaz; yalnızca oturumda hatırlanır";
+/** Kapsam onaylanmışken düğme başlığı metni. */
+export const KAPSAM_YAZILACAK = "Bu yedek bu hesabın kapsamına yazılacak";
+/** Kapsam onayı beklerken düğme başlığı metni. */
+export const KAPSAM_ONAY_ISTE = "Önce farklı kapsama ait olduğunu anladığını işaretle";
+
+/** Farklı kapsama ait yedek uyarısının paragrafi; kapsam yoksa bilinmiyor yazar. */
+export function kapsamUyariMetni(kapsam: string | null, gecerliKapsam: string): string {
+  return `Bu yedek farklı bir kapsama ait (${kapsam ?? "bilinmiyor"}). Yüklenirse verileri bu hesabın kapsamına (${gecerliKapsam}) yazılır.`;
+}
+
+/** Yükleme onayı düğmesinin başlığını kurar: kapsam ve döküm uyarılarını · ile birleştirir; uyarı yoksa undefined. */
+export function yuklemeDugmeBasligi(kapsamUyumsuz: boolean, kapsamAnlandi: boolean, dokumUyari: boolean): string | undefined {
+  const parcalar: string[] = [];
+  if (kapsamUyumsuz) parcalar.push(kapsamAnlandi ? KAPSAM_YAZILACAK : KAPSAM_ONAY_ISTE);
+  if (dokumUyari) parcalar.push(DOKUM_UYARI);
+  return parcalar.length ? parcalar.join(" · ") : undefined;
+}

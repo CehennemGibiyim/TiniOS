@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
-import { yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "./yedek";
+import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, kapsamUyariMetni, yuklemeDugmeBasligi, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "./yedek";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -245,5 +245,25 @@ describe("yedekOzetMetni", () => {
   it("döküm seçimi yoksa bölüm listesinde anmaz", () => {
     const m = yedekOzetMetni({ ...bos, bolumSayisi: 1, listeKayitSayisi: 1, bolumler: [{ anahtar: "tinios-yerel-favoriler", kayit: 1 }] });
     expect(m).toBe("1 bölümde 1 liste kaydı (Favoriler: 1). Ayarlar: yok.");
+  });
+});
+
+describe("kapsamUyariMetni", () => {
+  it("kapsamları paragraf olarak yazar, kapsam yoksa bilinmiyor der", () => {
+    expect(kapsamUyariMetni("b@ornek.com", "a@ornek.com")).toBe("Bu yedek farklı bir kapsama ait (b@ornek.com). Yüklenirse verileri bu hesabın kapsamına (a@ornek.com) yazılır.");
+    expect(kapsamUyariMetni(null, "misafir")).toBe("Bu yedek farklı bir kapsama ait (bilinmiyor). Yüklenirse verileri bu hesabın kapsamına (misafir) yazılır.");
+  });
+});
+
+describe("yuklemeDugmeBasligi", () => {
+  it("uyarı yoksa başlık vermez", () => {
+    expect(yuklemeDugmeBasligi(false, false, false)).toBeUndefined();
+  });
+
+  it("kapsam ve döküm uyarılarını · ile birleştirir", () => {
+    expect(yuklemeDugmeBasligi(true, false, false)).toBe(KAPSAM_ONAY_ISTE);
+    expect(yuklemeDugmeBasligi(true, true, false)).toBe(KAPSAM_YAZILACAK);
+    expect(yuklemeDugmeBasligi(false, false, true)).toBe(DOKUM_UYARI);
+    expect(yuklemeDugmeBasligi(true, true, true)).toBe(`${KAPSAM_YAZILACAK} · ${DOKUM_UYARI}`);
   });
 });
