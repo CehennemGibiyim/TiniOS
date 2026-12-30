@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
-import { yedekTopla, yedekYukle } from "./yedek";
+import { yedekOzeti, yedekTopla, yedekYukle } from "./yedek";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -110,5 +110,26 @@ describe("hazır bant tercihi yedeği", () => {
     expect(bozuk.ok).toBe(false);
     expect(JSON.parse(store.get("tinios-yerel-notlar:a@ornek.com") ?? "[]")[0].body).toBe("eski");
     expect(JSON.parse(store.get("tinios-ayar") ?? "{}").hazirBant).toBe(true);
+  });
+});
+
+describe("yedekOzeti", () => {
+  it("bölüm ve liste kayıt sayılarını, ayar ve hazır bant durumunu özetler", () => {
+    store.set("tinios-yerel-notlar:a@ornek.com", JSON.stringify([{ id: 1 }, { id: 2 }]));
+    store.set("tinios-yerel-favoriler:a@ornek.com", JSON.stringify([{ id: 3 }]));
+    store.set("tinios-ayar", JSON.stringify({ tema: "koyu", hazirBant: false }));
+    store.set("tinios-dinleme", JSON.stringify({ "grus-grus": 2 }));
+    const ozet = yedekOzeti(yedekTopla());
+    expect(ozet.bolumSayisi).toBe(4);
+    expect(ozet.listeKayitSayisi).toBe(3);
+    expect(ozet.ayarVar).toBe(true);
+    expect(ozet.hazirBant).toBe(false);
+    expect(ozet.ekNesneler).toContain("tinios-dinleme");
+  });
+
+  it("ayar yoksa hazır bant null olur", () => {
+    const ozet = yedekOzeti(yedekTopla());
+    expect(ozet.ayarVar).toBe(false);
+    expect(ozet.hazirBant).toBeNull();
   });
 });

@@ -219,6 +219,18 @@ export function Archive() {
     const t = setTimeout(() => setOzetRozet(null), 2200);
     return () => clearTimeout(t);
   }, [ozetRozet]);
+  // Özet rozeti Esc ile de kapanır (yazma alanlarındayken Esc beklenmedik davranmaz).
+  useEffect(() => {
+    if (!ozetRozet) return;
+    const kapat = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || secimPct) return;
+      const hedef = e.target instanceof HTMLElement ? e.target : null;
+      if (hedef?.closest("input, textarea, select, [contenteditable='true']")) return;
+      setOzetRozet(null);
+    };
+    window.addEventListener("keydown", kapat);
+    return () => window.removeEventListener("keydown", kapat);
+  }, [ozetRozet, secimPct]);
   const baglantiyiKopyala = async () => {
     const params = new URLSearchParams(window.location.search);
     const metin = aralikMetni(aralik);
@@ -411,7 +423,7 @@ export function Archive() {
           ))}
           {aralik && (
             <>
-              <button type="button" onClick={() => setAralik(null)} aria-label={hazirSecili ? `${hazirSecili.ad} aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])}, ${list.length} canlı, %${aralikYuzde})` : "Frekans aralığını temizle"} title={hazirSecili ? `${fmt(aralik[0])} – ${fmt(aralik[1])}` : undefined} style={hazirSecili ? { background: ZONES[HAZIR_BANT[hazirSecili.anahtar]].color } : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
+              <button type="button" onClick={() => setAralik(null)} aria-label={hazirSecili ? `${hazirSecili.ad} aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])}, ${list.length} canlı, %${aralikYuzde})` : `Frekans aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])}, ${list.length} canlı, %${aralikYuzde})`} title={`${fmt(aralik[0])} – ${fmt(aralik[1])} · ${list.length} canlı · %${aralikYuzde}`} style={hazirSecili ? { background: ZONES[HAZIR_BANT[hazirSecili.anahtar]].color } : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
                 {hazirSecili ? `${hazirSecili.ad} · %${aralikYuzde} · ${list.length} canlı ×` : `${fmt(aralik[0])} – ${fmt(aralik[1])} · %${aralikYuzde} · ${list.length} canlı ×`}
               </button>
               <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label="Frekans aralığını daralt" className={ayarDugmesiSinifi}>Daralt</button>
@@ -456,7 +468,7 @@ export function Archive() {
             <span className="pointer-events-none absolute left-1/2 top-7 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
               <span>{rozetSayi} canlı · %{rozetYuzde} · {fmt(rozetAralik[0])} – {fmt(rozetAralik[1])}</span>
               {!suruklemeAralik && ozetRozet && (
-                <button type="button" aria-label="Özeti kapat" onClick={() => setOzetRozet(null)} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
+                <button type="button" aria-label="Özeti kapat (Esc)" title="Kapat (Esc)" onClick={() => setOzetRozet(null)} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
               )}
             </span>
           )}

@@ -22,6 +22,14 @@ export type Yedek = {
 
 export type YukleSonuc = { ok: true; sayi: number } | { ok: false; error: string };
 
+export type YedekOzeti = {
+  bolumSayisi: number;
+  listeKayitSayisi: number;
+  ayarVar: boolean;
+  hazirBant: boolean | null;
+  ekNesneler: string[];
+};
+
 const AYAR_KEY = "tinios-ayar";
 
 /** Liste değil nesne saklayan, cihaz düzeyindeki anahtarlar (hesap kapsamı dışında). */
@@ -60,6 +68,24 @@ export function yedekTopla(): Yedek {
     disariAktarildi: new Date().toISOString(),
     kapsam: yerelKapsam(),
     veriler,
+  };
+}
+
+/** İndirme öncesi gösterilecek kısa yedek özetini hesaplar. */
+export function yedekOzeti(y: Yedek): YedekOzeti {
+  const veriler = y.veriler ?? {};
+  let listeKayitSayisi = 0;
+  for (const v of Object.values(veriler)) {
+    if (Array.isArray(v)) listeKayitSayisi += v.length;
+  }
+  const ayar = veriler[AYAR_KEY];
+  const hazirBant = nesneMi(ayar) ? ayar.hazirBant : undefined;
+  return {
+    bolumSayisi: Object.keys(veriler).length,
+    listeKayitSayisi,
+    ayarVar: nesneMi(ayar),
+    hazirBant: typeof hazirBant === "boolean" ? hazirBant : null,
+    ekNesneler: NESNE_ANAHTARLAR.filter((anahtar) => nesneMi(veriler[anahtar])),
   };
 }
 
