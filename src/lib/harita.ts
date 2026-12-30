@@ -155,3 +155,14 @@ export function aralikBasligi(hazirAd: string | null, bantAdi: string): string {
   if (!hazirAd) return "Frekans";
   return bantAdi && bantAdi !== hazirAd ? `${hazirAd} (${bantAdi})` : hazirAd;
 }
+
+/** Seçim duyurusu metni: başlık, aralık izi, bant son eki (hazırda boş), canlı sayısı ve oran. */
+export function aralikSecildiMetni(baslik: string, aralikIz: string, sonEk: string, canliSayisi: number, yuzde: number): string {
+  return `${baslik} aralığı seçildi: ${aralikIz}${sonEk}, ${canliSayisi} canlı, %${yuzde}.`;
+}
+
+/** Temizleme duyurusu metni; önceki aralık yoksa genel bildirim, varsa başlık + aralık izi + bant son eki. */
+export function aralikTemizlendiMetni(baslik: string | null, aralikIz: string | null, sonEk: string): string {
+  if (!baslik || !aralikIz) return "Frekans aralığı temizlendi.";
+  return `${baslik} aralığı temizlendi (${aralikIz}${sonEk}).`;
+}

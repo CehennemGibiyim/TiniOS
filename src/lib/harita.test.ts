@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSayisi, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -171,5 +171,20 @@ describe("aralikBasligi", () => {
     expect(aralikBasligi("İnfrases", "İnfrases")).toBe("İnfrases");
     expect(aralikBasligi(null, "Duyulabilir (3 canlı)")).toBe("Frekans");
     expect(aralikBasligi("Ultrases", "")).toBe("Ultrases");
+  });
+});
+
+describe("aralikSecildiMetni", () => {
+  it("başlık, aralık, bant son eki, sayı ve oranı kurar", () => {
+    expect(aralikSecildiMetni("İnsan kulağı (Duyulabilir)", "20 Hz – 20 kHz", "", 12, 30)).toBe("İnsan kulağı (Duyulabilir) aralığı seçildi: 20 Hz – 20 kHz, 12 canlı, %30.");
+    expect(aralikSecildiMetni("Frekans", "100 Hz – 1 kHz", " (Duyulabilir)", 3, 8)).toBe("Frekans aralığı seçildi: 100 Hz – 1 kHz (Duyulabilir), 3 canlı, %8.");
+  });
+});
+
+describe("aralikTemizlendiMetni", () => {
+  it("önceki aralık varsa başlık ve izi yazar, yoksa genel bildirim", () => {
+    expect(aralikTemizlendiMetni("İnfrases", "7 Hz – 20 Hz", "")).toBe("İnfrases aralığı temizlendi (7 Hz – 20 Hz).");
+    expect(aralikTemizlendiMetni("Frekans", "100 Hz – 1 kHz", ", Duyulabilir")).toBe("Frekans aralığı temizlendi (100 Hz – 1 kHz, Duyulabilir).");
+    expect(aralikTemizlendiMetni(null, null, "")).toBe("Frekans aralığı temizlendi.");
   });
 });

@@ -209,3 +209,27 @@ export function yedekYukle(data: unknown): YukleSonuc {
 export function yedekMetni(y: Yedek): string {
   return JSON.stringify(y, null, 2);
 }
+
+const BOLUM_ETIKET: Record<string, string> = {
+  "tinios-yerel-notlar": "Notlar",
+  "tinios-yerel-favoriler": "Favoriler",
+  "tinios-yerel-olcumler": "Ölçümler",
+  "tinios-yerel-canlilar": "Eklenen canlılar",
+  "tinios-yerel-videolar": "Eklenen videolar",
+  "tinios-atlas-olcumler": "Atlas kayıtları",
+  "tinios-izleme": "İzleme geçmişi",
+  "tinios-video-ilerleme": "Video ilerlemesi",
+  "tinios-olaylar": "Hareket günlüğü",
+};
+
+/** Yedek özetini tek cümlede, bölüm bölüm sayılarla verir (önek olmadan). */
+export function yedekOzetMetni(ozet: YedekOzeti): string {
+  if (ozet.bolumSayisi === 0) return "Yedekte aktarılacak veri görünmüyor.";
+  const bolumParcalari = ozet.bolumler.map((b) => `${BOLUM_ETIKET[b.anahtar] ?? b.anahtar}: ${b.kayit}`);
+  if (ozet.dokumAcik !== null) bolumParcalari.push(`Döküm seçimi: ${ozet.dokumAcik ? "açık" : "kapalı"}`);
+  const bolumler = bolumParcalari.length ? ` (${bolumParcalari.join(" · ")})` : "";
+  const ek = ozet.ekNesneler.length ? ", dinleme sayaçları ve Avcı puanı dahil" : "";
+  const ayar = ozet.ayarVar ? (ozet.hazirBant === null ? `dahil (${ozet.ayarAlanSayisi} alan)` : `dahil (${ozet.ayarAlanSayisi} alan, hazır bant tercihi ${ozet.hazirBant ? "açık" : "kapalı"})`) : "yok";
+  const sesli = `${ozet.sesliOnay === null ? "" : `. Sesli onay: ${ozet.sesliOnay ? "açık" : "kapalı"}`}${ozet.sesliKisa === null ? "" : `. Kısa sesli onay: ${ozet.sesliKisa ? "açık" : "kapalı"}`}${ozet.dokumHatirla === null ? "" : `. Döküm hafızası kalıcı: ${ozet.dokumHatirla ? "açık" : "kapalı"}`}`;
+  return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}. Ayarlar: ${ayar}${sesli}.`;
+}
