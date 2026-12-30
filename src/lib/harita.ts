@@ -306,3 +306,32 @@ export const YALNIZCA_FAVORILER_METNI = "Yalnızca favoriler";
 
 /** "Hazırda bandı da seç" seçim kutusunun etiketi. */
 export const HAZIRDA_BANDI_SEC_METNI = "Hazırda bandı da seç";
+
+/** Arama alanının etiketi (placeholder ve aria-label aynı metni kullanır). */
+export const ARA_ETIKETI = "Canlı ara";
+
+/** Grup seçim kutusunun etiketi (aria-label). */
+export const GRUP_ETIKETI = "Grup";
+
+/** Grup seçim kutusunun "tümü" seçeneğinin metni. */
+export const GRUP_TUM_METNI = "Tüm gruplar";
+
+/** Sıralama seçim kutusunun etiketi (görünen etiket ve aria-label aynı metni kullanır). */
+export const SIRALAMA_ETIKETI = "Sıralama";
+
+/** Sıralama seçenekleri: adres değeri ve görünen metni tek listeden gelir. */
+export const SIRALAMA_SECENEKLERI: { deger: string; metin: string }[] = [
+  { deger: "frekans", metin: "Frekansa göre" },
+  { deger: "isim", metin: "İsme göre" },
+  { deger: "dinleme", metin: "En çok dinlediğim" },
+];
+
+/** Harita noktasının etiketi (aria-label): "{ad} ({özet}) dosyasını aç", aralık dışındaysa belirtir. */
+export function noktaEtiketi(ad: string, ozet: string, disarida: boolean): string {
+  return `${ad} (${ozet})${disarida ? " — seçili aralığın dışında" : ""} dosyasını aç`;
+}
+
+/** Harita noktasının ipucu (title): günün canlısı öneki ve aralık dışı notuyla. */
+export function noktaBasligi(ad: string, ozet: string, bugununCanlisi: boolean, disarida: boolean): string {
+  return `${bugununCanlisi ? "Bugünün canlısı: " : ""}${ad} — ${ozet}${disarida ? " · seçili aralığın dışında" : ""}`;
+}
