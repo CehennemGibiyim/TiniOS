@@ -25,10 +25,13 @@ export type YukleSonuc = { ok: true; sayi: number } | { ok: false; error: string
 export type YedekOzeti = {
   bolumSayisi: number;
   listeKayitSayisi: number;
+  bolumler: { anahtar: string; kayit: number }[];
   ayarVar: boolean;
   hazirBant: boolean | null;
   ekNesneler: string[];
 };
+
+export type YedekOnizleme = { ok: true; ozet: YedekOzeti } | { ok: false; error: string };
 
 const AYAR_KEY = "tinios-ayar";
 
@@ -83,23 +86,20 @@ export function yedekOzeti(y: Yedek): YedekOzeti {
   return {
     bolumSayisi: Object.keys(veriler).length,
     listeKayitSayisi,
+    bolumler: YEREL_VERI_BAZLARI.filter((baz) => Array.isArray(veriler[baz])).map((baz) => ({ anahtar: baz, kayit: (veriler[baz] as unknown[]).length })),
     ayarVar: nesneMi(ayar),
     hazirBant: typeof hazirBant === "boolean" ? hazirBant : null,
     ekNesneler: NESNE_ANAHTARLAR.filter((anahtar) => nesneMi(veriler[anahtar])),
   };
 }
 
-/**
- * Yedek nesnesini geçerli oturumun kapsamına yazar.
- * Önce bütünü doğrulanır; bozuksa hiçbir şey yazılmaz.
- */
-export function yedekYukle(data: unknown): YukleSonuc {
+/** Yedek biçimini doğrular; yazmaz. Önizleme ve yükleme aynı denetimi kullanır. */
+function yedekDogrula(data: unknown): { ok: true; yedek: Yedek } | { ok: false; error: string } {
   if (!data || typeof data !== "object") return { ok: false, error: "Yedek dosyası okunamadı." };
   const d = data as Partial<Yedek>;
   if (d.uygulama !== "tinios" || !d.veriler || typeof d.veriler !== "object" || Array.isArray(d.veriler)) {
     return { ok: false, error: "Bu dosya bir TınıOS yedeği değil." };
   }
-  // Doğrulama aşaması: yazmadan önce biçimi denetle.
   for (const baz of YEREL_VERI_BAZLARI) {
     const v = d.veriler[baz];
     if (v !== undefined && !Array.isArray(v)) return { ok: false, error: "Yedek dosyası bozuk görünüyor (liste bekleniyordu)." };
@@ -116,6 +116,25 @@ export function yedekYukle(data: unknown): YukleSonuc {
   if (hazirBant !== undefined && typeof hazirBant !== "boolean") {
     return { ok: false, error: "Yedek dosyası bozuk görünüyor (hazır bant tercihi bozuk)." };
   }
+  return { ok: true, yedek: d as Yedek };
+}
+
+/** Yüklemeden önce dosyayı doğrulayıp içeriğini özetler; hiçbir şey yazmaz. */
+export function yedekOnizleme(data: unknown): YedekOnizleme {
+  const r = yedekDogrula(data);
+  if (!r.ok) return r;
+  return { ok: true, ozet: yedekOzeti(r.yedek) };
+}
+
+/**
+ * Yedek nesnesini geçerli oturumun kapsamına yazar.
+ * Önce bütünü doğrulanır; bozuksa hiçbir şey yazılmaz.
+ */
+export function yedekYukle(data: unknown): YukleSonuc {
+  const dogrulama = yedekDogrula(data);
+  if (!dogrulama.ok) return dogrulama;
+  const d = dogrulama.yedek;
+  const ayar = d.veriler[AYAR_KEY];
   try {
     let sayi = 0;
     for (const baz of YEREL_VERI_BAZLARI) {
