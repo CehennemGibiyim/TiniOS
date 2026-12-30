@@ -357,3 +357,30 @@ export const CETVEL_ISARETLERI: { hz: number; metin: string }[] = [
   { hz: 100000, metin: "100 kHz" },
   { hz: 1000000, metin: "1 MHz" },
 ];
+
+/** Liste satırındaki dosya açma düğmesinin etiketi (aria-label). */
+export function satirAcEtiketi(ad: string): string {
+  return `${ad} dosyasını aç`;
+}
+
+/** Dinleme sayacı metni: "×3 dinleme". */
+export function dinlemeSayacMetni(sayi: number): string {
+  return `×${sayi} dinleme`;
+}
+
+/** Boş favori listesi iletisi: favori süzgeci açık ama hiç favori yokken. */
+export const BOS_FAVORI_METNI = "Henüz favoriniz yok. Bir canlının sayfasındaki yıldıza basarak ekleyin.";
+
+/** Boş liste iletisi: ölçütlere uyan canlı yokken. */
+export const BOS_LISTE_METNI = "Bu ölçütlere uyan canlı yok.";
+
+/** Boş liste iletisini duruma göre seçer. */
+export function bosListeMetni(favBos: boolean): string {
+  return favBos ? BOS_FAVORI_METNI : BOS_LISTE_METNI;
+}
+
+/** Boş liste görünümündeki süzgeç temizleme düğmesinin metni. */
+export const SUZGEC_TEMIZLE_METNI = "Süzgeçleri temizle";
+
+/** Boş liste görünümündeki canlı ekleme düğmesinin metni. */
+export const CANLI_EKLE_METNI = "Bu canlıyı siz ekleyin";
