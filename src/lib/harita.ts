@@ -335,3 +335,25 @@ export function noktaEtiketi(ad: string, ozet: string, disarida: boolean): strin
 export function noktaBasligi(ad: string, ozet: string, bugununCanlisi: boolean, disarida: boolean): string {
   return `${bugununCanlisi ? "Bugünün canlısı: " : ""}${ad} — ${ozet}${disarida ? " · seçili aralığın dışında" : ""}`;
 }
+
+/** Liste satırındaki ses düğmesinin etiketi (aria-label): çalıyorsa durdurma, değilse çalma. */
+export function sesEtiketi(ad: string, caliyor: boolean): string {
+  return caliyor ? `${ad} sesini durdur` : `${ad} sesini çal`;
+}
+
+/** Hazır aralık düğmesinin görünümü: seçiliyken dolu bant rengi ve beyaz yazı, değilken açık tint. */
+export function hazirDugmeStili(secili: boolean, renk: string, tint: string): { background: string; color: string; borderColor: string } {
+  return secili
+    ? { background: renk, color: "#fff", borderColor: renk }
+    : { background: tint, color: renk, borderColor: renk };
+}
+
+/** Harita cetveli işaretleri: Hz değeri ve görünen metni tek listeden gelir. */
+export const CETVEL_ISARETLERI: { hz: number; metin: string }[] = [
+  { hz: 7, metin: "7 Hz" },
+  { hz: 100, metin: "100 Hz" },
+  { hz: 1000, metin: "1 kHz" },
+  { hz: 20000, metin: "20 kHz" },
+  { hz: 100000, metin: "100 kHz" },
+  { hz: 1000000, metin: "1 MHz" },
+];
