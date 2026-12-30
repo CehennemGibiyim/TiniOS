@@ -240,3 +240,36 @@ export function bantIpucuMetni(bantAdi: string, canliSayisi: number): string {
 export function sinirGirdiEtiketi(kenar: "lo" | "hi"): string {
   return kenar === "lo" ? "Aralık alt sınırı (Hz)" : "Aralık üst sınırı (Hz)";
 }
+
+/** "Bağlantıyı kopyala" düğmesinin metni (tek kaynaktan). */
+export const BAGLANTI_KOPYALA_METNI = "Bağlantıyı kopyala";
+
+/** "Haritada göster" düğmesinin görünen metni; Arşiv, canlı dosyası ve masaüstü aynı metni kullanır. */
+export const HARITADA_GOSTER_METNI = "Haritada göster";
+
+/** Çipten "Haritada göster" düğmesinin etiketi (aria-label). */
+export const HARITADA_GOSTER_ETIKETI = "Seçili aralığı haritada göster";
+
+/** Canlıya özgü "Haritada göster" etiketi (aria-label): "{ad} canlısını haritada göster". */
+export function canliHaritaEtiketi(ad: string): string {
+  return `${ad} canlısını haritada göster`;
+}
+
+/** Özet rozetini kapat düğmesinin etiketi (aria-label). */
+export const OZET_KAPAT_ETIKETI = "Özeti kapat (Esc)";
+
+/** Özet rozetini kapat düğmesinin ipucu (title). */
+export const OZET_KAPAT_BASLIGI = "Kapat (Esc)";
+
+/** Sürükleme ipucunu kapat düğmesinin etiketi (aria-label). */
+export const SURUKLEME_IPUCU_KAPAT_ETIKETI = "Sürükleme ipucunu kapat";
+
+/** Sürükleme ipucunu kapat düğmesinin ipucu (title). */
+export const SURUKLEME_IPUCU_KAPAT_BASLIGI = "İpucunu kapat";
+
+/** Aralık ayarlama düğmesinin görünen metni (etiket yardımcısının eşi). */
+export function ayarDugmeMetni(hedef: AyarHedef, yon: "daralt" | "genislet"): string {
+  if (hedef === "aralik") return yon === "daralt" ? "Daralt" : "Genişlet";
+  const kenar = hedef === "sol" ? "Solu" : "Sağı";
+  return `${kenar} ${yon === "daralt" ? "daralt" : "genişlet"}`;
+}

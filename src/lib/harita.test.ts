@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, HARITA_SURUKLE_IPUCU_METNI, bantIpucuMetni, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, BAGLANTI_KOPYALA_METNI, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, ayarDugmeMetni, bantIpucuMetni, canliHaritaEtiketi, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -257,5 +257,30 @@ describe("Hz ipucu metinleri", () => {
     expect(bantIpucuMetni("Duyulabilir", 7)).toBe("Duyulabilir bandında 7 canlı");
     expect(sinirGirdiEtiketi("lo")).toBe("Aralık alt sınırı (Hz)");
     expect(sinirGirdiEtiketi("hi")).toBe("Aralık üst sınırı (Hz)");
+  });
+});
+
+describe("sabit düğme metinleri", () => {
+  it("kopyala ve haritada göster metinleri tek kaynaktan gelir", () => {
+    expect(BAGLANTI_KOPYALA_METNI).toBe("Bağlantıyı kopyala");
+    expect(HARITADA_GOSTER_METNI).toBe("Haritada göster");
+    expect(HARITADA_GOSTER_ETIKETI).toBe("Seçili aralığı haritada göster");
+    expect(canliHaritaEtiketi("Grus grus")).toBe("Grus grus canlısını haritada göster");
+  });
+
+  it("kapat düğmesi etiket ve başlıkları sabittir", () => {
+    expect(OZET_KAPAT_ETIKETI).toBe("Özeti kapat (Esc)");
+    expect(OZET_KAPAT_BASLIGI).toBe("Kapat (Esc)");
+    expect(SURUKLEME_IPUCU_KAPAT_ETIKETI).toBe("Sürükleme ipucunu kapat");
+    expect(SURUKLEME_IPUCU_KAPAT_BASLIGI).toBe("İpucunu kapat");
+  });
+
+  it("ayarlama düğmelerinin görünen metinleri etiketiyle eşleşir", () => {
+    expect(ayarDugmeMetni("aralik", "daralt")).toBe("Daralt");
+    expect(ayarDugmeMetni("aralik", "genislet")).toBe("Genişlet");
+    expect(ayarDugmeMetni("sol", "genislet")).toBe("Solu genişlet");
+    expect(ayarDugmeMetni("sol", "daralt")).toBe("Solu daralt");
+    expect(ayarDugmeMetni("sag", "daralt")).toBe("Sağı daralt");
+    expect(ayarDugmeMetni("sag", "genislet")).toBe("Sağı genişlet");
   });
 });

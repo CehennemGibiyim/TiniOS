@@ -6,6 +6,7 @@ import { useResolvedImage } from "@/lib/medya-remote";
 import type { Organism } from "@/lib/types";
 import { Icon, Thumb } from "../bits";
 import { yolda } from "@/lib/mode";
+import { HARITADA_GOSTER_METNI, canliHaritaEtiketi } from "@/lib/harita";
 import { AppIcon, APPS, DESKTOP } from "./apps";
 import { useOs } from "./context";
 import { dinlemeSayaclari } from "@/lib/dinleme";
@@ -236,7 +237,7 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
               <span className="block px-4 text-[18px] font-bold leading-tight">{today.name}</span>
             </button>
             <div className="px-4 pt-1">
-              <button type="button" aria-label={`${today.name} canlısını haritada göster`} onClick={() => os.haritadaGoster(today.slug)} className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold hover:bg-white/20">Haritada göster</button>
+              <button type="button" aria-label={canliHaritaEtiketi(today.name)} onClick={() => os.haritadaGoster(today.slug)} className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold hover:bg-white/20">{HARITADA_GOSTER_METNI}</button>
             </div>
             <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-1">
               <span className="text-[24px] font-bold tabular-nums" style={{ color: ZONES[zoneOf(today.peak)].light }}>{short(today)}</span>
