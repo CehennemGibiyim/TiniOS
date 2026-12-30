@@ -459,8 +459,8 @@ export function Archive() {
   useEffect(() => {
     if (aralikAnahtar === duyurulanAralik) return;
     const metin = aralik
-      ? `${hazirSecili ? `${hazirSecili.ad} (${bantAdi}) aralığı seçildi` : "Frekans aralığı seçildi"}: ${fmt(aralik[0])} – ${fmt(aralik[1])}${hazirSecili ? "" : bantMetni}, ${list.length} canlı, %${aralikYuzde}.`
-      : sonAralik ? `${sonHazir ? `${sonHazir.ad} (${sonBantAdi}) aralığı temizlendi` : "Frekans aralığı temizlendi"} (${fmt(sonAralik[0])} – ${fmt(sonAralik[1])}${sonHazir ? "" : sonBantMetni}).` : "Frekans aralığı temizlendi.";
+      ? `${hazirSecili ? `${hazirSecili.ad}${bantAdi && bantAdi !== hazirSecili.ad ? ` (${bantAdi})` : ""} aralığı seçildi` : "Frekans aralığı seçildi"}: ${fmt(aralik[0])} – ${fmt(aralik[1])}${hazirSecili ? "" : bantMetni}, ${list.length} canlı, %${aralikYuzde}.`
+      : sonAralik ? `${sonHazir ? `${sonHazir.ad}${sonBantAdi && sonBantAdi !== sonHazir.ad ? ` (${sonBantAdi})` : ""} aralığı temizlendi` : "Frekans aralığı temizlendi"} (${fmt(sonAralik[0])} – ${fmt(sonAralik[1])}${sonHazir ? "" : sonBantMetni}).` : "Frekans aralığı temizlendi.";
     const t = setTimeout(() => {
       setDuyurulanAralik(aralikAnahtar);
       setAralikDuyuru(metin);

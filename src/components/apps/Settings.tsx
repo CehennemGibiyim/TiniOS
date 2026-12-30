@@ -85,10 +85,9 @@ function ozetIcerigi(ozet: YedekOzeti): string {
   if (ozet.dokumAcik !== null) bolumParcalari.push(`Döküm seçimi: ${ozet.dokumAcik ? "açık" : "kapalı"}`);
   const bolumler = bolumParcalari.length ? ` (${bolumParcalari.join(" · ")})` : "";
   const ek = ozet.ekNesneler.length ? ", dinleme sayaçları ve Avcı puanı dahil" : "";
-  const dokumBolumu = ozet.dokumAcik === null ? "" : ", döküm seçimi ayrı bölümde";
   const ayar = ozet.ayarVar ? (ozet.hazirBant === null ? `dahil (${ozet.ayarAlanSayisi} alan)` : `dahil (${ozet.ayarAlanSayisi} alan, hazır bant tercihi ${ozet.hazirBant ? "açık" : "kapalı"})`) : "yok";
-  const sesli = `${ozet.sesliOnay === null ? "" : `. Sesli onay: ${ozet.sesliOnay ? "açık" : "kapalı"}`}${ozet.sesliKisa === null ? "" : `. Kısa sesli onay: ${ozet.sesliKisa ? "açık" : "kapalı"}`}${ozet.dokumHatirla === null ? "" : `. Döküm hafızası kalıcı: ${ozet.dokumHatirla ? "açık" : "kapalı"}`}${ozet.dokumAcik === null ? "" : `. Döküm seçimi: ${ozet.dokumAcik ? "açık" : "kapalı"}`}`;
-  return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}${dokumBolumu}. Ayarlar: ${ayar}${sesli}.`;
+  const sesli = `${ozet.sesliOnay === null ? "" : `. Sesli onay: ${ozet.sesliOnay ? "açık" : "kapalı"}`}${ozet.sesliKisa === null ? "" : `. Kısa sesli onay: ${ozet.sesliKisa ? "açık" : "kapalı"}`}${ozet.dokumHatirla === null ? "" : `. Döküm hafızası kalıcı: ${ozet.dokumHatirla ? "açık" : "kapalı"}`}`;
+  return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}. Ayarlar: ${ayar}${sesli}.`;
 }
 
 export const WALLS: { id: Wallpaper; label: string }[] = [{ id: "orman", label: "Orman" }, { id: "okyanus", label: "Okyanus" }, { id: "mikro", label: "Mikro dünya" }, { id: "dalga", label: "Dalgalar" }];
@@ -220,7 +219,7 @@ function YedekAraclari() {
           <p role="status"><strong>Yükleme önizlemesi:</strong> {onizleme.ad} — Tarih: {tarihMetni(onizleme.ozet.disariAktarildi)} · Kapsam: {onizleme.ozet.kapsam ?? "bilinmiyor"} — {ozetIcerigi(onizleme.ozet)}</p>
           <AyarDokumu ozet={onizleme.ozet} />
           {onizleme.ozet.dokumAcik !== null && !os.settings.dokumHatirla && (
-            <p className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">Bu yedekte döküm seçimi var; kalıcı döküm tercihi kapalıyken seçim yalnızca oturumda hatırlanır, cihaza yazılmaz.</p>
+            <p id="yedek-dokum-uyarisi" className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">Bu yedekte döküm seçimi var; kalıcı döküm tercihi kapalıyken seçim yalnızca oturumda hatırlanır, cihaza yazılmaz.</p>
           )}
           {onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && (
             <p id="yedek-kapsam-uyarisi" className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">Bu yedek farklı bir kapsama ait ({onizleme.ozet.kapsam}). Yüklenirse verileri bu hesabın kapsamına ({onizleme.gecerliKapsam}) yazılır.</p>
@@ -229,7 +228,7 @@ function YedekAraclari() {
             <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={kapsamAnladim} onChange={(e) => setKapsamAnladim(e.target.checked)} className="size-4 accent-ink" /> Farklı kapsama ait olduğunu anladım</label>
           )}
           <div className="mt-2 flex flex-wrap gap-2">
-            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" disabled={!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && !kapsamAnladim} title={onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? (kapsamAnladim ? "Bu yedek bu hesabın kapsamına yazılacak" : "Önce farklı kapsama ait olduğunu anladığını işaretle") : onizleme.ozet.dokumAcik !== null && !os.settings.dokumHatirla ? "Kalıcı döküm tercihi kapalıyken döküm seçimi cihaza yazılmaz; yalnızca oturumda hatırlanır" : undefined} aria-describedby={[onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "yedek-kapsam-uyarisi" : null, hata ? "yedek-hata" : null].filter(Boolean).join(" ") || undefined} onClick={yukle}>{onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "Bu hesaba yükle" : "Yedeği yükle"}</button>}
+            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" disabled={!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && !kapsamAnladim} title={onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? (kapsamAnladim ? "Bu yedek bu hesabın kapsamına yazılacak" : "Önce farklı kapsama ait olduğunu anladığını işaretle") : onizleme.ozet.dokumAcik !== null && !os.settings.dokumHatirla ? "Kalıcı döküm tercihi kapalıyken döküm seçimi cihaza yazılmaz; yalnızca oturumda hatırlanır" : undefined} aria-describedby={[onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "yedek-kapsam-uyarisi" : null, onizleme.ozet.dokumAcik !== null && !os.settings.dokumHatirla ? "yedek-dokum-uyarisi" : null, hata ? "yedek-hata" : null].filter(Boolean).join(" ") || undefined} onClick={yukle}>{onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "Bu hesaba yükle" : "Yedeği yükle"}</button>}
             <button type="button" className="btn btn-line" onClick={() => { setOnizleme(null); setKapsamAnladim(false); setHata(null); }}>Vazgeç</button>
           </div>
         </div>
