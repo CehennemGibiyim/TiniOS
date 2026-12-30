@@ -53,6 +53,15 @@ function aralikParametreleri(params: URLSearchParams, aralik: [number, number] |
   }
 }
 
+function urlHazirBant(): boolean {
+  try {
+    const v = new URLSearchParams(window.location.search).get("hazirbant");
+    return v === "1" || v === "true";
+  } catch {
+    return false;
+  }
+}
+
 function urlHaritaAcik(): boolean {
   try {
     const v = new URLSearchParams(window.location.search).get("harita");
@@ -105,7 +114,8 @@ export function Archive() {
   const [fav, setFav] = useState(baslangicFavori);
   const [baslangicSira] = useState(urlSira);
   const [sort, setSort] = useState<"frekans" | "isim" | "dinleme">(baslangicSira);
-  const [hazirBantSec, setHazirBantSec] = useState(false);
+  const [baslangicHazirBant] = useState(urlHazirBant);
+  const [hazirBantSec, setHazirBantSec] = useState(baslangicHazirBant);
   const [baslangicAralik] = useState(urlAraligi);
   const [baslangicHarita] = useState(urlHaritaAcik);
   const [harita, setHarita] = useState(baslangicHarita || baslangicAralik !== null);
@@ -178,10 +188,12 @@ export function Archive() {
       else params.delete("sira");
       if (harita) params.set("harita", "1");
       else params.delete("harita");
+      if (hazirBantSec) params.set("hazirbant", "1");
+      else params.delete("hazirbant");
       const qs = params.toString();
       history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
     } catch {}
-  }, [aralik, selSlug, zone, group, q, fav, sort, harita]);
+  }, [aralik, selSlug, zone, group, q, fav, sort, harita, hazirBantSec]);
   // Odak halkası geçici: bitince liste satırına kısa bir vurgu devreder.
   useEffect(() => {
     if (!vurgu) return;
@@ -216,6 +228,8 @@ export function Archive() {
     else params.delete("sira");
     if (harita) params.set("harita", "1");
     else params.delete("harita");
+    if (hazirBantSec) params.set("hazirbant", "1");
+    else params.delete("hazirbant");
     const qs = params.toString();
     const url = `${window.location.origin}${window.location.pathname}${qs ? `?${qs}` : ""}`;
     try {
@@ -335,7 +349,9 @@ export function Archive() {
     }
   };
   const kaplamaPct: [number, number] | null = secimPct ?? (aralik ? [toPos(aralik[0]) * 100, toPos(aralik[1]) * 100] : null);
-  const suruklemeSayisi = secimPct && secimPct[1] - secimPct[0] > 0.01 ? aralikSayisi(haritaListesi, [toHz(secimPct[0] / 100), toHz(secimPct[1] / 100)]) : null;
+  const suruklemeAralik: [number, number] | null = secimPct && secimPct[1] - secimPct[0] > 0.01 ? [toHz(secimPct[0] / 100), toHz(secimPct[1] / 100)] : null;
+  const suruklemeSayisi = suruklemeAralik ? aralikSayisi(haritaListesi, suruklemeAralik) : null;
+  const suruklemeYuzde = suruklemeAralik && haritaListesi.length > 0 ? Math.round(((suruklemeSayisi ?? 0) / haritaListesi.length) * 100) : 0;
   const filtered = q || group || zone || fav || aralik || sort !== "frekans";
   const aralikTam = !!aralik && aralik[0] <= F_MIN && aralik[1] >= F_MAX;
   const aralikNokta = !!aralik && aralik[0] >= aralik[1];
@@ -397,7 +413,7 @@ export function Archive() {
               <span className="text-[12px] text-soft" aria-live="polite">Alt bandı: {altBand} · Üst bandı: {ustBand} · Aralıkta {aralikCanliSayisi} canlı</span>
             </>
           )}
-          {(aralik || zone || group || q.trim() || fav || sort !== "frekans" || harita) && (
+          {(aralik || zone || group || q.trim() || fav || sort !== "frekans" || harita || hazirBantSec) && (
             <button type="button" onClick={() => void baglantiyiKopyala()} className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line">Bağlantıyı kopyala</button>
           )}
           {zone && (
@@ -420,7 +436,7 @@ export function Archive() {
             />
           ))}
           {kaplamaPct && <span className="pointer-events-none absolute inset-y-0 bg-needle/25" style={{ left: `${kaplamaPct[0]}%`, width: `${kaplamaPct[1] - kaplamaPct[0]}%` }} />}
-          {suruklemeSayisi !== null && <span className="pointer-events-none absolute left-1/2 top-7 -translate-x-1/2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">{suruklemeSayisi} canlı</span>}
+          {suruklemeAralik && <span className="pointer-events-none absolute left-1/2 top-7 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">{suruklemeSayisi ?? 0} canlı · %{suruklemeYuzde} · {fmt(suruklemeAralik[0])} – {fmt(suruklemeAralik[1])}</span>}
           <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
           <span className="pointer-events-none absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>Duyulabilir</span>
           <span className="pointer-events-none absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>Ultrases</span>
