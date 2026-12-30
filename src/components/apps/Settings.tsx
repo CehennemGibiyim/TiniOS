@@ -3,7 +3,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
 import { DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
-import { ayarSatirMetinleri, dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
+import { ayarDokumBasligi, ayarSatirMetinleri, dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
 type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
@@ -86,7 +86,7 @@ function AyarDokumu({ ozet }: { ozet: YedekOzeti }) {
   if (!ozet.ayarAlanlari.length) return null;
   return (
     <details className="mt-1 max-w-md text-[13px]" open={acik} onToggle={(e) => { const v = e.currentTarget.open; setAcik(v); dokumAcikHafiza = v; try { if (hatirla) localStorage.setItem(DOKUM_ACIK_KEY, v ? "1" : "0"); else localStorage.removeItem(DOKUM_ACIK_KEY); } catch {} }}>
-      <summary className="cursor-pointer font-semibold">Ayar alanları ({ozet.ayarAlanlari.length})</summary>
+      <summary className="cursor-pointer font-semibold">{ayarDokumBasligi(ozet.ayarAlanlari.length)}</summary>
       <p className="mt-1 break-words">{ayarSatirMetinleri(ozet.ayarAlanlari, ozet.ayarDegerleri, DUVAR_ETIKET).join(" · ")}</p>
     </details>
   );

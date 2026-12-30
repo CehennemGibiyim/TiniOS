@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { YEREL_VERI_BAZLARI, yerelHesapYaz } from "./mode";
-import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, ayarSatirMetinleri, bolumEtiketi, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type Yedek, type YedekOzeti } from "./yedek";
+import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, ayarDokumBasligi, ayarSatirMetinleri, bolumEtiketi, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type Yedek, type YedekOzeti } from "./yedek";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -324,5 +324,12 @@ describe("ayarSatirMetinleri", () => {
   it("tema açık ve bilinmeyen duvar değerini olduğu gibi yazar, değeri olmayan alanı yalnız etiketler", () => {
     expect(ayarSatirMetinleri(["tema", "wallpaper", "boot"], { tema: "acik", wallpaper: "dalga" }, duvarlar))
       .toEqual(["Tema: Açık", "Duvar kağıdı: dalga", "Açılış ekranı"]);
+  });
+});
+
+describe("ayarDokumBasligi", () => {
+  it("alan sayısıyla başlığı kurar", () => {
+    expect(ayarDokumBasligi(0)).toBe("Ayar alanları (0)");
+    expect(ayarDokumBasligi(3)).toBe("Ayar alanları (3)");
   });
 });

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, aralikOrani, ayarDugmeEtiketi, bantAralikAdi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, HARITA_SURUKLE_IPUCU_METNI, aralikOrani, ayarDugmeEtiketi, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -514,19 +514,19 @@ export function Archive() {
               <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(0.8, c)))} aria-label={ayarDugmeEtiketi("sag", "daralt")} className={ayarDugmesiSinifi}>Sağı daralt</button>
               <button type="button" disabled={aralikSagTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(1.25, c)))} aria-label={ayarDugmeEtiketi("sag", "genislet")} className={ayarDugmesiSinifi}>Sağı genişlet</button>
               <label className="flex items-center gap-1.5 text-[13px]">Alt Hz
-                <input key={`alt-${sinirAnahtar}-${aralik[0]}`} defaultValue={aralikSayiMetni(aralik[0])} type="text" inputMode="decimal" aria-label="Aralık alt sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onChange={(e) => setYazilan((y) => ({ ...y, lo: e.currentTarget.value }))} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[0]) ? undefined : sinirUygula("lo", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+                <input key={`alt-${sinirAnahtar}-${aralik[0]}`} defaultValue={aralikSayiMetni(aralik[0])} type="text" inputMode="decimal" aria-label={sinirGirdiEtiketi("lo")} className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onChange={(e) => setYazilan((y) => ({ ...y, lo: e.currentTarget.value }))} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[0]) ? undefined : sinirUygula("lo", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
               </label>
               <label className="flex items-center gap-1.5 text-[13px]">Üst Hz
-                <input key={`ust-${sinirAnahtar}-${aralik[1]}`} defaultValue={aralikSayiMetni(aralik[1])} type="text" inputMode="decimal" aria-label="Aralık üst sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onChange={(e) => setYazilan((y) => ({ ...y, hi: e.currentTarget.value }))} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[1]) ? undefined : sinirUygula("hi", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+                <input key={`ust-${sinirAnahtar}-${aralik[1]}`} defaultValue={aralikSayiMetni(aralik[1])} type="text" inputMode="decimal" aria-label={sinirGirdiEtiketi("hi")} className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onChange={(e) => setYazilan((y) => ({ ...y, hi: e.currentTarget.value }))} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[1]) ? undefined : sinirUygula("hi", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
               </label>
-              <span className="text-[12px] text-soft" aria-live="polite">Alt bandı: {altBand} · Üst bandı: {ustBand} · Aralıkta {aralikCanliSayisi} canlı</span>
+              <span className="text-[12px] text-soft" aria-live="polite">{hzIpucuMetni(altBand, ustBand, aralikCanliSayisi)}</span>
             </>
           )}
           {(aralik || zone || group || q.trim() || fav || sort !== "frekans" || harita || hazirBantSec) && (
             <button type="button" onClick={() => void baglantiyiKopyala()} className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line">Bağlantıyı kopyala</button>
           )}
           {zone && (
-            <span className="text-[13px] text-soft">{ZONES[zone].label} bandında {bantSayisi(sayimListesi, BANT_TEMSILI[zone])} canlı</span>
+            <span className="text-[13px] text-soft">{bantIpucuMetni(ZONES[zone].label, bantSayisi(sayimListesi, BANT_TEMSILI[zone]))}</span>
           )}
         </div>
       </div>
@@ -555,7 +555,7 @@ export function Archive() {
           )}
           {surukleIpucu && !rozetAralik && (
             <span className="pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
-              <span role="status">Sürükleyerek frekans aralığı seçin</span>
+              <span role="status">{HARITA_SURUKLE_IPUCU_METNI}</span>
               <button ref={ipucuKapatRef} type="button" aria-label="Sürükleme ipucunu kapat" title="İpucunu kapat" onClick={(e) => { e.stopPropagation(); surukleIpucunuKapat(); }} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
             </span>
           )}

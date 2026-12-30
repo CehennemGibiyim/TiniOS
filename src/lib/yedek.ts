@@ -311,3 +311,8 @@ export function ayarSatirMetinleri(ayarAlanlari: string[], ayarDegerleri: Record
     return etiket;
   });
 }
+
+/** Açılabilir ayar dökümünün özet başlığı (summary metni). */
+export function ayarDokumBasligi(alanSayisi: number): string {
+  return `Ayar alanları (${alanSayisi})`;
+}
