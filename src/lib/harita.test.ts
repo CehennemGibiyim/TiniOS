@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, BAGLANTI_KOPYALA_METNI, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, ayarDugmeMetni, bantIpucuMetni, canliHaritaEtiketi, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, BAGLANTI_KOPYALA_METNI, BANT_SECIM_ETIKETI, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, ayarDugmeMetni, bantIpucuMetni, canliHaritaEtiketi, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -282,5 +282,25 @@ describe("sabit düğme metinleri", () => {
     expect(ayarDugmeMetni("sol", "daralt")).toBe("Solu daralt");
     expect(ayarDugmeMetni("sag", "daralt")).toBe("Sağı daralt");
     expect(ayarDugmeMetni("sag", "genislet")).toBe("Sağı genişlet");
+  });
+});
+
+describe("harita ve seçim sabitleri", () => {
+  it("harita düğmesi ve grup etiketi sabittir", () => {
+    expect(HARITA_DUGME_METNI).toBe("Frekans haritası");
+    expect(HARITA_GRUP_ETIKETI).toBe("Frekans haritası: noktalar canlılara karşılık gelir; tıklayınca dosyası açılır, sürükleyince frekans aralığı seçilir");
+  });
+
+  it("bant ızgara etiketi, başlığı ve seçim metni kurulur", () => {
+    expect(bantIzgarasiEtiketi("Duyulabilir", 12)).toBe("Duyulabilir bandına göre süz (12 canlı)");
+    expect(bantIzgarasiBasligi("Duyulabilir", "İnsan Kulağı", 12)).toBe("Duyulabilir — insan kulağı (12 canlı)");
+    expect(bantSecimMetni("İnfrases", 3)).toBe("İnfrases (3 canlı)");
+  });
+
+  it("seçim kutusu ve bant seçim metinleri sabittir", () => {
+    expect(BANT_SECIM_ETIKETI).toBe("Frekans bandı");
+    expect(BANT_SECIM_TUM_METNI).toBe("Tüm bantlar");
+    expect(YALNIZCA_FAVORILER_METNI).toBe("Yalnızca favoriler");
+    expect(HAZIRDA_BANDI_SEC_METNI).toBe("Hazırda bandı da seç");
   });
 });

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, BAGLANTI_KOPYALA_METNI, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, BAGLANTI_KOPYALA_METNI, BANT_SECIM_ETIKETI, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HARITA_SURUKLE_IPUCU_METNI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -327,7 +327,7 @@ export function Archive() {
     if (kenar === "lo") setAralik([Math.min(kisitli, aralik[1]), aralik[1]]);
     else setAralik([aralik[0], Math.max(kisitli, aralik[0])]);
   };
-  const bantEtiketi = (v: number | null) => (v === null ? "geçersiz" : `${ZONES[zoneOf(v)].label} (${bantSayisi(sayimListesi, v)} canlı)`);
+  const bantEtiketi = (v: number | null) => (v === null ? "geçersiz" : bantSecimMetni(ZONES[zoneOf(v)].label, bantSayisi(sayimListesi, v)));
   const altBand = !aralik ? "" : yazilan.lo !== null ? bantEtiketi(aralikDegeri(yazilan.lo)) : bantEtiketi(aralik[0]);
   const ustBand = !aralik ? "" : yazilan.hi !== null ? bantEtiketi(aralikDegeri(yazilan.hi)) : bantEtiketi(aralik[1]);
   const ipucuLo = (yazilan.lo !== null ? aralikDegeri(yazilan.lo) : null) ?? aralik?.[0] ?? null;
@@ -477,14 +477,14 @@ export function Archive() {
             <option value="">Tüm gruplar</option>
             {used.map((g) => <option key={g}>{g}</option>)}
           </select>
-          <select className="field" value={zone} onChange={(e) => setZone(e.target.value as Zone | "")} aria-label="Frekans bandı">
-            <option value="">Tüm bantlar</option>
-            {(Object.keys(ZONES) as Zone[]).map((z) => <option key={z} value={z}>{ZONES[z].label} ({bantSayisi(sayimListesi, BANT_TEMSILI[z])} canlı)</option>)}
+          <select className="field" value={zone} onChange={(e) => setZone(e.target.value as Zone | "")} aria-label={BANT_SECIM_ETIKETI}>
+            <option value="">{BANT_SECIM_TUM_METNI}</option>
+            {(Object.keys(ZONES) as Zone[]).map((z) => <option key={z} value={z}>{bantSecimMetni(ZONES[z].label, bantSayisi(sayimListesi, BANT_TEMSILI[z]))}</option>)}
           </select>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <label className="flex items-center gap-2 py-0.5 text-[13px]">
-            <input type="checkbox" checked={fav} onChange={(e) => setFav(e.target.checked)} className="size-4 accent-ink" /> Yalnızca favoriler
+            <input type="checkbox" checked={fav} onChange={(e) => setFav(e.target.checked)} className="size-4 accent-ink" /> {YALNIZCA_FAVORILER_METNI}
           </label>
           <label className="flex items-center gap-2 py-0.5 text-[13px]">
             Sıralama
@@ -494,9 +494,9 @@ export function Archive() {
               <option value="dinleme">En çok dinlediğim</option>
             </select>
           </label>
-          <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>Frekans haritası</button>
+          <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>{HARITA_DUGME_METNI}</button>
           <label className="flex items-center gap-2 py-0.5 text-[13px]">
-            <input type="checkbox" checked={hazirBantSec} onChange={(e) => { setHazirBantAsma(e.target.checked); os.setSettings({ hazirBant: e.target.checked }); }} className="size-4 accent-ink" /> Hazırda bandı da seç
+            <input type="checkbox" checked={hazirBantSec} onChange={(e) => { setHazirBantAsma(e.target.checked); os.setSettings({ hazirBant: e.target.checked }); }} className="size-4 accent-ink" /> {HAZIRDA_BANDI_SEC_METNI}
           </label>
           {HAZIR_ARALIKLAR.map((h) => (
             <button key={h.anahtar} type="button" aria-pressed={aralikAyni(aralik, h.aralik)} aria-label={hazirDugmeEtiketi(h.ad, h.aralik)} title={hazirDugmeBasligi(h.ad, h.aralik)} onClick={() => { if (aralikAyni(aralik, h.aralik)) setAralik(null); else { setAralik([...h.aralik]); setHarita(true); if (hazirBantSec) setZone(HAZIR_BANT[h.anahtar]); } }} style={{ background: aralikAyni(aralik, h.aralik) ? ZONES[HAZIR_BANT[h.anahtar]].color : ZONES[HAZIR_BANT[h.anahtar]].tint, color: aralikAyni(aralik, h.aralik) ? "#fff" : ZONES[HAZIR_BANT[h.anahtar]].color, borderColor: ZONES[HAZIR_BANT[h.anahtar]].color }} className="rounded-full border px-3 py-1 text-[13px] font-semibold hover:opacity-90">{h.ad}</button>
@@ -531,15 +531,15 @@ export function Archive() {
         </div>
       </div>
       {harita && haritaListesi.length > 0 && (
-        <div ref={haritaRef} className="relative mx-3 mt-3 h-36 shrink-0 touch-none overflow-hidden rounded-xl ring-1 ring-line" role="group" aria-label="Frekans haritası: noktalar canlılara karşılık gelir; tıklayınca dosyası açılır, sürükleyince frekans aralığı seçilir" onPointerDown={surukleBas} onPointerMove={surukleDevam} onPointerUp={surukleBit} onPointerCancel={() => { surukleRef.current = null; setSecimPct(null); }}>
+        <div ref={haritaRef} className="relative mx-3 mt-3 h-36 shrink-0 touch-none overflow-hidden rounded-xl ring-1 ring-line" role="group" aria-label={HARITA_GRUP_ETIKETI} onPointerDown={surukleBas} onPointerMove={surukleDevam} onPointerUp={surukleBit} onPointerCancel={() => { surukleRef.current = null; setSecimPct(null); }}>
           {([["infra", `${toPos(20) * 100}%`, undefined], ["ses", `${toPos(20) * 100}%`, `${(toPos(20000) - toPos(20)) * 100}%`], ["ultra", `${toPos(20000) * 100}%`, undefined]] as const).map(([z, sol, gen]) => (
             <button
               key={z}
               type="button"
               onClick={() => { if (surukleBittiRef.current) { surukleBittiRef.current = false; return; } setZone(zone === z ? "" : z); }}
               aria-pressed={zone === z}
-              aria-label={`${ZONES[z].label} bandına göre süz (${bantSayisi(sayimListesi, BANT_TEMSILI[z])} canlı)`}
-              title={`${ZONES[z].label} — ${ZONES[z].hint.toLocaleLowerCase("tr")} (${bantSayisi(sayimListesi, BANT_TEMSILI[z])} canlı)`}
+              aria-label={bantIzgarasiEtiketi(ZONES[z].label, bantSayisi(sayimListesi, BANT_TEMSILI[z]))}
+              title={bantIzgarasiBasligi(ZONES[z].label, ZONES[z].hint, bantSayisi(sayimListesi, BANT_TEMSILI[z]))}
               className="absolute inset-y-0 cursor-pointer"
               style={{ left: z === "infra" ? 0 : sol, width: gen ?? (z === "infra" ? sol : undefined), right: z === "ultra" ? 0 : undefined, background: ZONES[z].tint, boxShadow: zone === z ? `inset 0 0 0 2px ${ZONES[z].color}` : undefined }}
             />
