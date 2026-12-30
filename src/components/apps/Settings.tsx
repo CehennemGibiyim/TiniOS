@@ -2,7 +2,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
-import { HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
+import { DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
 import { yedekMetni, yedekOnizleme, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
@@ -88,6 +88,8 @@ function ozetIcerigi(ozet: YedekOzeti): string {
   return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}. Ayarlar: ${ayar}${sesli}.`;
 }
 
+export const WALLS: { id: Wallpaper; label: string }[] = [{ id: "orman", label: "Orman" }, { id: "okyanus", label: "Okyanus" }, { id: "mikro", label: "Mikro dünya" }, { id: "dalga", label: "Dalgalar" }];
+
 const AYAR_ETIKET: Record<string, string> = {
   wallpaper: "Duvar kağıdı",
   boot: "Açılış ekranı",
@@ -97,24 +99,33 @@ const AYAR_ETIKET: Record<string, string> = {
   hazirBant: "Hazır bant",
   rozetSesOnay: "Sesli onay",
   rozetSesKisa: "Kısa sesli onay",
+  dokumHatirla: "Döküm hafızası kalıcı",
 };
 
-const ACIK_KAPALI_ALANLAR = new Set(["boot", "calm", "hatirlatma", "hazirBant", "rozetSesOnay", "rozetSesKisa"]);
+const ACIK_KAPALI_ALANLAR = new Set(["boot", "calm", "hatirlatma", "hazirBant", "rozetSesOnay", "rozetSesKisa", "dokumHatirla"]);
 
-const DUVAR_ETIKET: Record<string, string> = {
-  orman: "Orman",
-  okyanus: "Okyanus",
-  mikro: "Mikro dünya",
-  dalga: "Dalgalar",
-  ozel: "Özel",
-};
+const DUVAR_ETIKET: Record<string, string> = WALLS.reduce<Record<string, string>>((acc, w) => {
+  acc[w.id] = w.label;
+  return acc;
+}, { ozel: "Özel" });
 
-/** Dökümün açık/kapalı seçimi sayfa oturumu boyunca hatırlanır (cihaza yazılmaz). */
+/** Dökümün açık/kapalı seçimi oturumda hatırlanır; kalıcı tercih açıksa cihaza da yazılır. */
 let dokumAcikHafiza: boolean | null = null;
 
 /** Ayar alanlarının açılabilir dökümü (bilinen alanların değeriyle). */
 function AyarDokumu({ ozet }: { ozet: YedekOzeti }) {
-  const [acik, setAcik] = useState(() => dokumAcikHafiza ?? ozet.ayarAlanlari.length <= 4);
+  const os = useOs();
+  const hatirla = os.settings.dokumHatirla;
+  const [acik, setAcik] = useState(() => {
+    if (hatirla) {
+      try {
+        const v = localStorage.getItem(DOKUM_ACIK_KEY);
+        if (v === "1") return true;
+        if (v === "0") return false;
+      } catch {}
+    }
+    return dokumAcikHafiza ?? ozet.ayarAlanlari.length <= 4;
+  });
   if (!ozet.ayarAlanlari.length) return null;
   const parca = (a: string): string => {
     const etiket = AYAR_ETIKET[a] ?? a;
@@ -125,7 +136,7 @@ function AyarDokumu({ ozet }: { ozet: YedekOzeti }) {
     return etiket;
   };
   return (
-    <details className="mt-1 max-w-md text-[13px]" open={acik} onToggle={(e) => { const v = e.currentTarget.open; setAcik(v); dokumAcikHafiza = v; }}>
+    <details className="mt-1 max-w-md text-[13px]" open={acik} onToggle={(e) => { const v = e.currentTarget.open; setAcik(v); dokumAcikHafiza = v; try { if (hatirla) localStorage.setItem(DOKUM_ACIK_KEY, v ? "1" : "0"); else localStorage.removeItem(DOKUM_ACIK_KEY); } catch {} }}>
       <summary className="cursor-pointer font-semibold">Ayar alanları ({ozet.ayarAlanlari.length})</summary>
       <p className="mt-1 break-words">{ozet.ayarAlanlari.map(parca).join(" · ")}</p>
     </details>
@@ -306,7 +317,6 @@ function HesapGuvenligi() {
   );
 }
 
-export const WALLS: { id: Wallpaper; label: string }[] = [{ id: "orman", label: "Orman" }, { id: "okyanus", label: "Okyanus" }, { id: "mikro", label: "Mikro dünya" }, { id: "dalga", label: "Dalgalar" }];
 
 export function Settings() {
   const hatirlatmaDegistir = async () => {
@@ -366,6 +376,7 @@ export function Settings() {
             Notlarınız, favorileriniz, ölçümleriniz, Atlas kayıtlarınız ve ayarlarınız (tema, duvar kâğıdı, hazır bant tercihi gibi) yalnızca bu tarayıcıda saklanır. Yedeği indirip saklayın; başka tarayıcıya ya da cihaza yükleyerek taşıyabilirsiniz. Şifreniz ve hesap bilgileriniz yedeğe girmez.
           </p>
           <YedekAraclari />
+          <div className="mt-3 max-w-md">{toggle("Döküm seçimini cihazda hatırla", "Açıkken ayar dökümünün açık/kapalı seçimi bu cihazda saklanır; kapalıyken seçim yalnızca oturumda hatırlanır.", os.settings.dokumHatirla, (dokumHatirla) => { os.setSettings({ dokumHatirla }); if (!dokumHatirla) { try { localStorage.removeItem(DOKUM_ACIK_KEY); } catch {} } })}</div>
         </section>
       )}
       <section>
