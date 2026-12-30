@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { safeNext, yolda,
   bugunTarih,
+  HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -30,5 +31,12 @@ describe("bugunTarih", () => {
   it("yerel günün tarihini YYYY-MM-DD biçiminde verir", () => {
     expect(bugunTarih(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
     expect(bugunTarih(new Date(2026, 11, 31, 0, 1))).toBe("2026-12-31");
+  });
+});
+
+describe("harita sürükleme ipucu anahtarı", () => {
+  it("sabit anahtar ve sıfırlama olayını verir", () => {
+    expect(HARITA_SURUKLE_IPUCU_KEY).toBe("tinios-harita-surukle-ipucu");
+    expect(HARITA_IPUCU_SIFIRLA_EVENT).toBe("tinios-harita-ipucu-sifirla");
   });
 });
