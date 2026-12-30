@@ -117,15 +117,16 @@ describe("yedekOzeti", () => {
   it("bölüm ve liste kayıt sayılarını, ayar ve hazır bant durumunu özetler", () => {
     store.set("tinios-yerel-notlar:a@ornek.com", JSON.stringify([{ id: 1 }, { id: 2 }]));
     store.set("tinios-yerel-favoriler:a@ornek.com", JSON.stringify([{ id: 3 }]));
-    store.set("tinios-ayar", JSON.stringify({ tema: "koyu", hazirBant: false, rozetSesOnay: true, rozetSesKisa: false }));
+    store.set("tinios-ayar", JSON.stringify({ tema: "koyu", hazirBant: false, rozetSesOnay: true, rozetSesKisa: false, dokumHatirla: true }));
     store.set("tinios-dinleme", JSON.stringify({ "grus-grus": 2 }));
     const ozet = yedekOzeti(yedekTopla());
     expect(ozet.bolumSayisi).toBe(4);
     expect(ozet.listeKayitSayisi).toBe(3);
     expect(ozet.ayarVar).toBe(true);
-    expect(ozet.ayarAlanSayisi).toBe(4);
-    expect(ozet.ayarAlanlari).toEqual(["tema", "hazirBant", "rozetSesOnay", "rozetSesKisa"]);
-    expect(ozet.ayarDegerleri).toEqual({ tema: "koyu", hazirBant: false, rozetSesOnay: true, rozetSesKisa: false });
+    expect(ozet.ayarAlanSayisi).toBe(5);
+    expect(ozet.ayarAlanlari).toEqual(["tema", "hazirBant", "rozetSesOnay", "rozetSesKisa", "dokumHatirla"]);
+    expect(ozet.ayarDegerleri).toEqual({ tema: "koyu", hazirBant: false, rozetSesOnay: true, rozetSesKisa: false, dokumHatirla: true });
+    expect(ozet.dokumHatirla).toBe(true);
     expect(ozet.hazirBant).toBe(false);
     expect(ozet.sesliOnay).toBe(true);
     expect(ozet.sesliKisa).toBe(false);
@@ -150,6 +151,7 @@ describe("yedekOzeti", () => {
     expect(bos.ayarAlanSayisi).toBe(0);
     expect(bos.ayarAlanlari).toEqual([]);
     expect(bos.ayarDegerleri).toEqual({});
+    expect(bos.dokumHatirla).toBeNull();
   });
 });
 
@@ -163,7 +165,7 @@ describe("yedekOnizleme", () => {
       veriler: {
         "tinios-yerel-notlar": [{ id: 2 }, { id: 3 }],
         "tinios-yerel-olcumler": [{ id: 4 }],
-        "tinios-ayar": { hazirBant: true, rozetSesOnay: false, rozetSesKisa: true },
+        "tinios-ayar": { hazirBant: true, rozetSesOnay: false, rozetSesKisa: true, dokumHatirla: false },
       },
     });
     expect(r.ok).toBe(true);
@@ -177,8 +179,9 @@ describe("yedekOnizleme", () => {
       expect(r.ozet.hazirBant).toBe(true);
       expect(r.ozet.sesliOnay).toBe(false);
       expect(r.ozet.sesliKisa).toBe(true);
-      expect(r.ozet.ayarAlanSayisi).toBe(3);
-      expect(r.ozet.ayarAlanlari).toEqual(["hazirBant", "rozetSesOnay", "rozetSesKisa"]);
+      expect(r.ozet.ayarAlanSayisi).toBe(4);
+      expect(r.ozet.ayarAlanlari).toEqual(["hazirBant", "rozetSesOnay", "rozetSesKisa", "dokumHatirla"]);
+      expect(r.ozet.dokumHatirla).toBe(false);
       expect(r.ozet.ayarDegerleri.rozetSesKisa).toBe(true);
       expect(r.ozet.disariAktarildi).toBe("2026-02-03T04:05:00.000Z");
       expect(r.ozet.kapsam).toBe("baska@ornek.com");

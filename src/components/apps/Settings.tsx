@@ -84,7 +84,7 @@ function ozetIcerigi(ozet: YedekOzeti): string {
   const bolumler = ozet.bolumler.length ? ` (${ozet.bolumler.map((b) => `${BOLUM_ETIKET[b.anahtar] ?? b.anahtar}: ${b.kayit}`).join(" · ")})` : "";
   const ek = ozet.ekNesneler.length ? ", dinleme sayaçları ve Avcı puanı dahil" : "";
   const ayar = ozet.ayarVar ? (ozet.hazirBant === null ? `dahil (${ozet.ayarAlanSayisi} alan)` : `dahil (${ozet.ayarAlanSayisi} alan, hazır bant tercihi ${ozet.hazirBant ? "açık" : "kapalı"})`) : "yok";
-  const sesli = `${ozet.sesliOnay === null ? "" : `. Sesli onay: ${ozet.sesliOnay ? "açık" : "kapalı"}`}${ozet.sesliKisa === null ? "" : `. Kısa sesli onay: ${ozet.sesliKisa ? "açık" : "kapalı"}`}`;
+  const sesli = `${ozet.sesliOnay === null ? "" : `. Sesli onay: ${ozet.sesliOnay ? "açık" : "kapalı"}`}${ozet.sesliKisa === null ? "" : `. Kısa sesli onay: ${ozet.sesliKisa ? "açık" : "kapalı"}`}${ozet.dokumHatirla === null ? "" : `. Döküm hafızası kalıcı: ${ozet.dokumHatirla ? "açık" : "kapalı"}`}`;
   return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}. Ayarlar: ${ayar}${sesli}.`;
 }
 
@@ -376,7 +376,7 @@ export function Settings() {
             Notlarınız, favorileriniz, ölçümleriniz, Atlas kayıtlarınız ve ayarlarınız (tema, duvar kâğıdı, hazır bant tercihi gibi) yalnızca bu tarayıcıda saklanır. Yedeği indirip saklayın; başka tarayıcıya ya da cihaza yükleyerek taşıyabilirsiniz. Şifreniz ve hesap bilgileriniz yedeğe girmez.
           </p>
           <YedekAraclari />
-          <div className="mt-3 max-w-md">{toggle("Döküm seçimini cihazda hatırla", "Açıkken ayar dökümünün açık/kapalı seçimi bu cihazda saklanır; kapalıyken seçim yalnızca oturumda hatırlanır.", os.settings.dokumHatirla, (dokumHatirla) => { os.setSettings({ dokumHatirla }); if (!dokumHatirla) { try { localStorage.removeItem(DOKUM_ACIK_KEY); } catch {} } })}</div>
+          <div className="mt-3 max-w-md">{toggle("Döküm seçimini cihazda hatırla", "Açıkken ayar dökümünün açık/kapalı seçimi bu cihazda saklanır; kapalıyken seçim yalnızca oturumda hatırlanır.", os.settings.dokumHatirla, (dokumHatirla) => { os.setSettings({ dokumHatirla }); try { if (dokumHatirla) { if (dokumAcikHafiza !== null) localStorage.setItem(DOKUM_ACIK_KEY, dokumAcikHafiza ? "1" : "0"); } else localStorage.removeItem(DOKUM_ACIK_KEY); } catch {} })}</div>
         </section>
       )}
       <section>

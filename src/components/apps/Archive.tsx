@@ -136,7 +136,6 @@ export function Archive() {
   const [aralik, setAralik] = useState<[number, number] | null>(baslangicAralik);
   const [aralikDuyuru, setAralikDuyuru] = useState("");
   const [duyurulanAralik, setDuyurulanAralik] = useState(() => (baslangicAralik ? baslangicAralik.join("-") : ""));
-  const oncekiAralikRef = useRef<[number, number] | null>(baslangicAralik);
   const [secimPct, setSecimPct] = useState<[number, number] | null>(null);
   const surukleRef = useRef<{ x0: number; tasindi: boolean } | null>(null);
   const surukleBittiRef = useRef(false);
@@ -447,20 +446,21 @@ export function Archive() {
   const duyuruAltBand = aralik ? bantEtiketi(aralik[0]) : "";
   const duyuruUstBand = aralik ? bantEtiketi(aralik[1]) : "";
   const bantMetni = aralik ? (duyuruAltBand === duyuruUstBand ? ` (${duyuruAltBand})` : ` (${duyuruAltBand} – ${duyuruUstBand})`) : "";
+  const duyurulanParca = duyurulanAralik.split("-").map(Number);
+  const duyurulanGecerli = duyurulanParca.length === 2 && duyurulanParca.every((n) => Number.isFinite(n));
+  const oncekiBantMetni = duyurulanGecerli ? (bantEtiketi(duyurulanParca[0]) === bantEtiketi(duyurulanParca[1]) ? `, ${bantEtiketi(duyurulanParca[0])}` : `, ${bantEtiketi(duyurulanParca[0])} – ${bantEtiketi(duyurulanParca[1])}`) : "";
   // Çip değişimini (kısa gecikmeyle, basılı tutma sırasında boğmadan) canlı bölgeden duyurur.
   useEffect(() => {
     if (aralikAnahtar === duyurulanAralik) return;
-    const onceki = oncekiAralikRef.current;
-    if (aralik) oncekiAralikRef.current = aralik;
     const metin = aralik
       ? `${hazirSecili ? `${hazirSecili.ad} aralığı seçildi` : "Frekans aralığı seçildi"}: ${fmt(aralik[0])} – ${fmt(aralik[1])}${bantMetni}, ${list.length} canlı, %${aralikYuzde}.`
-      : onceki ? `Frekans aralığı temizlendi (${fmt(onceki[0])} – ${fmt(onceki[1])}).` : "Frekans aralığı temizlendi.";
+      : duyurulanGecerli ? `Frekans aralığı temizlendi (${fmt(duyurulanParca[0])} – ${fmt(duyurulanParca[1])}${oncekiBantMetni}).` : "Frekans aralığı temizlendi.";
     const t = setTimeout(() => {
       setDuyurulanAralik(aralikAnahtar);
       setAralikDuyuru(metin);
     }, 350);
     return () => clearTimeout(t);
-  }, [aralikAnahtar, aralik, hazirSecili, list.length, aralikYuzde, duyurulanAralik, bantMetni]);
+  }, [aralikAnahtar, aralik, hazirSecili, list.length, aralikYuzde, duyurulanAralik, bantMetni, duyurulanParca, duyurulanGecerli, oncekiBantMetni]);
   const ayarDugmesiSinifi = "rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50 touch-none select-none";
 
   return (

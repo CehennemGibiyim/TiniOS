@@ -35,6 +35,7 @@ export type YedekOzeti = {
   hazirBant: boolean | null;
   sesliOnay: boolean | null;
   sesliKisa: boolean | null;
+  dokumHatirla: boolean | null;
   ekNesneler: string[];
 };
 
@@ -92,6 +93,7 @@ export function yedekOzeti(y: Yedek): YedekOzeti {
   const hazirBant = nesneMi(ayar) ? ayar.hazirBant : undefined;
   const sesliOnay = nesneMi(ayar) ? ayar.rozetSesOnay : undefined;
   const sesliKisa = nesneMi(ayar) ? ayar.rozetSesKisa : undefined;
+  const dokumHatirla = nesneMi(ayar) ? ayar.dokumHatirla : undefined;
   return {
     disariAktarildi: typeof y.disariAktarildi === "string" && y.disariAktarildi ? y.disariAktarildi : null,
     kapsam: typeof y.kapsam === "string" && y.kapsam ? y.kapsam : null,
@@ -108,6 +110,7 @@ export function yedekOzeti(y: Yedek): YedekOzeti {
     hazirBant: typeof hazirBant === "boolean" ? hazirBant : null,
     sesliOnay: typeof sesliOnay === "boolean" ? sesliOnay : null,
     sesliKisa: typeof sesliKisa === "boolean" ? sesliKisa : null,
+    dokumHatirla: typeof dokumHatirla === "boolean" ? dokumHatirla : null,
     ekNesneler: NESNE_ANAHTARLAR.filter((anahtar) => nesneMi(veriler[anahtar])),
   };
 }
