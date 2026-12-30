@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
-import { yedekOnizleme, yedekOzeti, yedekTopla, yedekYukle } from "./yedek";
+import { yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "./yedek";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -218,5 +218,23 @@ describe("döküm seçimi yedeği", () => {
     if (!bozuk.ok) expect(bozuk.error).toContain("döküm seçimi");
     expect(store.get("tinios-dokum-acik")).toBe("1");
     expect(store.has("tinios-yerel-notlar:a@ornek.com")).toBe(false);
+  });
+});
+
+describe("yedekOzetMetni", () => {
+  const bos: YedekOzeti = { disariAktarildi: null, kapsam: null, bolumSayisi: 0, listeKayitSayisi: 0, bolumler: [], ayarVar: false, ayarAlanSayisi: 0, ayarAlanlari: [], ayarDegerleri: {}, hazirBant: null, sesliOnay: null, sesliKisa: null, dokumHatirla: null, dokumAcik: null, ekNesneler: [] };
+
+  it("boş yedekte veri görünmediğini söyler", () => {
+    expect(yedekOzetMetni(bos)).toBe("Yedekte aktarılacak veri görünmüyor.");
+  });
+
+  it("bölümleri, döküm seçimini, ekleri ve ayar durumlarını tek cümlede verir", () => {
+    const dolu: YedekOzeti = { ...bos, bolumSayisi: 2, listeKayitSayisi: 5, bolumler: [{ anahtar: "tinios-yerel-notlar", kayit: 3 }, { anahtar: "bilinmeyen", kayit: 2 }], ayarVar: true, ayarAlanSayisi: 3, hazirBant: true, sesliOnay: false, dokumHatirla: true, dokumAcik: false, ekNesneler: ["sayac"] };
+    expect(yedekOzetMetni(dolu)).toBe("2 bölümde 5 liste kaydı (Notlar: 3 · bilinmeyen: 2 · Döküm seçimi: kapalı), dinleme sayaçları ve Avcı puanı dahil. Ayarlar: dahil (3 alan, hazır bant tercihi açık). Sesli onay: kapalı. Döküm hafızası kalıcı: açık.");
+  });
+
+  it("döküm seçimi yoksa bölüm listesinde anmaz", () => {
+    const m = yedekOzetMetni({ ...bos, bolumSayisi: 1, listeKayitSayisi: 1, bolumler: [{ anahtar: "tinios-yerel-favoriler", kayit: 1 }] });
+    expect(m).toBe("1 bölümde 1 liste kaydı (Favoriler: 1). Ayarlar: yok.");
   });
 });

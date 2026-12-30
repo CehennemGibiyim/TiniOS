@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, bantAralikAdi, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, bantAralikAdi, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -457,8 +457,8 @@ export function Archive() {
   useEffect(() => {
     if (aralikAnahtar === duyurulanAralik) return;
     const metin = aralik
-      ? `${aralikBasligi(hazirSecili?.ad ?? null, bantAdi)} aralığı seçildi: ${fmt(aralik[0])} – ${fmt(aralik[1])}${hazirSecili ? "" : bantMetni}, ${list.length} canlı, %${aralikYuzde}.`
-      : sonAralik ? `${aralikBasligi(sonHazir?.ad ?? null, sonBantAdi)} aralığı temizlendi (${fmt(sonAralik[0])} – ${fmt(sonAralik[1])}${sonHazir ? "" : sonBantMetni}).` : "Frekans aralığı temizlendi.";
+      ? aralikSecildiMetni(aralikBasligi(hazirSecili?.ad ?? null, bantAdi), `${fmt(aralik[0])} – ${fmt(aralik[1])}`, hazirSecili ? "" : bantMetni, list.length, aralikYuzde)
+      : aralikTemizlendiMetni(sonAralik ? aralikBasligi(sonHazir?.ad ?? null, sonBantAdi) : null, sonAralik ? `${fmt(sonAralik[0])} – ${fmt(sonAralik[1])}` : null, sonHazir ? "" : sonBantMetni);
     const t = setTimeout(() => {
       setDuyurulanAralik(aralikAnahtar);
       setAralikDuyuru(metin);
