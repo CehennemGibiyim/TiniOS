@@ -443,18 +443,20 @@ export function Archive() {
   const hazirSecili = HAZIR_ARALIKLAR.find((h) => aralikAyni(aralik, h.aralik));
   const aralikYuzde = haritaListesi.length > 0 ? Math.round((list.length / haritaListesi.length) * 100) : 0;
   const aralikAnahtar = aralik ? `${aralik[0]}-${aralik[1]}` : "";
+  const duyuruAltBand = aralik ? bantEtiketi(aralik[0]) : "";
+  const duyuruUstBand = aralik ? bantEtiketi(aralik[1]) : "";
   // Çip değişimini (kısa gecikmeyle, basılı tutma sırasında boğmadan) canlı bölgeden duyurur.
   useEffect(() => {
     if (aralikAnahtar === duyurulanAralik) return;
     const metin = aralik
-      ? `${hazirSecili ? `${hazirSecili.ad} aralığı seçildi` : "Frekans aralığı seçildi"}: ${fmt(aralik[0])} – ${fmt(aralik[1])}, ${list.length} canlı, %${aralikYuzde}.`
+      ? `${hazirSecili ? `${hazirSecili.ad} aralığı seçildi` : "Frekans aralığı seçildi"}: ${fmt(aralik[0])} – ${fmt(aralik[1])} (${duyuruAltBand} – ${duyuruUstBand}), ${list.length} canlı, %${aralikYuzde}.`
       : "Frekans aralığı temizlendi.";
     const t = setTimeout(() => {
       setDuyurulanAralik(aralikAnahtar);
       setAralikDuyuru(metin);
     }, 350);
     return () => clearTimeout(t);
-  }, [aralikAnahtar, aralik, hazirSecili, list.length, aralikYuzde, duyurulanAralik]);
+  }, [aralikAnahtar, aralik, hazirSecili, list.length, aralikYuzde, duyurulanAralik, duyuruAltBand, duyuruUstBand]);
   const ayarDugmesiSinifi = "rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50 touch-none select-none";
 
   return (

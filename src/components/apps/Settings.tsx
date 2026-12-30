@@ -101,6 +101,14 @@ const AYAR_ETIKET: Record<string, string> = {
 
 const ACIK_KAPALI_ALANLAR = new Set(["boot", "calm", "hatirlatma", "hazirBant", "rozetSesOnay", "rozetSesKisa"]);
 
+const DUVAR_ETIKET: Record<string, string> = {
+  orman: "Orman",
+  okyanus: "Okyanus",
+  mikro: "Mikro dünya",
+  dalga: "Dalgalar",
+  ozel: "Özel",
+};
+
 /** Ayar alanlarının açılabilir dökümü (bilinen alanların değeriyle). */
 function AyarDokumu({ ozet }: { ozet: YedekOzeti }) {
   if (!ozet.ayarAlanlari.length) return null;
@@ -108,11 +116,12 @@ function AyarDokumu({ ozet }: { ozet: YedekOzeti }) {
     const etiket = AYAR_ETIKET[a] ?? a;
     const deger = ozet.ayarDegerleri[a];
     if (typeof deger === "boolean" && ACIK_KAPALI_ALANLAR.has(a)) return `${etiket}: ${deger ? "açık" : "kapalı"}`;
-    if (typeof deger === "string" && (a === "tema" || a === "wallpaper")) return `${etiket}: ${deger}`;
+    if (a === "wallpaper" && typeof deger === "string") return `${etiket}: ${DUVAR_ETIKET[deger] ?? deger}`;
+    if (a === "tema" && typeof deger === "string") return `${etiket}: ${deger}`;
     return etiket;
   };
   return (
-    <details className="mt-1 max-w-md text-[13px]">
+    <details className="mt-1 max-w-md text-[13px]" open={ozet.ayarAlanlari.length <= 4}>
       <summary className="cursor-pointer font-semibold">Ayar alanları ({ozet.ayarAlanlari.length})</summary>
       <p className="mt-1 break-words">{ozet.ayarAlanlari.map(parca).join(" · ")}</p>
     </details>
