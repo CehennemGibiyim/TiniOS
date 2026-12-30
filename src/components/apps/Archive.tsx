@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, HARITA_SURUKLE_IPUCU_METNI, aralikOrani, ayarDugmeEtiketi, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, BAGLANTI_KOPYALA_METNI, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -506,13 +506,13 @@ export function Archive() {
               <button type="button" onClick={() => setAralik(null)} aria-label={cipEtiketi(hazirSecili?.ad ?? null, aralik, list.length, aralikYuzde)} title={cipBasligi(aralik, list.length, aralikYuzde)} style={hazirSecili ? { background: ZONES[HAZIR_BANT[hazirSecili.anahtar]].color } : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
                 {cipMetni(hazirSecili?.ad ?? null, aralik, list.length, aralikYuzde)}
               </button>
-              {!harita && <button type="button" onClick={() => { setHarita(true); setHaritaKaydir((n) => n + 1); }} aria-label="Seçili aralığı haritada göster" className={ayarDugmesiSinifi}>Haritada göster</button>}
-              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label={ayarDugmeEtiketi("aralik", "daralt")} className={ayarDugmesiSinifi}>Daralt</button>
-              <button type="button" disabled={aralikTam} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(1.25, c)))} aria-label={ayarDugmeEtiketi("aralik", "genislet")} className={ayarDugmesiSinifi}>Genişlet</button>
-              <button type="button" disabled={aralikSolTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(0.8, c)))} aria-label={ayarDugmeEtiketi("sol", "genislet")} className={ayarDugmesiSinifi}>Solu genişlet</button>
-              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(1.25, c)))} aria-label={ayarDugmeEtiketi("sol", "daralt")} className={ayarDugmesiSinifi}>Solu daralt</button>
-              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(0.8, c)))} aria-label={ayarDugmeEtiketi("sag", "daralt")} className={ayarDugmesiSinifi}>Sağı daralt</button>
-              <button type="button" disabled={aralikSagTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(1.25, c)))} aria-label={ayarDugmeEtiketi("sag", "genislet")} className={ayarDugmesiSinifi}>Sağı genişlet</button>
+              {!harita && <button type="button" onClick={() => { setHarita(true); setHaritaKaydir((n) => n + 1); }} aria-label={HARITADA_GOSTER_ETIKETI} className={ayarDugmesiSinifi}>{HARITADA_GOSTER_METNI}</button>}
+              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label={ayarDugmeEtiketi("aralik", "daralt")} className={ayarDugmesiSinifi}>{ayarDugmeMetni("aralik", "daralt")}</button>
+              <button type="button" disabled={aralikTam} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(1.25, c)))} aria-label={ayarDugmeEtiketi("aralik", "genislet")} className={ayarDugmesiSinifi}>{ayarDugmeMetni("aralik", "genislet")}</button>
+              <button type="button" disabled={aralikSolTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(0.8, c)))} aria-label={ayarDugmeEtiketi("sol", "genislet")} className={ayarDugmesiSinifi}>{ayarDugmeMetni("sol", "genislet")}</button>
+              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(1.25, c)))} aria-label={ayarDugmeEtiketi("sol", "daralt")} className={ayarDugmesiSinifi}>{ayarDugmeMetni("sol", "daralt")}</button>
+              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(0.8, c)))} aria-label={ayarDugmeEtiketi("sag", "daralt")} className={ayarDugmesiSinifi}>{ayarDugmeMetni("sag", "daralt")}</button>
+              <button type="button" disabled={aralikSagTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(1.25, c)))} aria-label={ayarDugmeEtiketi("sag", "genislet")} className={ayarDugmesiSinifi}>{ayarDugmeMetni("sag", "genislet")}</button>
               <label className="flex items-center gap-1.5 text-[13px]">Alt Hz
                 <input key={`alt-${sinirAnahtar}-${aralik[0]}`} defaultValue={aralikSayiMetni(aralik[0])} type="text" inputMode="decimal" aria-label={sinirGirdiEtiketi("lo")} className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onChange={(e) => setYazilan((y) => ({ ...y, lo: e.currentTarget.value }))} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[0]) ? undefined : sinirUygula("lo", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
               </label>
@@ -523,7 +523,7 @@ export function Archive() {
             </>
           )}
           {(aralik || zone || group || q.trim() || fav || sort !== "frekans" || harita || hazirBantSec) && (
-            <button type="button" onClick={() => void baglantiyiKopyala()} className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line">Bağlantıyı kopyala</button>
+            <button type="button" onClick={() => void baglantiyiKopyala()} className="rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line">{BAGLANTI_KOPYALA_METNI}</button>
           )}
           {zone && (
             <span className="text-[13px] text-soft">{bantIpucuMetni(ZONES[zone].label, bantSayisi(sayimListesi, BANT_TEMSILI[zone]))}</span>
@@ -549,14 +549,14 @@ export function Archive() {
             <span className="pointer-events-none absolute left-1/2 top-7 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
               <span role={!suruklemeAralik && ozetRozet ? "status" : undefined}>{ozetRozetMetni(rozetAralik, rozetSayi, rozetYuzde)}</span>
               {!suruklemeAralik && ozetRozet && (
-                <button type="button" aria-label="Özeti kapat (Esc)" title="Kapat (Esc)" onClick={() => ozetiKapat(true)} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
+                <button type="button" aria-label={OZET_KAPAT_ETIKETI} title={OZET_KAPAT_BASLIGI} onClick={() => ozetiKapat(true)} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
               )}
             </span>
           )}
           {surukleIpucu && !rozetAralik && (
             <span className="pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
               <span role="status">{HARITA_SURUKLE_IPUCU_METNI}</span>
-              <button ref={ipucuKapatRef} type="button" aria-label="Sürükleme ipucunu kapat" title="İpucunu kapat" onClick={(e) => { e.stopPropagation(); surukleIpucunuKapat(); }} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
+              <button ref={ipucuKapatRef} type="button" aria-label={SURUKLEME_IPUCU_KAPAT_ETIKETI} title={SURUKLEME_IPUCU_KAPAT_BASLIGI} onClick={(e) => { e.stopPropagation(); surukleIpucunuKapat(); }} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
             </span>
           )}
           <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>

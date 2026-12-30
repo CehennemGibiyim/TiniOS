@@ -5,6 +5,7 @@ import { fmt, fmtRange, heardNote, hzParts, SIGNALS, stretch, ZONES, zoneOf } fr
 import { getBuffer, playOrganism, stop, useAudio } from "@/lib/audio";
 import { EFFECT, Evidence, Icon, Seg } from "../bits";
 import { useResolvedImage } from "@/lib/medya-remote";
+import { HARITADA_GOSTER_METNI, canliHaritaEtiketi } from "@/lib/harita";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { useOs } from "../os/context";
@@ -109,7 +110,7 @@ export function Creature({ o }: { o: Organism }) {
           {o.basis && <p className="mt-1 max-w-[60ch] text-[13px] text-soft">{o.basis}</p>}
           <div className="mt-4"><RangeBar min={o.min} max={o.max} color={z.color} /></div>
           <p className="mt-2 text-[13px] text-soft">Aralığı <b className="font-semibold text-ink">{fmtRange(o)}</b>. Açık yeşil bölüm insan kulağının aralığı.</p>
-          <button type="button" aria-label={`${o.name} canlısını haritada göster`} onClick={() => os.haritadaGoster(o.slug)} className="btn btn-line mt-3">Haritada göster</button>
+          <button type="button" aria-label={canliHaritaEtiketi(o.name)} onClick={() => os.haritadaGoster(o.slug)} className="btn btn-line mt-3">{HARITADA_GOSTER_METNI}</button>
         </section>
 
         <section>
