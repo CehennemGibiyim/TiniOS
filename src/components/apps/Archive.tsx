@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, bantAralikAdi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, aralikOrani, ayarDugmeEtiketi, bantAralikAdi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -427,14 +427,14 @@ export function Archive() {
       const yeniAralik: [number, number] = [toHz(pct[0] / 100), toHz(pct[1] / 100)];
       setAralik(yeniAralik);
       const sayi = aralikSayisi(haritaListesi, yeniAralik);
-      setOzetRozet({ aralik: yeniAralik, sayi, yuzde: haritaListesi.length > 0 ? Math.round((sayi / haritaListesi.length) * 100) : 0 });
+      setOzetRozet({ aralik: yeniAralik, sayi, yuzde: aralikOrani(sayi, haritaListesi.length) });
       surukleBittiRef.current = true;
     }
   };
   const kaplamaPct: [number, number] | null = secimPct ?? (aralik ? [toPos(aralik[0]) * 100, toPos(aralik[1]) * 100] : null);
   const suruklemeAralik: [number, number] | null = secimPct && secimPct[1] - secimPct[0] > 0.01 ? [toHz(secimPct[0] / 100), toHz(secimPct[1] / 100)] : null;
   const suruklemeSayisi = suruklemeAralik ? aralikSayisi(haritaListesi, suruklemeAralik) : null;
-  const suruklemeYuzde = suruklemeAralik && haritaListesi.length > 0 ? Math.round(((suruklemeSayisi ?? 0) / haritaListesi.length) * 100) : 0;
+  const suruklemeYuzde = suruklemeAralik ? aralikOrani(suruklemeSayisi ?? 0, haritaListesi.length) : 0;
   const rozetAralik = suruklemeAralik ?? ozetRozet?.aralik ?? null;
   const rozetSayi = suruklemeSayisi ?? ozetRozet?.sayi ?? 0;
   const rozetYuzde = suruklemeAralik ? suruklemeYuzde : ozetRozet?.yuzde ?? 0;
@@ -444,7 +444,7 @@ export function Archive() {
   const aralikSolTam = !!aralik && aralik[0] <= F_MIN;
   const aralikSagTam = !!aralik && aralik[1] >= F_MAX;
   const hazirSecili = HAZIR_ARALIKLAR.find((h) => aralikAyni(aralik, h.aralik));
-  const aralikYuzde = haritaListesi.length > 0 ? Math.round((list.length / haritaListesi.length) * 100) : 0;
+  const aralikYuzde = aralikOrani(list.length, haritaListesi.length);
   const aralikAnahtar = aralik ? `${aralik[0]}-${aralik[1]}` : "";
   const duyuruAltBand = aralik ? bantEtiketi(aralik[0]) : "";
   const duyuruUstBand = aralik ? bantEtiketi(aralik[1]) : "";
@@ -507,12 +507,12 @@ export function Archive() {
                 {cipMetni(hazirSecili?.ad ?? null, aralik, list.length, aralikYuzde)}
               </button>
               {!harita && <button type="button" onClick={() => { setHarita(true); setHaritaKaydir((n) => n + 1); }} aria-label="Seçili aralığı haritada göster" className={ayarDugmesiSinifi}>Haritada göster</button>}
-              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label="Frekans aralığını daralt" className={ayarDugmesiSinifi}>Daralt</button>
-              <button type="button" disabled={aralikTam} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(1.25, c)))} aria-label="Frekans aralığını genişlet" className={ayarDugmesiSinifi}>Genişlet</button>
-              <button type="button" disabled={aralikSolTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(0.8, c)))} aria-label="Frekans aralığının sol kenarını genişlet" className={ayarDugmesiSinifi}>Solu genişlet</button>
-              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(1.25, c)))} aria-label="Frekans aralığının sol kenarını daralt" className={ayarDugmesiSinifi}>Solu daralt</button>
-              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(0.8, c)))} aria-label="Frekans aralığının sağ kenarını daralt" className={ayarDugmesiSinifi}>Sağı daralt</button>
-              <button type="button" disabled={aralikSagTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(1.25, c)))} aria-label="Frekans aralığının sağ kenarını genişlet" className={ayarDugmesiSinifi}>Sağı genişlet</button>
+              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label={ayarDugmeEtiketi("aralik", "daralt")} className={ayarDugmesiSinifi}>Daralt</button>
+              <button type="button" disabled={aralikTam} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(1.25, c)))} aria-label={ayarDugmeEtiketi("aralik", "genislet")} className={ayarDugmesiSinifi}>Genişlet</button>
+              <button type="button" disabled={aralikSolTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(0.8, c)))} aria-label={ayarDugmeEtiketi("sol", "genislet")} className={ayarDugmesiSinifi}>Solu genişlet</button>
+              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(1.25, c)))} aria-label={ayarDugmeEtiketi("sol", "daralt")} className={ayarDugmesiSinifi}>Solu daralt</button>
+              <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(0.8, c)))} aria-label={ayarDugmeEtiketi("sag", "daralt")} className={ayarDugmesiSinifi}>Sağı daralt</button>
+              <button type="button" disabled={aralikSagTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sag", Math.pow(1.25, c)))} aria-label={ayarDugmeEtiketi("sag", "genislet")} className={ayarDugmesiSinifi}>Sağı genişlet</button>
               <label className="flex items-center gap-1.5 text-[13px]">Alt Hz
                 <input key={`alt-${sinirAnahtar}-${aralik[0]}`} defaultValue={aralikSayiMetni(aralik[0])} type="text" inputMode="decimal" aria-label="Aralık alt sınırı (Hz)" className="field w-24 py-1" onFocus={(e) => e.currentTarget.select()} onChange={(e) => setYazilan((y) => ({ ...y, lo: e.currentTarget.value }))} onBlur={(e) => e.currentTarget.value === aralikSayiMetni(aralik[0]) ? undefined : sinirUygula("lo", e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
               </label>

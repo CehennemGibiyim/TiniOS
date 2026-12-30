@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, cipBasligi, cipEtiketi, cipMetni, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, cipBasligi, cipEtiketi, cipMetni, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -221,5 +221,25 @@ describe("hazirDugmeMetinleri", () => {
   it("etiket ve başlığı kurar", () => {
     expect(hazirDugmeEtiketi("İnfrases", [7, 20])).toBe("İnfrases aralığını seç (7 Hz – 20 Hz)");
     expect(hazirDugmeBasligi("İnfrases", [7, 20])).toBe("İnfrases: 7 Hz – 20 Hz");
+  });
+});
+
+describe("aralikOrani", () => {
+  it("yüzdeyi yuvarlar, toplam yoksa 0 verir", () => {
+    expect(aralikOrani(3, 10)).toBe(30);
+    expect(aralikOrani(1, 3)).toBe(33);
+    expect(aralikOrani(0, 0)).toBe(0);
+    expect(aralikOrani(5, 0)).toBe(0);
+  });
+});
+
+describe("ayarDugmeEtiketi", () => {
+  it("tüm hedef/yön birleşimlerinde etiketi kurar", () => {
+    expect(ayarDugmeEtiketi("aralik", "daralt")).toBe("Frekans aralığını daralt");
+    expect(ayarDugmeEtiketi("aralik", "genislet")).toBe("Frekans aralığını genişlet");
+    expect(ayarDugmeEtiketi("sol", "genislet")).toBe("Frekans aralığının sol kenarını genişlet");
+    expect(ayarDugmeEtiketi("sol", "daralt")).toBe("Frekans aralığının sol kenarını daralt");
+    expect(ayarDugmeEtiketi("sag", "daralt")).toBe("Frekans aralığının sağ kenarını daralt");
+    expect(ayarDugmeEtiketi("sag", "genislet")).toBe("Frekans aralığının sağ kenarını genişlet");
   });
 });

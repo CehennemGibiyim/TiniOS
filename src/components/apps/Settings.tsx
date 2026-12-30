@@ -3,7 +3,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
 import { DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
-import { dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
+import { ayarSatirMetinleri, dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
 type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
@@ -61,20 +61,6 @@ function YerelSifreDegistir() {
 
 export const WALLS: { id: Wallpaper; label: string }[] = [{ id: "orman", label: "Orman" }, { id: "okyanus", label: "Okyanus" }, { id: "mikro", label: "Mikro dünya" }, { id: "dalga", label: "Dalgalar" }];
 
-const AYAR_ETIKET: Record<string, string> = {
-  wallpaper: "Duvar kağıdı",
-  boot: "Açılış ekranı",
-  calm: "Hareketi azalt",
-  tema: "Tema",
-  hatirlatma: "Hatırlatma",
-  hazirBant: "Hazır bant",
-  rozetSesOnay: "Sesli onay",
-  rozetSesKisa: "Kısa sesli onay",
-  dokumHatirla: "Döküm hafızası kalıcı",
-};
-
-const ACIK_KAPALI_ALANLAR = new Set(["boot", "calm", "hatirlatma", "hazirBant", "rozetSesOnay", "rozetSesKisa", "dokumHatirla"]);
-
 const DUVAR_ETIKET: Record<string, string> = WALLS.reduce<Record<string, string>>((acc, w) => {
   acc[w.id] = w.label;
   return acc;
@@ -98,18 +84,10 @@ function AyarDokumu({ ozet }: { ozet: YedekOzeti }) {
     return dokumAcikHafiza ?? ozet.ayarAlanlari.length <= 4;
   });
   if (!ozet.ayarAlanlari.length) return null;
-  const parca = (a: string): string => {
-    const etiket = AYAR_ETIKET[a] ?? a;
-    const deger = ozet.ayarDegerleri[a];
-    if (typeof deger === "boolean" && ACIK_KAPALI_ALANLAR.has(a)) return `${etiket}: ${deger ? "açık" : "kapalı"}`;
-    if (a === "wallpaper" && typeof deger === "string") return `${etiket}: ${DUVAR_ETIKET[deger] ?? deger}`;
-    if (a === "tema" && typeof deger === "string") return `${etiket}: ${deger === "acik" ? "Açık" : deger === "koyu" ? "Koyu" : deger}`;
-    return etiket;
-  };
   return (
     <details className="mt-1 max-w-md text-[13px]" open={acik} onToggle={(e) => { const v = e.currentTarget.open; setAcik(v); dokumAcikHafiza = v; try { if (hatirla) localStorage.setItem(DOKUM_ACIK_KEY, v ? "1" : "0"); else localStorage.removeItem(DOKUM_ACIK_KEY); } catch {} }}>
       <summary className="cursor-pointer font-semibold">Ayar alanları ({ozet.ayarAlanlari.length})</summary>
-      <p className="mt-1 break-words">{ozet.ayarAlanlari.map(parca).join(" · ")}</p>
+      <p className="mt-1 break-words">{ayarSatirMetinleri(ozet.ayarAlanlari, ozet.ayarDegerleri, DUVAR_ETIKET).join(" · ")}</p>
     </details>
   );
 }
