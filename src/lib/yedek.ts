@@ -253,3 +253,20 @@ export function yuklemeDugmeBasligi(kapsamUyumsuz: boolean, kapsamAnlandi: boole
   if (dokumUyari) parcalar.push(DOKUM_UYARI);
   return parcalar.length ? parcalar.join(" · ") : undefined;
 }
+
+/** ISO tarihi Türkçe okunur biçime çevirir; çözülemezse olduğu gibi bırakır. */
+export function tarihMetni(iso: string | null): string {
+  if (!iso) return "bilinmiyor";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+}
+
+/** Önizlemedeki döküm uyarı paragrafının tamamı. */
+export function dokumUyariParagrafi(): string {
+  return `Bu yedekte döküm seçimi var. ${DOKUM_UYARI}.`;
+}
+
+/** Yükleme önizleme satırını kurar: ad — tarih · kapsam — özet metni (önek "Yükleme önizlemesi:" bileşende kalır). */
+export function yuklemeOnizlemeSatiri(ad: string, ozet: YedekOzeti): string {
+  return `${ad} — Tarih: ${tarihMetni(ozet.disariAktarildi)} · Kapsam: ${ozet.kapsam ?? "bilinmiyor"} — ${yedekOzetMetni(ozet)}`;
+}

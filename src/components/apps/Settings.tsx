@@ -3,7 +3,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
 import { DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
-import { DOKUM_UYARI, kapsamUyariMetni, yuklemeDugmeBasligi, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
+import { dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
 type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
@@ -57,13 +57,6 @@ function YerelSifreDegistir() {
       <button type="submit" className="btn justify-self-start" disabled={busy}>{busy ? "Değiştiriliyor…" : "Şifreyi değiştir"}</button>
     </form>
   );
-}
-
-/** ISO tarihi Türkçe okunur biçime çevirir; çözülemezse olduğu gibi bırakır. */
-function tarihMetni(iso: string | null): string {
-  if (!iso) return "bilinmiyor";
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
 }
 
 export const WALLS: { id: Wallpaper; label: string }[] = [{ id: "orman", label: "Orman" }, { id: "okyanus", label: "Okyanus" }, { id: "mikro", label: "Mikro dünya" }, { id: "dalga", label: "Dalgalar" }];
@@ -192,10 +185,10 @@ function YedekAraclari() {
       {ozet && (<><p role="status" className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">Yedek özeti: {yedekOzetMetni(ozet)}</p><AyarDokumu ozet={ozet} /></>)}
       {onizleme && (
         <div className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">
-          <p role="status"><strong>Yükleme önizlemesi:</strong> {onizleme.ad} — Tarih: {tarihMetni(onizleme.ozet.disariAktarildi)} · Kapsam: {onizleme.ozet.kapsam ?? "bilinmiyor"} — {yedekOzetMetni(onizleme.ozet)}</p>
+          <p role="status"><strong>Yükleme önizlemesi:</strong> {yuklemeOnizlemeSatiri(onizleme.ad, onizleme.ozet)}</p>
           <AyarDokumu ozet={onizleme.ozet} />
           {onizleme.ozet.dokumAcik !== null && !os.settings.dokumHatirla && (
-            <p id="yedek-dokum-uyarisi" className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">Bu yedekte döküm seçimi var. {DOKUM_UYARI}.</p>
+            <p id="yedek-dokum-uyarisi" className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">{dokumUyariParagrafi()}</p>
           )}
           {onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && (
             <p id="yedek-kapsam-uyarisi" className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">{kapsamUyariMetni(onizleme.ozet.kapsam, onizleme.gecerliKapsam)}</p>
