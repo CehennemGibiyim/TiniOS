@@ -124,6 +124,7 @@ describe("yedekOzeti", () => {
     expect(ozet.listeKayitSayisi).toBe(3);
     expect(ozet.ayarVar).toBe(true);
     expect(ozet.ayarAlanSayisi).toBe(4);
+    expect(ozet.ayarAlanlari).toEqual(["tema", "hazirBant", "rozetSesOnay", "rozetSesKisa"]);
     expect(ozet.hazirBant).toBe(false);
     expect(ozet.sesliOnay).toBe(true);
     expect(ozet.sesliKisa).toBe(false);
@@ -146,6 +147,7 @@ describe("yedekOzeti", () => {
     expect(bos.sesliOnay).toBeNull();
     expect(bos.sesliKisa).toBeNull();
     expect(bos.ayarAlanSayisi).toBe(0);
+    expect(bos.ayarAlanlari).toEqual([]);
   });
 });
 
@@ -174,6 +176,7 @@ describe("yedekOnizleme", () => {
       expect(r.ozet.sesliOnay).toBe(false);
       expect(r.ozet.sesliKisa).toBe(true);
       expect(r.ozet.ayarAlanSayisi).toBe(3);
+      expect(r.ozet.ayarAlanlari).toEqual(["hazirBant", "rozetSesOnay", "rozetSesKisa"]);
       expect(r.ozet.disariAktarildi).toBe("2026-02-03T04:05:00.000Z");
       expect(r.ozet.kapsam).toBe("baska@ornek.com");
     }
