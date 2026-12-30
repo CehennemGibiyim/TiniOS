@@ -53,12 +53,14 @@ function aralikParametreleri(params: URLSearchParams, aralik: [number, number] |
   }
 }
 
-function urlHazirBant(): boolean {
+function urlHazirBant(): boolean | null {
   try {
     const v = new URLSearchParams(window.location.search).get("hazirbant");
-    return v === "1" || v === "true";
+    if (v === "1" || v === "true") return true;
+    if (v === "0" || v === "false") return false;
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -114,8 +116,8 @@ export function Archive() {
   const [fav, setFav] = useState(baslangicFavori);
   const [baslangicSira] = useState(urlSira);
   const [sort, setSort] = useState<"frekans" | "isim" | "dinleme">(baslangicSira);
-  const [baslangicHazirBant] = useState(urlHazirBant);
-  const [hazirBantSec, setHazirBantSec] = useState(baslangicHazirBant);
+  const [hazirBantAsma, setHazirBantAsma] = useState<boolean | null>(urlHazirBant);
+  const hazirBantSec = hazirBantAsma ?? os.settings.hazirBant;
   const [baslangicAralik] = useState(urlAraligi);
   const [baslangicHarita] = useState(urlHaritaAcik);
   const [harita, setHarita] = useState(baslangicHarita || baslangicAralik !== null);
@@ -130,6 +132,7 @@ export function Archive() {
   const [islenenOdak, setIslenenOdak] = useState(0);
   const [vurgu, setVurgu] = useState<{ slug: string; n: number } | null>(null);
   const [satirVurgu, setSatirVurgu] = useState<{ slug: string; n: number } | null>(null);
+  const [ozetRozet, setOzetRozet] = useState<{ aralik: [number, number]; sayi: number; yuzde: number } | null>(null);
   const [sinirAnahtar, setSinirAnahtar] = useState(0);
   const [yazilan, setYazilan] = useState<{ lo: string | null; hi: string | null }>({ lo: null, hi: null });
   useEffect(() => {
@@ -210,6 +213,12 @@ export function Archive() {
     const t = setTimeout(() => setSatirVurgu(null), 1800);
     return () => clearTimeout(t);
   }, [satirVurgu]);
+  // Sürükleme rozeti bitince kısa süre kalıcı özet olarak durur.
+  useEffect(() => {
+    if (!ozetRozet) return;
+    const t = setTimeout(() => setOzetRozet(null), 2200);
+    return () => clearTimeout(t);
+  }, [ozetRozet]);
   const baglantiyiKopyala = async () => {
     const params = new URLSearchParams(window.location.search);
     const metin = aralikMetni(aralik);
@@ -344,7 +353,10 @@ export function Archive() {
     const pct = secimPct;
     setSecimPct(null);
     if (d?.tasindi && pct) {
-      setAralik([toHz(pct[0] / 100), toHz(pct[1] / 100)]);
+      const yeniAralik: [number, number] = [toHz(pct[0] / 100), toHz(pct[1] / 100)];
+      setAralik(yeniAralik);
+      const sayi = aralikSayisi(haritaListesi, yeniAralik);
+      setOzetRozet({ aralik: yeniAralik, sayi, yuzde: haritaListesi.length > 0 ? Math.round((sayi / haritaListesi.length) * 100) : 0 });
       surukleBittiRef.current = true;
     }
   };
@@ -352,6 +364,9 @@ export function Archive() {
   const suruklemeAralik: [number, number] | null = secimPct && secimPct[1] - secimPct[0] > 0.01 ? [toHz(secimPct[0] / 100), toHz(secimPct[1] / 100)] : null;
   const suruklemeSayisi = suruklemeAralik ? aralikSayisi(haritaListesi, suruklemeAralik) : null;
   const suruklemeYuzde = suruklemeAralik && haritaListesi.length > 0 ? Math.round(((suruklemeSayisi ?? 0) / haritaListesi.length) * 100) : 0;
+  const rozetAralik = suruklemeAralik ?? ozetRozet?.aralik ?? null;
+  const rozetSayi = suruklemeSayisi ?? ozetRozet?.sayi ?? 0;
+  const rozetYuzde = suruklemeAralik ? suruklemeYuzde : ozetRozet?.yuzde ?? 0;
   const filtered = q || group || zone || fav || aralik || sort !== "frekans";
   const aralikTam = !!aralik && aralik[0] <= F_MIN && aralik[1] >= F_MAX;
   const aralikNokta = !!aralik && aralik[0] >= aralik[1];
@@ -388,15 +403,15 @@ export function Archive() {
           </label>
           <button type="button" aria-pressed={harita} onClick={() => setHarita((v) => !v)} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${harita ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>Frekans haritası</button>
           <label className="flex items-center gap-2 py-0.5 text-[13px]">
-            <input type="checkbox" checked={hazirBantSec} onChange={(e) => setHazirBantSec(e.target.checked)} className="size-4 accent-ink" /> Hazırda bandı da seç
+            <input type="checkbox" checked={hazirBantSec} onChange={(e) => { setHazirBantAsma(e.target.checked); os.setSettings({ hazirBant: e.target.checked }); }} className="size-4 accent-ink" /> Hazırda bandı da seç
           </label>
           {HAZIR_ARALIKLAR.map((h) => (
             <button key={h.anahtar} type="button" aria-pressed={aralikAyni(aralik, h.aralik)} aria-label={`${h.ad} aralığını seç (${fmt(h.aralik[0])} – ${fmt(h.aralik[1])})`} title={`${h.ad}: ${fmt(h.aralik[0])} – ${fmt(h.aralik[1])}`} onClick={() => { if (aralikAyni(aralik, h.aralik)) setAralik(null); else { setAralik([...h.aralik]); setHarita(true); if (hazirBantSec) setZone(HAZIR_BANT[h.anahtar]); } }} style={{ background: aralikAyni(aralik, h.aralik) ? ZONES[HAZIR_BANT[h.anahtar]].color : ZONES[HAZIR_BANT[h.anahtar]].tint, color: aralikAyni(aralik, h.aralik) ? "#fff" : ZONES[HAZIR_BANT[h.anahtar]].color, borderColor: ZONES[HAZIR_BANT[h.anahtar]].color }} className="rounded-full border px-3 py-1 text-[13px] font-semibold hover:opacity-90">{h.ad}</button>
           ))}
           {aralik && (
             <>
-              <button type="button" onClick={() => setAralik(null)} aria-label={hazirSecili ? `${hazirSecili.ad} aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])})` : "Frekans aralığını temizle"} title={hazirSecili ? `${fmt(aralik[0])} – ${fmt(aralik[1])}` : undefined} style={hazirSecili ? { background: ZONES[HAZIR_BANT[hazirSecili.anahtar]].color } : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
-                {hazirSecili ? `${hazirSecili.ad} ×` : `${fmt(aralik[0])} – ${fmt(aralik[1])} ×`}
+              <button type="button" onClick={() => setAralik(null)} aria-label={hazirSecili ? `${hazirSecili.ad} aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])}, ${list.length} canlı)` : "Frekans aralığını temizle"} title={hazirSecili ? `${fmt(aralik[0])} – ${fmt(aralik[1])}` : undefined} style={hazirSecili ? { background: ZONES[HAZIR_BANT[hazirSecili.anahtar]].color } : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
+                {hazirSecili ? `${hazirSecili.ad} · ${list.length} canlı ×` : `${fmt(aralik[0])} – ${fmt(aralik[1])} · ${list.length} canlı ×`}
               </button>
               <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label="Frekans aralığını daralt" className={ayarDugmesiSinifi}>Daralt</button>
               <button type="button" disabled={aralikTam} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(1.25, c)))} aria-label="Frekans aralığını genişlet" className={ayarDugmesiSinifi}>Genişlet</button>
@@ -436,7 +451,7 @@ export function Archive() {
             />
           ))}
           {kaplamaPct && <span className="pointer-events-none absolute inset-y-0 bg-needle/25" style={{ left: `${kaplamaPct[0]}%`, width: `${kaplamaPct[1] - kaplamaPct[0]}%` }} />}
-          {suruklemeAralik && <span className="pointer-events-none absolute left-1/2 top-7 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">{suruklemeSayisi ?? 0} canlı · %{suruklemeYuzde} · {fmt(suruklemeAralik[0])} – {fmt(suruklemeAralik[1])}</span>}
+          {rozetAralik && <span className="pointer-events-none absolute left-1/2 top-7 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">{rozetSayi} canlı · %{rozetYuzde} · {fmt(rozetAralik[0])} – {fmt(rozetAralik[1])}</span>}
           <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
           <span className="pointer-events-none absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>Duyulabilir</span>
           <span className="pointer-events-none absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>Ultrases</span>
