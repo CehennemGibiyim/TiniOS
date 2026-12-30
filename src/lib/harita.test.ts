@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, cipBasligi, cipEtiketi, cipMetni, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -188,5 +188,38 @@ describe("aralikTemizlendiMetni", () => {
     expect(aralikTemizlendiMetni("Frekans", [100, 20000], ", Duyulabilir")).toBe("Frekans aralığı temizlendi (100 Hz – 20 kHz, Duyulabilir).");
     expect(aralikTemizlendiMetni(null, null, "")).toBe("Frekans aralığı temizlendi.");
     expect(aralikTemizlendiMetni("Frekans", null, "")).toBe("Frekans aralığı temizlendi.");
+  });
+});
+
+describe("ozetRozetMetni", () => {
+  it("sayı, oran ve Hz aralığını kurar", () => {
+    expect(ozetRozetMetni([20, 20000], 12, 30)).toBe("12 canlı · %30 · 20 Hz – 20 kHz");
+  });
+});
+
+describe("cipMetni", () => {
+  it("hazırda adıyla, değilse Hz aralığıyla yazar", () => {
+    expect(cipMetni("İnsan kulağı", [20, 20000], 12, 30)).toBe("İnsan kulağı · %30 · 12 canlı ×");
+    expect(cipMetni(null, [100, 20000], 3, 8)).toBe("100 Hz – 20 kHz · %8 · 3 canlı ×");
+  });
+});
+
+describe("cipEtiketi", () => {
+  it("temizleme etiketini başlıkla kurar", () => {
+    expect(cipEtiketi("Ultrases", [20000, 1300000], 5, 40)).toBe("Ultrases aralığını temizle (20 kHz – 1,3 MHz, 5 canlı, %40)");
+    expect(cipEtiketi(null, [100, 20000], 3, 8)).toBe("Frekans aralığını temizle (100 Hz – 20 kHz, 3 canlı, %8)");
+  });
+});
+
+describe("cipBasligi", () => {
+  it("ipucunu aralık, sayı ve oranla kurar", () => {
+    expect(cipBasligi([100, 20000], 3, 8)).toBe("100 Hz – 20 kHz · 3 canlı · %8");
+  });
+});
+
+describe("hazirDugmeMetinleri", () => {
+  it("etiket ve başlığı kurar", () => {
+    expect(hazirDugmeEtiketi("İnfrases", [7, 20])).toBe("İnfrases aralığını seç (7 Hz – 20 Hz)");
+    expect(hazirDugmeBasligi("İnfrases", [7, 20])).toBe("İnfrases: 7 Hz – 20 Hz");
   });
 });

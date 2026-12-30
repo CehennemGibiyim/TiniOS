@@ -3,7 +3,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
 import { DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
-import { dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
+import { dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
 type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
@@ -197,7 +197,7 @@ function YedekAraclari() {
             <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={kapsamAnladim} onChange={(e) => setKapsamAnladim(e.target.checked)} className="size-4 accent-ink" /> Farklı kapsama ait olduğunu anladım</label>
           )}
           <div className="mt-2 flex flex-wrap gap-2">
-            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" disabled={!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && !kapsamAnladim} title={yuklemeDugmeBasligi(!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam, kapsamAnladim, onizleme.ozet.dokumAcik !== null && !os.settings.dokumHatirla)} aria-describedby={[onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "yedek-kapsam-uyarisi" : null, onizleme.ozet.dokumAcik !== null && !os.settings.dokumHatirla ? "yedek-dokum-uyarisi" : null, hata ? "yedek-hata" : null].filter(Boolean).join(" ") || undefined} onClick={yukle}>{onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "Bu hesaba yükle" : "Yedeği yükle"}</button>}
+            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" disabled={!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && !kapsamAnladim} title={yuklemeDugmeBasligi(!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam, kapsamAnladim, onizleme.ozet.dokumAcik !== null && !os.settings.dokumHatirla)} aria-describedby={[onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "yedek-kapsam-uyarisi" : null, onizleme.ozet.dokumAcik !== null && !os.settings.dokumHatirla ? "yedek-dokum-uyarisi" : null, hata ? "yedek-hata" : null].filter(Boolean).join(" ") || undefined} onClick={yukle}>{yuklemeDugmeMetni(!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam)}</button>}
             <button type="button" className="btn btn-line" onClick={() => { setOnizleme(null); setKapsamAnladim(false); setHata(null); }}>Vazgeç</button>
           </div>
         </div>

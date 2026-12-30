@@ -178,3 +178,33 @@ export function aralikTemizlendiMetni(baslik: string | null, aralik: readonly [n
   if (!baslik || !aralik) return "Frekans aralığı temizlendi.";
   return `${baslik} aralığı temizlendi (${aralikHzIzi(aralik)}${sonEk}).`;
 }
+
+/** Özet rozeti metni: canlı sayısı, oran ve Hz aralığı. */
+export function ozetRozetMetni(aralik: readonly [number, number], canliSayisi: number, yuzde: number): string {
+  return `${canliSayisi} canlı · %${yuzde} · ${aralikHzIzi(aralik)}`;
+}
+
+/** Seçili aralık çipinin görünen metni: hazırda adıyla, değilse Hz aralığıyla; sonda ×. */
+export function cipMetni(hazirAd: string | null, aralik: readonly [number, number], canliSayisi: number, yuzde: number): string {
+  return hazirAd ? `${hazirAd} · %${yuzde} · ${canliSayisi} canlı ×` : `${aralikHzIzi(aralik)} · %${yuzde} · ${canliSayisi} canlı ×`;
+}
+
+/** Çipin temizleme etiketi (aria-label): başlık + aralık + sayı + oran. */
+export function cipEtiketi(hazirAd: string | null, aralik: readonly [number, number], canliSayisi: number, yuzde: number): string {
+  return `${hazirAd ?? "Frekans"} aralığını temizle (${aralikHzIzi(aralik)}, ${canliSayisi} canlı, %${yuzde})`;
+}
+
+/** Çipin ipucu (title): aralık, sayı ve oran. */
+export function cipBasligi(aralik: readonly [number, number], canliSayisi: number, yuzde: number): string {
+  return `${aralikHzIzi(aralik)} · ${canliSayisi} canlı · %${yuzde}`;
+}
+
+/** Hazır aralık düğmesinin seçim etiketi (aria-label). */
+export function hazirDugmeEtiketi(ad: string, aralik: readonly [number, number]): string {
+  return `${ad} aralığını seç (${aralikHzIzi(aralik)})`;
+}
+
+/** Hazır aralık düğmesinin ipucu (title). */
+export function hazirDugmeBasligi(ad: string, aralik: readonly [number, number]): string {
+  return `${ad}: ${aralikHzIzi(aralik)}`;
+}
