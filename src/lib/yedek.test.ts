@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
-import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, kapsamUyariMetni, yuklemeDugmeBasligi, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "./yedek";
+import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeOnizlemeSatiri, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "./yedek";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -265,5 +265,28 @@ describe("yuklemeDugmeBasligi", () => {
     expect(yuklemeDugmeBasligi(true, true, false)).toBe(KAPSAM_YAZILACAK);
     expect(yuklemeDugmeBasligi(false, false, true)).toBe(DOKUM_UYARI);
     expect(yuklemeDugmeBasligi(true, true, true)).toBe(`${KAPSAM_YAZILACAK} · ${DOKUM_UYARI}`);
+  });
+});
+
+describe("tarihMetni", () => {
+  it("null ve çözülemeyen değeri olduğu gibi verir", () => {
+    expect(tarihMetni(null)).toBe("bilinmiyor");
+    expect(tarihMetni("tarih-degil")).toBe("tarih-degil");
+  });
+});
+
+describe("dokumUyariParagrafi", () => {
+  it("paragrafı tek metin olarak kurar", () => {
+    expect(dokumUyariParagrafi()).toBe(`Bu yedekte döküm seçimi var. ${DOKUM_UYARI}.`);
+    expect(dokumUyariParagrafi()).toContain("yalnızca oturumda hatırlanır");
+  });
+});
+
+describe("yuklemeOnizlemeSatiri", () => {
+  const bos: YedekOzeti = { disariAktarildi: null, kapsam: null, bolumSayisi: 0, listeKayitSayisi: 0, bolumler: [], ayarVar: false, ayarAlanSayisi: 0, ayarAlanlari: [], ayarDegerleri: {}, hazirBant: null, sesliOnay: null, sesliKisa: null, dokumHatirla: null, dokumAcik: null, ekNesneler: [] };
+
+  it("adı, tarihi, kapsamı ve özeti tek satırda birleştirir", () => {
+    expect(yuklemeOnizlemeSatiri("yedek.json", bos)).toBe("yedek.json — Tarih: bilinmiyor · Kapsam: bilinmiyor — Yedekte aktarılacak veri görünmüyor.");
+    expect(yuklemeOnizlemeSatiri("yedek.json", { ...bos, kapsam: "b@ornek.com", bolumSayisi: 1, listeKayitSayisi: 1, bolumler: [{ anahtar: "tinios-yerel-favoriler", kayit: 1 }] })).toBe("yedek.json — Tarih: bilinmiyor · Kapsam: b@ornek.com — 1 bölümde 1 liste kaydı (Favoriler: 1). Ayarlar: yok.");
   });
 });
