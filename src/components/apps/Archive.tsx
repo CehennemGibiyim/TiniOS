@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, CETVEL_ISARETLERI, hazirDugmeStili, sesEtiketi, BANT_SECIM_ETIKETI, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HARITA_SURUKLE_IPUCU_METNI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, CANLI_EKLE_METNI, SUZGEC_TEMIZLE_METNI, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, CETVEL_ISARETLERI, bosListeMetni, dinlemeSayacMetni, satirAcEtiketi, hazirDugmeStili, sesEtiketi, BANT_SECIM_ETIKETI, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HARITA_SURUKLE_IPUCU_METNI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -591,11 +591,11 @@ export function Archive() {
             const satirVurgulu = satirVurgu?.slug === o.slug;
             return (
               <li key={o.id} ref={(el) => { if (el) satirRefs.current.set(o.slug, el); else satirRefs.current.delete(o.slug); }} className={`flex items-center rounded-lg ${satirVurgulu ? "bg-needle/15 ring-1 ring-inset ring-needle/50" : o.slug === selSlug ? "bg-wash" : "hover:bg-wash"}`}>
-                <button type="button" onClick={() => onSelect(o)} aria-current={o.slug === selSlug || undefined} className="flex min-w-0 flex-1 items-center gap-3 p-1.5 text-left">
+                <button type="button" onClick={() => onSelect(o)} aria-label={satirAcEtiketi(o.name)} aria-current={o.slug === selSlug || undefined} className="flex min-w-0 flex-1 items-center gap-3 p-1.5 text-left">
                   <Thumb src={o.thumb} name={o.name} size={44} hz={o.peak} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-semibold leading-tight">{o.name}</span>
-                    <span className="mt-0.5 block text-[13px] font-medium tabular-nums" style={{ color: ZONES[zoneOf(o.peak)].color }}>{short(o)}{(dinlemeler[o.slug] ?? 0) > 0 && <span className="ml-2 font-semibold text-soft">×{dinlemeler[o.slug]} dinleme</span>}</span>
+                    <span className="mt-0.5 block text-[13px] font-medium tabular-nums" style={{ color: ZONES[zoneOf(o.peak)].color }}>{short(o)}{(dinlemeler[o.slug] ?? 0) > 0 && <span className="ml-2 font-semibold text-soft">{dinlemeSayacMetni(dinlemeler[o.slug] ?? 0)}</span>}</span>
                   </span>
                 </button>
                 <button type="button" aria-label={sesEtiketi(o.name, on)} onClick={() => (on ? stop() : playOrganism(o))} className={`mr-1 grid size-10 shrink-0 place-items-center rounded-full ${on ? "text-needle" : "text-soft hover:bg-wash hover:text-ink"}`}>
@@ -607,9 +607,9 @@ export function Archive() {
         </ul>
       ) : (
         <div className="grid flex-1 content-start gap-3 p-5 text-[14px]">
-          <p>{fav && !favs.length ? "Henüz favoriniz yok. Bir canlının sayfasındaki yıldıza basarak ekleyin." : "Bu ölçütlere uyan canlı yok."}</p>
-          {filtered && <button type="button" className="btn btn-line" onClick={() => { setQ(""); setGroup(""); setZone(""); setFav(false); setSort("frekans"); setAralik(null); }}>Süzgeçleri temizle</button>}
-          <button type="button" className="btn" onClick={onAdd}>Bu canlıyı siz ekleyin</button>
+          <p>{bosListeMetni(fav && !favs.length)}</p>
+          {filtered && <button type="button" className="btn btn-line" onClick={() => { setQ(""); setGroup(""); setZone(""); setFav(false); setSort("frekans"); setAralik(null); }}>{SUZGEC_TEMIZLE_METNI}</button>}
+          <button type="button" className="btn" onClick={onAdd}>{CANLI_EKLE_METNI}</button>
         </div>
       )}
     </div>
