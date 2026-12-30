@@ -92,7 +92,7 @@ function YedekAraclari() {
   const [hata, setHata] = useState<string | null>(null);
   const [bilgi, setBilgi] = useState<string | null>(null);
   const [ozet, setOzet] = useState<YedekOzeti | null>(null);
-  const [onizleme, setOnizleme] = useState<{ data: unknown; ozet: YedekOzeti; ad: string } | null>(null);
+  const [onizleme, setOnizleme] = useState<{ data: unknown; ozet: YedekOzeti; ad: string; gecerliKapsam: string } | null>(null);
 
   const ozetiGoster = () => {
     setHata(null);
@@ -130,7 +130,7 @@ function YedekAraclari() {
     }
     const r = yedekOnizleme(data);
     if (!r.ok) return setHata(r.error);
-    setOnizleme({ data, ozet: r.ozet, ad: dosya.name });
+    setOnizleme({ data, ozet: r.ozet, ad: dosya.name, gecerliKapsam: yedekTopla().kapsam });
   };
 
   const yukle = () => {
@@ -156,6 +156,9 @@ function YedekAraclari() {
       {onizleme && (
         <div className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">
           <p role="status"><strong>Yükleme önizlemesi:</strong> {onizleme.ad} — Tarih: {tarihMetni(onizleme.ozet.disariAktarildi)} · Kapsam: {onizleme.ozet.kapsam ?? "bilinmiyor"} — {ozetIcerigi(onizleme.ozet)}</p>
+          {onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && (
+            <p className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">Bu yedek farklı bir kapsama ait ({onizleme.ozet.kapsam}). Yüklenirse verileri bu hesabın kapsamına ({onizleme.gecerliKapsam}) yazılır.</p>
+          )}
           <div className="mt-2 flex flex-wrap gap-2">
             {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" onClick={yukle}>Yedeği yükle</button>}
             <button type="button" className="btn btn-line" onClick={() => { setOnizleme(null); setHata(null); }}>Vazgeç</button>
@@ -366,6 +369,7 @@ export function Settings() {
         <label className="flex items-center gap-3"><Icon name="vol" /><span className="w-24 font-semibold">Ses düzeyi</span><input type="range" min={0} max={1} step={0.01} value={au.volume} onChange={(e) => setVolume(+e.target.value)} className="min-w-0 flex-1" /></label>
         {toggle("Açılış ekranı", "Her yeni oturumda TınıOS başlangıç ekranı gösterilir.", os.settings.boot, (boot) => os.setSettings({ boot }))}
         {toggle("Hareketi azalt", "Portre titreşimi ve pencere animasyonları durur.", os.settings.calm, (calm) => os.setSettings({ calm }))}
+        {toggle("Rozet kapanışında sesli onay", "Sürükleme özeti Esc veya × ile kapatılınca kısa bir onay okunur. Kendiliğinden kapanışta ses çıkmaz; tercih bu cihazda saklanır.", os.settings.rozetSesOnay, (rozetSesOnay) => os.setSettings({ rozetSesOnay }))}
       </section>
       <section className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-line" onClick={os.resetWindows}>Pencereleri sıfırla</button>
