@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, bantAralikAdi, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -448,19 +448,17 @@ export function Archive() {
   const aralikAnahtar = aralik ? `${aralik[0]}-${aralik[1]}` : "";
   const duyuruAltBand = aralik ? bantEtiketi(aralik[0]) : "";
   const duyuruUstBand = aralik ? bantEtiketi(aralik[1]) : "";
-  const bantMetni = aralik ? (duyuruAltBand === duyuruUstBand ? ` (${duyuruAltBand})` : ` (${duyuruAltBand} – ${duyuruUstBand})`) : "";
-  const bantAdi = aralik ? (duyuruAltBand === duyuruUstBand ? duyuruAltBand : `${duyuruAltBand} – ${duyuruUstBand}`) : "";
-  const sonBantMetni = sonAralik ? (bantEtiketi(sonAralik[0]) === bantEtiketi(sonAralik[1]) ? `, ${bantEtiketi(sonAralik[0])}` : `, ${bantEtiketi(sonAralik[0])} – ${bantEtiketi(sonAralik[1])}`) : "";
+  const bantAdi = aralik ? bantAralikAdi(duyuruAltBand, duyuruUstBand) : "";
+  const bantMetni = aralik ? ` (${bantAdi})` : "";
   const sonHazir = HAZIR_ARALIKLAR.find((h) => aralikAyni(sonAralik, h.aralik));
-  const sonAltBand = sonAralik ? bantEtiketi(sonAralik[0]) : "";
-  const sonUstBand = sonAralik ? bantEtiketi(sonAralik[1]) : "";
-  const sonBantAdi = sonAralik ? (sonAltBand === sonUstBand ? sonAltBand : `${sonAltBand} – ${sonUstBand}`) : "";
+  const sonBantAdi = sonAralik ? bantAralikAdi(bantEtiketi(sonAralik[0]), bantEtiketi(sonAralik[1])) : "";
+  const sonBantMetni = sonAralik ? `, ${sonBantAdi}` : "";
   // Çip değişimini (kısa gecikmeyle, basılı tutma sırasında boğmadan) canlı bölgeden duyurur.
   useEffect(() => {
     if (aralikAnahtar === duyurulanAralik) return;
     const metin = aralik
-      ? `${hazirSecili ? `${hazirSecili.ad}${bantAdi && bantAdi !== hazirSecili.ad ? ` (${bantAdi})` : ""} aralığı seçildi` : "Frekans aralığı seçildi"}: ${fmt(aralik[0])} – ${fmt(aralik[1])}${hazirSecili ? "" : bantMetni}, ${list.length} canlı, %${aralikYuzde}.`
-      : sonAralik ? `${sonHazir ? `${sonHazir.ad}${sonBantAdi && sonBantAdi !== sonHazir.ad ? ` (${sonBantAdi})` : ""} aralığı temizlendi` : "Frekans aralığı temizlendi"} (${fmt(sonAralik[0])} – ${fmt(sonAralik[1])}${sonHazir ? "" : sonBantMetni}).` : "Frekans aralığı temizlendi.";
+      ? `${aralikBasligi(hazirSecili?.ad ?? null, bantAdi)} aralığı seçildi: ${fmt(aralik[0])} – ${fmt(aralik[1])}${hazirSecili ? "" : bantMetni}, ${list.length} canlı, %${aralikYuzde}.`
+      : sonAralik ? `${aralikBasligi(sonHazir?.ad ?? null, sonBantAdi)} aralığı temizlendi (${fmt(sonAralik[0])} – ${fmt(sonAralik[1])}${sonHazir ? "" : sonBantMetni}).` : "Frekans aralığı temizlendi.";
     const t = setTimeout(() => {
       setDuyurulanAralik(aralikAnahtar);
       setAralikDuyuru(metin);

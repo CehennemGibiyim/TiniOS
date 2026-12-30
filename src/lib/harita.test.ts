@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSayisi, aralikSoluDaralt, aralikSoluGenislet, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikSayiMetni, aralikSayisi, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -155,5 +155,21 @@ describe("aralikSayisi", () => {
     expect(aralikSayisi(liste, [7, 20])).toBe(3);
     expect(aralikSayisi(liste, null)).toBe(0);
     expect(aralikSayisi([{ peak: 0 }, { peak: 100 }], [0, 200])).toBe(0);
+  });
+});
+
+describe("bantAralikAdi", () => {
+  it("aynı bantta tek ad, farklı bantta alt – üst", () => {
+    expect(bantAralikAdi("Duyulabilir (3 canlı)", "Duyulabilir (3 canlı)")).toBe("Duyulabilir (3 canlı)");
+    expect(bantAralikAdi("İnfrases (1 canlı)", "Ultrases (2 canlı)")).toBe("İnfrases (1 canlı) – Ultrases (2 canlı)");
+  });
+});
+
+describe("aralikBasligi", () => {
+  it("hazır ad bant adıyla birleşir, aynıysa tekrarlamaz, yoksa Frekans", () => {
+    expect(aralikBasligi("İnsan kulağı", "Duyulabilir (3 canlı)")).toBe("İnsan kulağı (Duyulabilir (3 canlı))");
+    expect(aralikBasligi("İnfrases", "İnfrases")).toBe("İnfrases");
+    expect(aralikBasligi(null, "Duyulabilir (3 canlı)")).toBe("Frekans");
+    expect(aralikBasligi("Ultrases", "")).toBe("Ultrases");
   });
 });
