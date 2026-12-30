@@ -125,6 +125,8 @@ describe("yedekOzeti", () => {
     expect(ozet.ayarVar).toBe(true);
     expect(ozet.hazirBant).toBe(false);
     expect(ozet.ekNesneler).toContain("tinios-dinleme");
+    expect(ozet.kapsam).toBe("a@ornek.com");
+    expect(typeof ozet.disariAktarildi).toBe("string");
     expect(ozet.bolumler).toEqual([
       { anahtar: "tinios-yerel-notlar", kayit: 2 },
       { anahtar: "tinios-yerel-favoriler", kayit: 1 },
@@ -135,6 +137,9 @@ describe("yedekOzeti", () => {
     const ozet = yedekOzeti(yedekTopla());
     expect(ozet.ayarVar).toBe(false);
     expect(ozet.hazirBant).toBeNull();
+    const bos = yedekOzeti({ uygulama: "tinios", surum: 1, disariAktarildi: "", kapsam: "", veriler: {} });
+    expect(bos.disariAktarildi).toBeNull();
+    expect(bos.kapsam).toBeNull();
   });
 });
 
@@ -143,6 +148,8 @@ describe("yedekOnizleme", () => {
     store.set("tinios-yerel-notlar:a@ornek.com", JSON.stringify([{ id: 1, body: "eski" }]));
     const r = yedekOnizleme({
       uygulama: "tinios",
+      disariAktarildi: "2026-02-03T04:05:00.000Z",
+      kapsam: "baska@ornek.com",
       veriler: {
         "tinios-yerel-notlar": [{ id: 2 }, { id: 3 }],
         "tinios-yerel-olcumler": [{ id: 4 }],
@@ -158,6 +165,8 @@ describe("yedekOnizleme", () => {
         { anahtar: "tinios-yerel-olcumler", kayit: 1 },
       ]);
       expect(r.ozet.hazirBant).toBe(true);
+      expect(r.ozet.disariAktarildi).toBe("2026-02-03T04:05:00.000Z");
+      expect(r.ozet.kapsam).toBe("baska@ornek.com");
     }
     expect(JSON.parse(store.get("tinios-yerel-notlar:a@ornek.com") ?? "[]")[0].body).toBe("eski");
     expect(store.has("tinios-ayar")).toBe(false);

@@ -129,6 +129,7 @@ export function Archive() {
   const satirRefs = useRef(new Map<string, HTMLLIElement>());
   const aralikRef = useRef<[number, number] | null>(null);
   const [odakKaydir, setOdakKaydir] = useState(0);
+  const [haritaKaydir, setHaritaKaydir] = useState(0);
   const [islenenOdak, setIslenenOdak] = useState(0);
   const [vurgu, setVurgu] = useState<{ slug: string; n: number } | null>(null);
   const [satirVurgu, setSatirVurgu] = useState<{ slug: string; n: number } | null>(null);
@@ -173,6 +174,15 @@ export function Archive() {
     }, 60);
     return () => clearTimeout(t);
   }, [odakKaydir, harita, haritaOdakTemizle]);
+  // Çipteki "Haritada göster" haritayı açınca görünür alana kaydırır.
+  useEffect(() => {
+    if (!haritaKaydir || !harita) return;
+    const t = setTimeout(() => {
+      haritaRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      setHaritaKaydir(0);
+    }, 60);
+    return () => clearTimeout(t);
+  }, [haritaKaydir, harita]);
   // Arşiv süzgeçlerini adrese yaz: bağlantı paylaşılırsa aynı görünüm açılır.
   useEffect(() => {
     try {
@@ -219,18 +229,21 @@ export function Archive() {
     const t = setTimeout(() => setOzetRozet(null), 2200);
     return () => clearTimeout(t);
   }, [ozetRozet]);
-  // Özet rozeti Esc ile de kapanır (yazma alanlarındayken Esc beklenmedik davranmaz).
+  // Geçici işaretler (özet rozeti, odak halkası, satır vurgusu) Esc ile kapanır.
+  // Yazma alanlarındayken ve sürükleme sürerken Esc beklenmedik davranmaz.
   useEffect(() => {
-    if (!ozetRozet) return;
+    if (!ozetRozet && !vurgu && !satirVurgu) return;
     const kapat = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || secimPct) return;
       const hedef = e.target instanceof HTMLElement ? e.target : null;
       if (hedef?.closest("input, textarea, select, [contenteditable='true']")) return;
       setOzetRozet(null);
+      setVurgu(null);
+      setSatirVurgu(null);
     };
     window.addEventListener("keydown", kapat);
     return () => window.removeEventListener("keydown", kapat);
-  }, [ozetRozet, secimPct]);
+  }, [ozetRozet, vurgu, satirVurgu, secimPct]);
   const baglantiyiKopyala = async () => {
     const params = new URLSearchParams(window.location.search);
     const metin = aralikMetni(aralik);
@@ -426,7 +439,7 @@ export function Archive() {
               <button type="button" onClick={() => setAralik(null)} aria-label={hazirSecili ? `${hazirSecili.ad} aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])}, ${list.length} canlı, %${aralikYuzde})` : `Frekans aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])}, ${list.length} canlı, %${aralikYuzde})`} title={`${fmt(aralik[0])} – ${fmt(aralik[1])} · ${list.length} canlı · %${aralikYuzde}`} style={hazirSecili ? { background: ZONES[HAZIR_BANT[hazirSecili.anahtar]].color } : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
                 {hazirSecili ? `${hazirSecili.ad} · %${aralikYuzde} · ${list.length} canlı ×` : `${fmt(aralik[0])} – ${fmt(aralik[1])} · %${aralikYuzde} · ${list.length} canlı ×`}
               </button>
-              {!harita && <button type="button" onClick={() => setHarita(true)} aria-label="Seçili aralığı haritada göster" className={ayarDugmesiSinifi}>Haritada göster</button>}
+              {!harita && <button type="button" onClick={() => { setHarita(true); setHaritaKaydir((n) => n + 1); }} aria-label="Seçili aralığı haritada göster" className={ayarDugmesiSinifi}>Haritada göster</button>}
               <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label="Frekans aralığını daralt" className={ayarDugmesiSinifi}>Daralt</button>
               <button type="button" disabled={aralikTam} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(1.25, c)))} aria-label="Frekans aralığını genişlet" className={ayarDugmesiSinifi}>Genişlet</button>
               <button type="button" disabled={aralikSolTam} {...ayarOlaylari((a, c) => aralikKenari(a, "sol", Math.pow(0.8, c)))} aria-label="Frekans aralığının sol kenarını genişlet" className={ayarDugmesiSinifi}>Solu genişlet</button>
