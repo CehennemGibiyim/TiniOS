@@ -273,3 +273,36 @@ export function ayarDugmeMetni(hedef: AyarHedef, yon: "daralt" | "genislet"): st
   const kenar = hedef === "sol" ? "Solu" : "Sağı";
   return `${kenar} ${yon === "daralt" ? "daralt" : "genişlet"}`;
 }
+
+/** Harita aç/kapat düğmesinin görünen metni. */
+export const HARITA_DUGME_METNI = "Frekans haritası";
+
+/** Harita alanının grup etiketi (role="group" aria-label). */
+export const HARITA_GRUP_ETIKETI = "Frekans haritası: noktalar canlılara karşılık gelir; tıklayınca dosyası açılır, sürükleyince frekans aralığı seçilir";
+
+/** Bant ızgara düğmesinin etiketi (aria-label): "{ad} bandına göre süz ({n} canlı)". */
+export function bantIzgarasiEtiketi(bantAdi: string, canliSayisi: number): string {
+  return `${bantAdi} bandına göre süz (${canliSayisi} canlı)`;
+}
+
+/** Bant ızgara düğmesinin ipucu (title): "{ad} — {ipucu} ({n} canlı)". */
+export function bantIzgarasiBasligi(bantAdi: string, ipucu: string, canliSayisi: number): string {
+  return `${bantAdi} — ${ipucu.toLocaleLowerCase("tr")} (${canliSayisi} canlı)`;
+}
+
+/** Bant seçim metni: "{ad} ({n} canlı)" (seçim listesi seçenekleri ve bant etiketi aynı deseni kullanır). */
+export function bantSecimMetni(bantAdi: string, canliSayisi: number): string {
+  return `${bantAdi} (${canliSayisi} canlı)`;
+}
+
+/** Bant seçim kutusunun etiketi (aria-label). */
+export const BANT_SECIM_ETIKETI = "Frekans bandı";
+
+/** Bant seçim kutusunun "tümü" seçeneğinin metni. */
+export const BANT_SECIM_TUM_METNI = "Tüm bantlar";
+
+/** "Yalnızca favoriler" seçim kutusunun etiketi. */
+export const YALNIZCA_FAVORILER_METNI = "Yalnızca favoriler";
+
+/** "Hazırda bandı da seç" seçim kutusunun etiketi. */
+export const HAZIRDA_BANDI_SEC_METNI = "Hazırda bandı da seç";
