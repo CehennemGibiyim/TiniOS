@@ -3,7 +3,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
 import { STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
-import { yedekMetni, yedekTopla, yedekYukle } from "@/lib/yedek";
+import { yedekMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
 type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
@@ -63,9 +63,17 @@ function YerelSifreDegistir() {
 function YedekAraclari() {
   const [hata, setHata] = useState<string | null>(null);
   const [bilgi, setBilgi] = useState<string | null>(null);
+  const [ozet, setOzet] = useState<YedekOzeti | null>(null);
+
+  const ozetiGoster = () => {
+    setHata(null);
+    setOzet(yedekOzeti(yedekTopla()));
+  };
 
   const indir = () => {
-    const blob = new Blob([yedekMetni(yedekTopla())], { type: "application/json" });
+    const yedek = yedekTopla();
+    setOzet(yedekOzeti(yedek));
+    const blob = new Blob([yedekMetni(yedek)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -80,6 +88,7 @@ function YedekAraclari() {
     if (!dosya) return;
     setHata(null);
     setBilgi(null);
+    setOzet(null);
     let data: unknown;
     try {
       data = JSON.parse(await dosya.text()) as unknown;
@@ -96,12 +105,14 @@ function YedekAraclari() {
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn-line" onClick={ozetiGoster}>İçeriği göster</button>
         <button type="button" className="btn" onClick={indir}>Yedeği indir</button>
         <label className="btn btn-line cursor-pointer">
           Yedekten yükle
           <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void yukle(e)} aria-label="Yedek dosyası seç" />
         </label>
       </div>
+      {ozet && <p role="status" className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">{ozet.bolumSayisi === 0 ? "Yedekte aktarılacak veri görünmüyor." : `Yedek özeti: ${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${ozet.ekNesneler.length ? ", dinleme sayaçları ve Avcı puanı dahil" : ""}. Ayarlar: ${ozet.ayarVar ? (ozet.hazirBant === null ? "dahil" : `dahil (hazır bant tercihi ${ozet.hazirBant ? "açık" : "kapalı"})`) : "yok"}.`}</p>}
       {hata && <p role="alert" className="mt-2 max-w-md rounded-lg bg-[#fbdcd3] px-3 py-2 text-[13px] text-[#8b2209]">{hata}</p>}
       {bilgi && <p role="status" className="mt-2 max-w-md rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{bilgi}</p>}
     </div>
