@@ -117,13 +117,15 @@ describe("yedekOzeti", () => {
   it("bölüm ve liste kayıt sayılarını, ayar ve hazır bant durumunu özetler", () => {
     store.set("tinios-yerel-notlar:a@ornek.com", JSON.stringify([{ id: 1 }, { id: 2 }]));
     store.set("tinios-yerel-favoriler:a@ornek.com", JSON.stringify([{ id: 3 }]));
-    store.set("tinios-ayar", JSON.stringify({ tema: "koyu", hazirBant: false }));
+    store.set("tinios-ayar", JSON.stringify({ tema: "koyu", hazirBant: false, rozetSesOnay: true, rozetSesKisa: false }));
     store.set("tinios-dinleme", JSON.stringify({ "grus-grus": 2 }));
     const ozet = yedekOzeti(yedekTopla());
     expect(ozet.bolumSayisi).toBe(4);
     expect(ozet.listeKayitSayisi).toBe(3);
     expect(ozet.ayarVar).toBe(true);
     expect(ozet.hazirBant).toBe(false);
+    expect(ozet.sesliOnay).toBe(true);
+    expect(ozet.sesliKisa).toBe(false);
     expect(ozet.ekNesneler).toContain("tinios-dinleme");
     expect(ozet.kapsam).toBe("a@ornek.com");
     expect(typeof ozet.disariAktarildi).toBe("string");
@@ -140,6 +142,8 @@ describe("yedekOzeti", () => {
     const bos = yedekOzeti({ uygulama: "tinios", surum: 1, disariAktarildi: "", kapsam: "", veriler: {} });
     expect(bos.disariAktarildi).toBeNull();
     expect(bos.kapsam).toBeNull();
+    expect(bos.sesliOnay).toBeNull();
+    expect(bos.sesliKisa).toBeNull();
   });
 });
 
@@ -153,7 +157,7 @@ describe("yedekOnizleme", () => {
       veriler: {
         "tinios-yerel-notlar": [{ id: 2 }, { id: 3 }],
         "tinios-yerel-olcumler": [{ id: 4 }],
-        "tinios-ayar": { hazirBant: true },
+        "tinios-ayar": { hazirBant: true, rozetSesOnay: false, rozetSesKisa: true },
       },
     });
     expect(r.ok).toBe(true);
@@ -165,6 +169,8 @@ describe("yedekOnizleme", () => {
         { anahtar: "tinios-yerel-olcumler", kayit: 1 },
       ]);
       expect(r.ozet.hazirBant).toBe(true);
+      expect(r.ozet.sesliOnay).toBe(false);
+      expect(r.ozet.sesliKisa).toBe(true);
       expect(r.ozet.disariAktarildi).toBe("2026-02-03T04:05:00.000Z");
       expect(r.ozet.kapsam).toBe("baska@ornek.com");
     }
@@ -176,6 +182,9 @@ describe("yedekOnizleme", () => {
     const r = yedekOnizleme({ uygulama: "tinios", veriler: { "tinios-ayar": { hazirBant: "evet" } } });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toContain("hazır bant");
+    const r2 = yedekOnizleme({ uygulama: "tinios", veriler: { "tinios-ayar": { rozetSesKisa: "evet" } } });
+    expect(r2.ok).toBe(false);
+    if (!r2.ok) expect(r2.error).toContain("sesli onay");
     expect(store.has("tinios-ayar")).toBe(false);
   });
 });

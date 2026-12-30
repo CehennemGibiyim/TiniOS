@@ -30,6 +30,8 @@ export type YedekOzeti = {
   bolumler: { anahtar: string; kayit: number }[];
   ayarVar: boolean;
   hazirBant: boolean | null;
+  sesliOnay: boolean | null;
+  sesliKisa: boolean | null;
   ekNesneler: string[];
 };
 
@@ -85,6 +87,8 @@ export function yedekOzeti(y: Yedek): YedekOzeti {
   }
   const ayar = veriler[AYAR_KEY];
   const hazirBant = nesneMi(ayar) ? ayar.hazirBant : undefined;
+  const sesliOnay = nesneMi(ayar) ? ayar.rozetSesOnay : undefined;
+  const sesliKisa = nesneMi(ayar) ? ayar.rozetSesKisa : undefined;
   return {
     disariAktarildi: typeof y.disariAktarildi === "string" && y.disariAktarildi ? y.disariAktarildi : null,
     kapsam: typeof y.kapsam === "string" && y.kapsam ? y.kapsam : null,
@@ -93,6 +97,8 @@ export function yedekOzeti(y: Yedek): YedekOzeti {
     bolumler: YEREL_VERI_BAZLARI.filter((baz) => Array.isArray(veriler[baz])).map((baz) => ({ anahtar: baz, kayit: (veriler[baz] as unknown[]).length })),
     ayarVar: nesneMi(ayar),
     hazirBant: typeof hazirBant === "boolean" ? hazirBant : null,
+    sesliOnay: typeof sesliOnay === "boolean" ? sesliOnay : null,
+    sesliKisa: typeof sesliKisa === "boolean" ? sesliKisa : null,
     ekNesneler: NESNE_ANAHTARLAR.filter((anahtar) => nesneMi(veriler[anahtar])),
   };
 }
@@ -119,6 +125,12 @@ function yedekDogrula(data: unknown): { ok: true; yedek: Yedek } | { ok: false; 
   const hazirBant = (ayar as Record<string, unknown> | undefined)?.hazirBant;
   if (hazirBant !== undefined && typeof hazirBant !== "boolean") {
     return { ok: false, error: "Yedek dosyası bozuk görünüyor (hazır bant tercihi bozuk)." };
+  }
+  for (const anahtar of ["rozetSesOnay", "rozetSesKisa"] as const) {
+    const v = (ayar as Record<string, unknown> | undefined)?.[anahtar];
+    if (v !== undefined && typeof v !== "boolean") {
+      return { ok: false, error: "Yedek dosyası bozuk görünüyor (sesli onay tercihi bozuk)." };
+    }
   }
   return { ok: true, yedek: d as Yedek };
 }

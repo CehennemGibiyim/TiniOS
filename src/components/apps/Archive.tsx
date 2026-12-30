@@ -138,6 +138,7 @@ export function Archive() {
   const surukleRef = useRef<{ x0: number; tasindi: boolean } | null>(null);
   const surukleBittiRef = useRef(false);
   const haritaRef = useRef<HTMLDivElement>(null);
+  const ipucuKapatRef = useRef<HTMLButtonElement>(null);
   const satirRefs = useRef(new Map<string, HTMLLIElement>());
   const aralikRef = useRef<[number, number] | null>(null);
   const [odakKaydir, setOdakKaydir] = useState(0);
@@ -168,6 +169,9 @@ export function Archive() {
       setSurukleIpucu(true);
       setHarita(true);
       setHaritaKaydir((n) => n + 1);
+      setTimeout(() => {
+        ipucuKapatRef.current?.focus({ preventScroll: true });
+      }, 80);
     };
     window.addEventListener(HARITA_IPUCU_SIFIRLA_EVENT, ac);
     return () => window.removeEventListener(HARITA_IPUCU_SIFIRLA_EVENT, ac);
@@ -526,7 +530,7 @@ export function Archive() {
           {surukleIpucu && !rozetAralik && (
             <span className="pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
               <span>Sürükleyerek frekans aralığı seçin</span>
-              <button type="button" aria-label="Sürükleme ipucunu kapat" title="İpucunu kapat" onClick={(e) => { e.stopPropagation(); surukleIpucunuKapat(); }} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
+              <button ref={ipucuKapatRef} type="button" aria-label="Sürükleme ipucunu kapat" title="İpucunu kapat" onClick={(e) => { e.stopPropagation(); surukleIpucunuKapat(); }} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
             </span>
           )}
           <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
