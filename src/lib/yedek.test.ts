@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { yerelHesapYaz } from "./mode";
-import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeOnizlemeSatiri, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "./yedek";
+import { YEREL_VERI_BAZLARI, yerelHesapYaz } from "./mode";
+import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, bolumEtiketi, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type Yedek, type YedekOzeti } from "./yedek";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -288,5 +288,27 @@ describe("yuklemeOnizlemeSatiri", () => {
   it("adı, tarihi, kapsamı ve özeti tek satırda birleştirir", () => {
     expect(yuklemeOnizlemeSatiri("yedek.json", bos)).toBe("yedek.json — Tarih: bilinmiyor · Kapsam: bilinmiyor — Yedekte aktarılacak veri görünmüyor.");
     expect(yuklemeOnizlemeSatiri("yedek.json", { ...bos, kapsam: "b@ornek.com", bolumSayisi: 1, listeKayitSayisi: 1, bolumler: [{ anahtar: "tinios-yerel-favoriler", kayit: 1 }] })).toBe("yedek.json — Tarih: bilinmiyor · Kapsam: b@ornek.com — 1 bölümde 1 liste kaydı (Favoriler: 1). Ayarlar: yok.");
+  });
+});
+
+describe("bolumEtiketi", () => {
+  it("tüm yerel veri bölümlerinin etiketi vardır, bilinmeyen anahtar olduğu gibi kalır", () => {
+    for (const baz of YEREL_VERI_BAZLARI) expect(bolumEtiketi(baz)).not.toBe(baz);
+    expect(bolumEtiketi("bilinmeyen-anahtar")).toBe("bilinmeyen-anahtar");
+  });
+
+  it("indirilen metinden geri okunan yedek aynı özeti verir", () => {
+    store.set("tinios-yerel-notlar:a@ornek.com", JSON.stringify([{ id: 1, body: "x" }]));
+    const y = yedekTopla();
+    const geri = JSON.parse(yedekMetni(y)) as Yedek;
+    expect(yedekOzetMetni(yedekOzeti(geri))).toBe(yedekOzetMetni(yedekOzeti(y)));
+    expect(yedekOzetMetni(yedekOzeti(y))).toContain("Notlar: 1");
+  });
+});
+
+describe("yuklemeDugmeMetni", () => {
+  it("kapsam uyumuna göre metni seçer", () => {
+    expect(yuklemeDugmeMetni(false)).toBe("Yedeği yükle");
+    expect(yuklemeDugmeMetni(true)).toBe("Bu hesaba yükle");
   });
 });

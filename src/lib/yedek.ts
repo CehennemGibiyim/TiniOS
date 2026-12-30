@@ -225,7 +225,7 @@ const BOLUM_ETIKET: Record<string, string> = {
 /** Yedek özetini tek cümlede, bölüm bölüm sayılarla verir (önek olmadan). */
 export function yedekOzetMetni(ozet: YedekOzeti): string {
   if (ozet.bolumSayisi === 0) return "Yedekte aktarılacak veri görünmüyor.";
-  const bolumParcalari = ozet.bolumler.map((b) => `${BOLUM_ETIKET[b.anahtar] ?? b.anahtar}: ${b.kayit}`);
+  const bolumParcalari = ozet.bolumler.map((b) => `${bolumEtiketi(b.anahtar)}: ${b.kayit}`);
   if (ozet.dokumAcik !== null) bolumParcalari.push(`Döküm seçimi: ${ozet.dokumAcik ? "açık" : "kapalı"}`);
   const bolumler = bolumParcalari.length ? ` (${bolumParcalari.join(" · ")})` : "";
   const ek = ozet.ekNesneler.length ? ", dinleme sayaçları ve Avcı puanı dahil" : "";
@@ -269,4 +269,19 @@ export function dokumUyariParagrafi(): string {
 /** Yükleme önizleme satırını kurar: ad — tarih · kapsam — özet metni (önek "Yükleme önizlemesi:" bileşende kalır). */
 export function yuklemeOnizlemeSatiri(ad: string, ozet: YedekOzeti): string {
   return `${ad} — Tarih: ${tarihMetni(ozet.disariAktarildi)} · Kapsam: ${ozet.kapsam ?? "bilinmiyor"} — ${yedekOzetMetni(ozet)}`;
+}
+
+/** Bölüm anahtarını kullanıcıya görünen adına çevirir; bilinmeyen anahtar olduğu gibi kalır. Anahtarların tek kaynağı YEREL_VERI_BAZLARI'dır. */
+export function bolumEtiketi(anahtar: string): string {
+  return BOLUM_ETIKET[anahtar] ?? anahtar;
+}
+
+/** Normal yükleme düğmesi metni. */
+export const YUKLE_DUGME_METNI = "Yedeği yükle";
+/** Kapsam uyumsuzken yükleme düğmesi metni. */
+export const YUKLE_DUGME_METNI_KAPSAM = "Bu hesaba yükle";
+
+/** Yükleme onay düğmesinin görünen metnini kurar. */
+export function yuklemeDugmeMetni(kapsamUyumsuz: boolean): string {
+  return kapsamUyumsuz ? YUKLE_DUGME_METNI_KAPSAM : YUKLE_DUGME_METNI;
 }
