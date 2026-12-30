@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, ZONES, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, BANT_SECIM_ETIKETI, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, ayarDugmeMetni, bantIpucuMetni, canliHaritaEtiketi, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, CETVEL_ISARETLERI, hazirDugmeStili, sesEtiketi, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, BANT_SECIM_ETIKETI, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, ayarDugmeMetni, bantIpucuMetni, canliHaritaEtiketi, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -332,5 +332,33 @@ describe("nokta düğme metinleri", () => {
 
   it("bölge adları şerit başlıklarıyla aynı kaynaktan gelir", () => {
     expect([ZONES.infra.label, ZONES.ses.label, ZONES.ultra.label]).toEqual(["İnfrases", "Duyulabilir", "Ultrases"]);
+  });
+});
+
+describe("sesEtiketi", () => {
+  it("çalma durumuna göre etiketi kurar", () => {
+    expect(sesEtiketi("Grus grus", false)).toBe("Grus grus sesini çal");
+    expect(sesEtiketi("Grus grus", true)).toBe("Grus grus sesini durdur");
+  });
+});
+
+describe("hazirDugmeStili", () => {
+  it("seçili ve değilken bant rengiyle görünümü kurar", () => {
+    expect(hazirDugmeStili(true, "#a34e00", "#faeadb")).toEqual({ background: "#a34e00", color: "#fff", borderColor: "#a34e00" });
+    expect(hazirDugmeStili(false, "#a34e00", "#faeadb")).toEqual({ background: "#faeadb", color: "#a34e00", borderColor: "#a34e00" });
+  });
+});
+
+describe("CETVEL_ISARETLERI", () => {
+  it("işaretler değer ve metniyle tek listedir, sıralıdır", () => {
+    expect(CETVEL_ISARETLERI).toEqual([
+      { hz: 7, metin: "7 Hz" },
+      { hz: 100, metin: "100 Hz" },
+      { hz: 1000, metin: "1 kHz" },
+      { hz: 20000, metin: "20 kHz" },
+      { hz: 100000, metin: "100 kHz" },
+      { hz: 1000000, metin: "1 MHz" },
+    ]);
+    expect(CETVEL_ISARETLERI.every((t1, i, a) => i === 0 || a[i - 1].hz < t1.hz)).toBe(true);
   });
 });

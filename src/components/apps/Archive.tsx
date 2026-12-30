@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, BANT_SECIM_ETIKETI, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HARITA_SURUKLE_IPUCU_METNI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, CETVEL_ISARETLERI, hazirDugmeStili, sesEtiketi, BANT_SECIM_ETIKETI, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HARITA_SURUKLE_IPUCU_METNI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -497,7 +497,7 @@ export function Archive() {
             <input type="checkbox" checked={hazirBantSec} onChange={(e) => { setHazirBantAsma(e.target.checked); os.setSettings({ hazirBant: e.target.checked }); }} className="size-4 accent-ink" /> {HAZIRDA_BANDI_SEC_METNI}
           </label>
           {HAZIR_ARALIKLAR.map((h) => (
-            <button key={h.anahtar} type="button" aria-pressed={aralikAyni(aralik, h.aralik)} aria-label={hazirDugmeEtiketi(h.ad, h.aralik)} title={hazirDugmeBasligi(h.ad, h.aralik)} onClick={() => { if (aralikAyni(aralik, h.aralik)) setAralik(null); else { setAralik([...h.aralik]); setHarita(true); if (hazirBantSec) setZone(HAZIR_BANT[h.anahtar]); } }} style={{ background: aralikAyni(aralik, h.aralik) ? ZONES[HAZIR_BANT[h.anahtar]].color : ZONES[HAZIR_BANT[h.anahtar]].tint, color: aralikAyni(aralik, h.aralik) ? "#fff" : ZONES[HAZIR_BANT[h.anahtar]].color, borderColor: ZONES[HAZIR_BANT[h.anahtar]].color }} className="rounded-full border px-3 py-1 text-[13px] font-semibold hover:opacity-90">{h.ad}</button>
+            <button key={h.anahtar} type="button" aria-pressed={aralikAyni(aralik, h.aralik)} aria-label={hazirDugmeEtiketi(h.ad, h.aralik)} title={hazirDugmeBasligi(h.ad, h.aralik)} onClick={() => { if (aralikAyni(aralik, h.aralik)) setAralik(null); else { setAralik([...h.aralik]); setHarita(true); if (hazirBantSec) setZone(HAZIR_BANT[h.anahtar]); } }} style={hazirDugmeStili(aralikAyni(aralik, h.aralik), ZONES[HAZIR_BANT[h.anahtar]].color, ZONES[HAZIR_BANT[h.anahtar]].tint)} className="rounded-full border px-3 py-1 text-[13px] font-semibold hover:opacity-90">{h.ad}</button>
           ))}
           {aralik && (
             <>
@@ -579,8 +579,8 @@ export function Archive() {
               </button>
             );
           })}
-          {[{ hz: 7, ad: "7 Hz" }, { hz: 100, ad: "100 Hz" }, { hz: 1000, ad: "1 kHz" }, { hz: 20000, ad: "20 kHz" }, { hz: 100000, ad: "100 kHz" }, { hz: 1000000, ad: "1 MHz" }].map((t2, i, arr) => (
-            <span key={t2.ad} className={`absolute bottom-1 text-[10px] font-medium tabular-nums text-soft ${i === 0 ? "left-1" : i === arr.length - 1 ? "right-1" : "-translate-x-1/2"}`} style={i === 0 || i === arr.length - 1 ? undefined : { left: `${toPos(t2.hz) * 100}%` }}>{t2.ad}</span>
+          {CETVEL_ISARETLERI.map((t2, i, arr) => (
+            <span key={t2.metin} className={`absolute bottom-1 text-[10px] font-medium tabular-nums text-soft ${i === 0 ? "left-1" : i === arr.length - 1 ? "right-1" : "-translate-x-1/2"}`} style={i === 0 || i === arr.length - 1 ? undefined : { left: `${toPos(t2.hz) * 100}%` }}>{t2.metin}</span>
           ))}
         </div>
       )}
@@ -598,7 +598,7 @@ export function Archive() {
                     <span className="mt-0.5 block text-[13px] font-medium tabular-nums" style={{ color: ZONES[zoneOf(o.peak)].color }}>{short(o)}{(dinlemeler[o.slug] ?? 0) > 0 && <span className="ml-2 font-semibold text-soft">×{dinlemeler[o.slug]} dinleme</span>}</span>
                   </span>
                 </button>
-                <button type="button" aria-label={on ? `${o.name} sesini durdur` : `${o.name} sesini çal`} onClick={() => (on ? stop() : playOrganism(o))} className={`mr-1 grid size-10 shrink-0 place-items-center rounded-full ${on ? "text-needle" : "text-soft hover:bg-wash hover:text-ink"}`}>
+                <button type="button" aria-label={sesEtiketi(o.name, on)} onClick={() => (on ? stop() : playOrganism(o))} className={`mr-1 grid size-10 shrink-0 place-items-center rounded-full ${on ? "text-needle" : "text-soft hover:bg-wash hover:text-ink"}`}>
                   <Icon name={on ? "stop" : "play"} size={16} fill />
                 </button>
               </li>
