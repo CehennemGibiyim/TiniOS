@@ -222,3 +222,21 @@ export function ayarDugmeEtiketi(hedef: AyarHedef, yon: "daralt" | "genislet"): 
   const durum = yon === "daralt" ? "daralt" : "genişlet";
   return hedef === "aralik" ? `Frekans aralığını ${durum}` : `Frekans aralığının ${hedef === "sol" ? "sol" : "sağ"} kenarını ${durum}`;
 }
+
+/** İlk açılıştaki sürükleme ipucunun metni (tek kaynaktan). */
+export const HARITA_SURUKLE_IPUCU_METNI = "Sürükleyerek frekans aralığı seçin";
+
+/** Hz alanlarının ipucu metni: alt/üst bant adları ve aralıktaki canlı sayısı. */
+export function hzIpucuMetni(altBand: string, ustBand: string, canliSayisi: number): string {
+  return `Alt bandı: ${altBand} · Üst bandı: ${ustBand} · Aralıkta ${canliSayisi} canlı`;
+}
+
+/** Bant süzgeci ipucu metni: bant adı ve o bantta kaç canlı olduğu. */
+export function bantIpucuMetni(bantAdi: string, canliSayisi: number): string {
+  return `${bantAdi} bandında ${canliSayisi} canlı`;
+}
+
+/** Hz giriş alanının etiketi (aria-label). */
+export function sinirGirdiEtiketi(kenar: "lo" | "hi"): string {
+  return kenar === "lo" ? "Aralık alt sınırı (Hz)" : "Aralık üst sınırı (Hz)";
+}

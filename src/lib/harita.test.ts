@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, cipBasligi, cipEtiketi, cipMetni, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, HARITA_SURUKLE_IPUCU_METNI, bantIpucuMetni, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -241,5 +241,21 @@ describe("ayarDugmeEtiketi", () => {
     expect(ayarDugmeEtiketi("sol", "daralt")).toBe("Frekans aralığının sol kenarını daralt");
     expect(ayarDugmeEtiketi("sag", "daralt")).toBe("Frekans aralığının sağ kenarını daralt");
     expect(ayarDugmeEtiketi("sag", "genislet")).toBe("Frekans aralığının sağ kenarını genişlet");
+  });
+});
+
+describe("Hz ipucu metinleri", () => {
+  it("sürükleme ipucu metni sabittir", () => {
+    expect(HARITA_SURUKLE_IPUCU_METNI).toBe("Sürükleyerek frekans aralığı seçin");
+  });
+
+  it("Hz ipucu alt/üst bandı ve sayıyı kurar", () => {
+    expect(hzIpucuMetni("İnfrases (1 canlı)", "Ultrases (2 canlı)", 3)).toBe("Alt bandı: İnfrases (1 canlı) · Üst bandı: Ultrases (2 canlı) · Aralıkta 3 canlı");
+  });
+
+  it("bant ipucu adı ve sayıyı kurar, sınır etiketi kenara göre değişir", () => {
+    expect(bantIpucuMetni("Duyulabilir", 7)).toBe("Duyulabilir bandında 7 canlı");
+    expect(sinirGirdiEtiketi("lo")).toBe("Aralık alt sınırı (Hz)");
+    expect(sinirGirdiEtiketi("hi")).toBe("Aralık üst sınırı (Hz)");
   });
 });
