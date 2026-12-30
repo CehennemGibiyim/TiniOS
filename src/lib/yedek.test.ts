@@ -152,6 +152,7 @@ describe("yedekOzeti", () => {
     expect(bos.ayarAlanlari).toEqual([]);
     expect(bos.ayarDegerleri).toEqual({});
     expect(bos.dokumHatirla).toBeNull();
+    expect(bos.dokumAcik).toBeNull();
   });
 });
 
@@ -198,5 +199,24 @@ describe("yedekOnizleme", () => {
     expect(r2.ok).toBe(false);
     if (!r2.ok) expect(r2.error).toContain("sesli onay");
     expect(store.has("tinios-ayar")).toBe(false);
+  });
+});
+
+describe("döküm seçimi yedeği", () => {
+  it("toplar, özetler ve geri yükler; bozuk değerde yazmaz", () => {
+    store.set("tinios-dokum-acik", "0");
+    const y = yedekTopla();
+    expect(y.veriler["tinios-dokum-acik"]).toBe("0");
+    expect(yedekOzeti(y).dokumAcik).toBe(false);
+
+    const ok = yedekYukle({ uygulama: "tinios", veriler: { "tinios-dokum-acik": "1" } });
+    expect(ok.ok).toBe(true);
+    expect(store.get("tinios-dokum-acik")).toBe("1");
+
+    const bozuk = yedekOnizleme({ uygulama: "tinios", veriler: { "tinios-dokum-acik": "evet", "tinios-yerel-notlar": [{ id: 1 }] } });
+    expect(bozuk.ok).toBe(false);
+    if (!bozuk.ok) expect(bozuk.error).toContain("döküm seçimi");
+    expect(store.get("tinios-dokum-acik")).toBe("1");
+    expect(store.has("tinios-yerel-notlar:a@ornek.com")).toBe(false);
   });
 });
