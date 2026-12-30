@@ -178,6 +178,7 @@ describe("aralikSecildiMetni", () => {
   it("başlık, aralık, bant son eki, sayı ve oranı kurar", () => {
     expect(aralikSecildiMetni("İnsan kulağı (Duyulabilir)", [20, 20000], "", 12, 30)).toBe("İnsan kulağı (Duyulabilir) aralığı seçildi: 20 Hz – 20 kHz, 12 canlı, %30.");
     expect(aralikSecildiMetni("Frekans", [100, 20000], " (Duyulabilir)", 3, 8)).toBe("Frekans aralığı seçildi: 100 Hz – 20 kHz (Duyulabilir), 3 canlı, %8.");
+    expect(aralikSecildiMetni("Frekans", [20000, 20], "", 1, 1)).toBe("Frekans aralığı seçildi: 20 Hz – 20 kHz, 1 canlı, %1.");
   });
 });
 

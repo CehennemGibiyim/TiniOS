@@ -54,12 +54,18 @@ export function aralikIci(peak: number, aralik: readonly [number, number] | null
 const sayiMetni = (n: number) => String(Math.round(n * 1000) / 1000);
 
 /** Seçili aralığın paylaşılabilir adres değeri ("20-20000" gibi); geçersizse null. */
-export function aralikMetni(aralik: readonly [number, number] | null): string | null {
-  if (!aralik) return null;
+/** Aralığın geçerli ve sıralı iki ucunu döndürür; geçersizde null (aralık metinlerinin ortak çekirdeği). */
+function aralikUclari(aralik: readonly [number, number]): [number, number] | null {
   const [a, b] = aralik;
   if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) return null;
-  const [lo, hi] = a <= b ? [a, b] : [b, a];
-  return `${sayiMetni(lo)}-${sayiMetni(hi)}`;
+  return a <= b ? [a, b] : [b, a];
+}
+
+export function aralikMetni(aralik: readonly [number, number] | null): string | null {
+  if (!aralik) return null;
+  const uclar = aralikUclari(aralik);
+  if (!uclar) return null;
+  return `${sayiMetni(uclar[0])}-${sayiMetni(uclar[1])}`;
 }
 
 /** Adres değerinden aralığı çözer; bozuk değerde null döner. */
@@ -156,9 +162,10 @@ export function aralikBasligi(hazirAd: string | null, bantAdi: string): string {
   return bantAdi && bantAdi !== hazirAd ? `${hazirAd} (${bantAdi})` : hazirAd;
 }
 
-/** Aralığı Hz izine çevirir: "20 Hz – 20 kHz". */
+/** Aralığı Hz izine çevirir: "20 Hz – 20 kHz"; uçlar ortak çekirdekten sıralı gelir, geçersizde olduğu gibi yazar. */
 function aralikHzIzi(aralik: readonly [number, number]): string {
-  return `${fmt(aralik[0])} – ${fmt(aralik[1])}`;
+  const uclar = aralikUclari(aralik) ?? aralik;
+  return `${fmt(uclar[0])} – ${fmt(uclar[1])}`;
 }
 
 /** Seçim duyurusu metni: başlık, Hz aralığı, bant son eki (hazırda boş), canlı sayısı ve oran. */
