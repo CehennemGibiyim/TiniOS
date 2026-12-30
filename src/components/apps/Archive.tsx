@@ -129,6 +129,7 @@ export function Archive() {
   const [hazirBantAsma, setHazirBantAsma] = useState<boolean | null>(urlHazirBant);
   const hazirBantSec = hazirBantAsma ?? os.settings.hazirBant;
   const rozetSesOnay = os.settings.rozetSesOnay;
+  const rozetSesKisa = os.settings.rozetSesKisa;
   const [baslangicAralik] = useState(urlAraligi);
   const [baslangicHarita] = useState(urlHaritaAcik);
   const [harita, setHarita] = useState(baslangicHarita || baslangicAralik !== null);
@@ -154,7 +155,7 @@ export function Archive() {
   };
   const ozetiKapat = (sesli = false) => {
     setOzetRozet(null);
-    if (sesli && rozetSesOnay) speakTurkish("Özet kapatıldı.", {});
+    if (sesli && rozetSesOnay) speakTurkish(rozetSesKisa ? "Tamam." : "Özet kapatıldı.", {});
   };
   const [sinirAnahtar, setSinirAnahtar] = useState(0);
   const [yazilan, setYazilan] = useState<{ lo: string | null; hi: string | null }>({ lo: null, hi: null });
@@ -163,7 +164,11 @@ export function Archive() {
   }, [aralik]);
   // Ayarlar'dan ipucu sıfırlanırsa (Arşiv açıksa) yeniden göster.
   useEffect(() => {
-    const ac = () => setSurukleIpucu(true);
+    const ac = () => {
+      setSurukleIpucu(true);
+      setHarita(true);
+      setHaritaKaydir((n) => n + 1);
+    };
     window.addEventListener(HARITA_IPUCU_SIFIRLA_EVENT, ac);
     return () => window.removeEventListener(HARITA_IPUCU_SIFIRLA_EVENT, ac);
   }, []);
@@ -265,14 +270,14 @@ export function Archive() {
       if (e.key !== "Escape" || secimPct) return;
       const hedef = e.target instanceof HTMLElement ? e.target : null;
       if (hedef?.closest("input, textarea, select, [contenteditable='true']")) return;
-      if (rozetSesOnay) speakTurkish(ozetRozet ? "Özet kapatıldı." : vurgu ? "Odak işareti kapatıldı." : "Vurgu kapatıldı.", {});
+      if (rozetSesOnay) speakTurkish(rozetSesKisa ? "Tamam." : ozetRozet ? "Özet kapatıldı." : vurgu ? "Odak işareti kapatıldı." : "Vurgu kapatıldı.", {});
       setOzetRozet(null);
       setVurgu(null);
       setSatirVurgu(null);
     };
     window.addEventListener("keydown", kapat);
     return () => window.removeEventListener("keydown", kapat);
-  }, [ozetRozet, vurgu, satirVurgu, secimPct, rozetSesOnay]);
+  }, [ozetRozet, vurgu, satirVurgu, secimPct, rozetSesOnay, rozetSesKisa]);
   const baglantiyiKopyala = async () => {
     const params = new URLSearchParams(window.location.search);
     const metin = aralikMetni(aralik);

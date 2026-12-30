@@ -93,6 +93,7 @@ function YedekAraclari() {
   const [bilgi, setBilgi] = useState<string | null>(null);
   const [ozet, setOzet] = useState<YedekOzeti | null>(null);
   const [onizleme, setOnizleme] = useState<{ data: unknown; ozet: YedekOzeti; ad: string; gecerliKapsam: string } | null>(null);
+  const [kapsamAnladim, setKapsamAnladim] = useState(false);
 
   const ozetiGoster = () => {
     setHata(null);
@@ -121,6 +122,7 @@ function YedekAraclari() {
     setBilgi(null);
     setOzet(null);
     setOnizleme(null);
+    setKapsamAnladim(false);
     let data: unknown;
     try {
       data = JSON.parse(await dosya.text()) as unknown;
@@ -159,9 +161,12 @@ function YedekAraclari() {
           {onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && (
             <p className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">Bu yedek farklı bir kapsama ait ({onizleme.ozet.kapsam}). Yüklenirse verileri bu hesabın kapsamına ({onizleme.gecerliKapsam}) yazılır.</p>
           )}
+          {onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && (
+            <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={kapsamAnladim} onChange={(e) => setKapsamAnladim(e.target.checked)} className="size-4 accent-ink" /> Farklı kapsama ait olduğunu anladım</label>
+          )}
           <div className="mt-2 flex flex-wrap gap-2">
-            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" onClick={yukle}>{onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "Bu hesaba yükle" : "Yedeği yükle"}</button>}
-            <button type="button" className="btn btn-line" onClick={() => { setOnizleme(null); setHata(null); }}>Vazgeç</button>
+            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" disabled={!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && !kapsamAnladim} onClick={yukle}>{onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "Bu hesaba yükle" : "Yedeği yükle"}</button>}
+            <button type="button" className="btn btn-line" onClick={() => { setOnizleme(null); setKapsamAnladim(false); setHata(null); }}>Vazgeç</button>
           </div>
         </div>
       )}
@@ -363,7 +368,7 @@ export function Settings() {
       <section className="grid gap-3">
         <h2 className="text-[17px] font-bold">Arşiv</h2>
         {toggle("Hazırda bandı da seç", "Arşiv'de hazır aralık (İnsan kulağı vb.) seçince uyumlu bant süzgecini de uygular. Tercih bu cihazda saklanır; paylaşılan bağlantıdaki değer oturumluk olarak önceliklidir.", os.settings.hazirBant, (hazirBant) => os.setSettings({ hazirBant }))}
-        <button type="button" className="btn btn-line justify-self-start" onClick={() => { try { localStorage.removeItem(HARITA_SURUKLE_IPUCU_KEY); } catch {} window.dispatchEvent(new Event(HARITA_IPUCU_SIFIRLA_EVENT)); os.say("Sürükleme ipucu yeniden gösterilecek."); }}>Sürükleme ipucunu sıfırla</button>
+        <button type="button" className="btn btn-line justify-self-start" onClick={() => { try { localStorage.removeItem(HARITA_SURUKLE_IPUCU_KEY); } catch {} os.open("arsiv"); const yayinla = () => window.dispatchEvent(new Event(HARITA_IPUCU_SIFIRLA_EVENT)); yayinla(); setTimeout(yayinla, 250); os.say("Sürükleme ipucu yeniden gösterilecek."); }}>Sürükleme ipucunu sıfırla</button>
       </section>
       <section className="grid gap-3">
         <h2 className="text-[17px] font-bold">Ses ve görünüm</h2>
@@ -371,6 +376,7 @@ export function Settings() {
         {toggle("Açılış ekranı", "Her yeni oturumda TınıOS başlangıç ekranı gösterilir.", os.settings.boot, (boot) => os.setSettings({ boot }))}
         {toggle("Hareketi azalt", "Portre titreşimi ve pencere animasyonları durur.", os.settings.calm, (calm) => os.setSettings({ calm }))}
         {toggle("Geçici işaretlerde sesli onay", "Sürükleme özeti, odak halkası veya satır vurgusu Esc ile (özet ayrıca × ile) kapatılınca kısa bir onay okunur. Kendiliğinden kapanışta ses çıkmaz; tercih bu cihazda saklanır.", os.settings.rozetSesOnay, (rozetSesOnay) => os.setSettings({ rozetSesOnay }))}
+        {os.settings.rozetSesOnay && toggle("Kısa sesli onay", "Açıksa onaylar duruma özel metin yerine yalnızca “Tamam.” okunur.", os.settings.rozetSesKisa, (rozetSesKisa) => os.setSettings({ rozetSesKisa }))}
       </section>
       <section className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-line" onClick={os.resetWindows}>Pencereleri sıfırla</button>
