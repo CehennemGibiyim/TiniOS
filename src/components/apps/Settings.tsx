@@ -71,6 +71,13 @@ const BOLUM_ETIKET: Record<string, string> = {
   "tinios-olaylar": "Hareket günlüğü",
 };
 
+/** ISO tarihi Türkçe okunur biçime çevirir; çözülemezse olduğu gibi bırakır. */
+function tarihMetni(iso: string | null): string {
+  if (!iso) return "bilinmiyor";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+}
+
 /** Yedek özetini tek cümlede, bölüm bölüm sayılarla verir (önek olmadan). */
 function ozetIcerigi(ozet: YedekOzeti): string {
   if (ozet.bolumSayisi === 0) return "Yedekte aktarılacak veri görünmüyor.";
@@ -148,7 +155,7 @@ function YedekAraclari() {
       {ozet && <p role="status" className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">Yedek özeti: {ozetIcerigi(ozet)}</p>}
       {onizleme && (
         <div className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">
-          <p role="status"><strong>Yükleme önizlemesi:</strong> {onizleme.ad} — {ozetIcerigi(onizleme.ozet)}</p>
+          <p role="status"><strong>Yükleme önizlemesi:</strong> {onizleme.ad} — Tarih: {tarihMetni(onizleme.ozet.disariAktarildi)} · Kapsam: {onizleme.ozet.kapsam ?? "bilinmiyor"} — {ozetIcerigi(onizleme.ozet)}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" onClick={yukle}>Yedeği yükle</button>}
             <button type="button" className="btn btn-line" onClick={() => { setOnizleme(null); setHata(null); }}>Vazgeç</button>

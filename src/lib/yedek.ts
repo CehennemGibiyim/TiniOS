@@ -23,6 +23,8 @@ export type Yedek = {
 export type YukleSonuc = { ok: true; sayi: number } | { ok: false; error: string };
 
 export type YedekOzeti = {
+  disariAktarildi: string | null;
+  kapsam: string | null;
   bolumSayisi: number;
   listeKayitSayisi: number;
   bolumler: { anahtar: string; kayit: number }[];
@@ -84,6 +86,8 @@ export function yedekOzeti(y: Yedek): YedekOzeti {
   const ayar = veriler[AYAR_KEY];
   const hazirBant = nesneMi(ayar) ? ayar.hazirBant : undefined;
   return {
+    disariAktarildi: typeof y.disariAktarildi === "string" && y.disariAktarildi ? y.disariAktarildi : null,
+    kapsam: typeof y.kapsam === "string" && y.kapsam ? y.kapsam : null,
     bolumSayisi: Object.keys(veriler).length,
     listeKayitSayisi,
     bolumler: YEREL_VERI_BAZLARI.filter((baz) => Array.isArray(veriler[baz])).map((baz) => ({ anahtar: baz, kayit: (veriler[baz] as unknown[]).length })),
