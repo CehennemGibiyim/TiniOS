@@ -31,6 +31,7 @@ export type YedekOzeti = {
   ayarVar: boolean;
   ayarAlanSayisi: number;
   ayarAlanlari: string[];
+  ayarDegerleri: Record<string, unknown>;
   hazirBant: boolean | null;
   sesliOnay: boolean | null;
   sesliKisa: boolean | null;
@@ -100,6 +101,10 @@ export function yedekOzeti(y: Yedek): YedekOzeti {
     ayarVar: nesneMi(ayar),
     ayarAlanSayisi: nesneMi(ayar) ? Object.keys(ayar).length : 0,
     ayarAlanlari: nesneMi(ayar) ? Object.keys(ayar) : [],
+    ayarDegerleri: nesneMi(ayar) ? Object.entries(ayar).reduce<Record<string, unknown>>((acc, [k, v]) => {
+      if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") acc[k] = v;
+      return acc;
+    }, {}) : {},
     hazirBant: typeof hazirBant === "boolean" ? hazirBant : null,
     sesliOnay: typeof sesliOnay === "boolean" ? sesliOnay : null,
     sesliKisa: typeof sesliKisa === "boolean" ? sesliKisa : null,
