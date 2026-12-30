@@ -1,6 +1,6 @@
 import { AVCI_PUAN_KEY } from "./avci";
 import { DINLEME_KEY } from "./dinleme";
-import { YEREL_VERI_BAZLARI, yerelAnahtar, yerelKapsam, yerelOku } from "./mode";
+import { DOKUM_ACIK_KEY, YEREL_VERI_BAZLARI, yerelAnahtar, yerelKapsam, yerelOku } from "./mode";
 
 /**
  * Yerel verinin yedeğini alma / geri yükleme.
@@ -36,6 +36,7 @@ export type YedekOzeti = {
   sesliOnay: boolean | null;
   sesliKisa: boolean | null;
   dokumHatirla: boolean | null;
+  dokumAcik: boolean | null;
   ekNesneler: string[];
 };
 
@@ -73,6 +74,10 @@ export function yedekTopla(): Yedek {
       }
     } catch {}
   }
+  try {
+    const dokum = localStorage.getItem(DOKUM_ACIK_KEY);
+    if (dokum === "1" || dokum === "0") veriler[DOKUM_ACIK_KEY] = dokum;
+  } catch {}
   return {
     uygulama: "tinios",
     surum: 1,
@@ -111,6 +116,7 @@ export function yedekOzeti(y: Yedek): YedekOzeti {
     sesliOnay: typeof sesliOnay === "boolean" ? sesliOnay : null,
     sesliKisa: typeof sesliKisa === "boolean" ? sesliKisa : null,
     dokumHatirla: typeof dokumHatirla === "boolean" ? dokumHatirla : null,
+    dokumAcik: veriler[DOKUM_ACIK_KEY] === "1" ? true : veriler[DOKUM_ACIK_KEY] === "0" ? false : null,
     ekNesneler: NESNE_ANAHTARLAR.filter((anahtar) => nesneMi(veriler[anahtar])),
   };
 }
@@ -144,6 +150,10 @@ function yedekDogrula(data: unknown): { ok: true; yedek: Yedek } | { ok: false; 
       return { ok: false, error: "Yedek dosyası bozuk görünüyor (sesli onay tercihi bozuk)." };
     }
   }
+  const dokumAcik = d.veriler[DOKUM_ACIK_KEY];
+  if (dokumAcik !== undefined && dokumAcik !== "1" && dokumAcik !== "0") {
+    return { ok: false, error: "Yedek dosyası bozuk görünüyor (döküm seçimi bozuk)." };
+  }
   return { ok: true, yedek: d as Yedek };
 }
 
@@ -174,6 +184,11 @@ export function yedekYukle(data: unknown): YukleSonuc {
     }
     if (ayar !== undefined) {
       localStorage.setItem(AYAR_KEY, JSON.stringify(ayar));
+      sayi++;
+    }
+    const dokumAcik = d.veriler[DOKUM_ACIK_KEY];
+    if (dokumAcik === "1" || dokumAcik === "0") {
+      localStorage.setItem(DOKUM_ACIK_KEY, dokumAcik);
       sayi++;
     }
     for (const anahtar of NESNE_ANAHTARLAR) {
