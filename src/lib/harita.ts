@@ -144,3 +144,14 @@ export function haritaKonumlari(canlilar: readonly { slug: string; peak: number 
     .map((o) => ({ slug: o.slug, yuzde: +(toPos(o.peak) * 100).toFixed(2) }))
     .sort((a, b) => a.yuzde - b.yuzde);
 }
+
+/** Alt ve üst bant etiketlerinden tek bant adı kurar; iki uç aynı bant ise tek ad döner. */
+export function bantAralikAdi(alt: string, ust: string): string {
+  return alt === ust ? alt : `${alt} – ${ust}`;
+}
+
+/** Duyuru başlığını kurar: hazır ad varsa bant adıyla birleştirir (aynıysa tekrarlamaz), yoksa "Frekans". */
+export function aralikBasligi(hazirAd: string | null, bantAdi: string): string {
+  if (!hazirAd) return "Frekans";
+  return bantAdi && bantAdi !== hazirAd ? `${hazirAd} (${bantAdi})` : hazirAd;
+}
