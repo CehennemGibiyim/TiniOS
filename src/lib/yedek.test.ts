@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { YEREL_VERI_BAZLARI, yerelHesapYaz } from "./mode";
-import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, bolumEtiketi, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type Yedek, type YedekOzeti } from "./yedek";
+import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, ayarSatirMetinleri, bolumEtiketi, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type Yedek, type YedekOzeti } from "./yedek";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -310,5 +310,19 @@ describe("yuklemeDugmeMetni", () => {
   it("kapsam uyumuna göre metni seçer", () => {
     expect(yuklemeDugmeMetni(false)).toBe("Yedeği yükle");
     expect(yuklemeDugmeMetni(true)).toBe("Bu hesaba yükle");
+  });
+});
+
+describe("ayarSatirMetinleri", () => {
+  const duvarlar = { orman: "Orman", ozel: "Özel" };
+
+  it("alanları etiket ve bilinen değerleriyle tek tek yazar", () => {
+    expect(ayarSatirMetinleri(["wallpaper", "tema", "hazirBant", "calm", "bilinmeyen"], { wallpaper: "orman", tema: "koyu", hazirBant: true, calm: false }, duvarlar))
+      .toEqual(["Duvar kağıdı: Orman", "Tema: Koyu", "Hazır bant: açık", "Hareketi azalt: kapalı", "bilinmeyen"]);
+  });
+
+  it("tema açık ve bilinmeyen duvar değerini olduğu gibi yazar, değeri olmayan alanı yalnız etiketler", () => {
+    expect(ayarSatirMetinleri(["tema", "wallpaper", "boot"], { tema: "acik", wallpaper: "dalga" }, duvarlar))
+      .toEqual(["Tema: Açık", "Duvar kağıdı: dalga", "Açılış ekranı"]);
   });
 });

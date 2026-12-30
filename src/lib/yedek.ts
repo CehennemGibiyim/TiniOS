@@ -285,3 +285,29 @@ export const YUKLE_DUGME_METNI_KAPSAM = "Bu hesaba yükle";
 export function yuklemeDugmeMetni(kapsamUyumsuz: boolean): string {
   return kapsamUyumsuz ? YUKLE_DUGME_METNI_KAPSAM : YUKLE_DUGME_METNI;
 }
+
+const AYAR_ETIKET: Record<string, string> = {
+  wallpaper: "Duvar kağıdı",
+  boot: "Açılış ekranı",
+  calm: "Hareketi azalt",
+  tema: "Tema",
+  hatirlatma: "Hatırlatma",
+  hazirBant: "Hazır bant",
+  rozetSesOnay: "Sesli onay",
+  rozetSesKisa: "Kısa sesli onay",
+  dokumHatirla: "Döküm hafızası kalıcı",
+};
+
+const ACIK_KAPALI_ALANLAR = new Set(["boot", "calm", "hatirlatma", "hazirBant", "rozetSesOnay", "rozetSesKisa", "dokumHatirla"]);
+
+/** Ayar dökümü satırlarını kurar: bilinen alanlarda etiket + değer, diğerlerinde yalnız etiket. Duvar adları bileşen katmanından verilir. */
+export function ayarSatirMetinleri(ayarAlanlari: string[], ayarDegerleri: Record<string, unknown>, duvarEtiketleri: Record<string, string>): string[] {
+  return ayarAlanlari.map((a) => {
+    const etiket = AYAR_ETIKET[a] ?? a;
+    const deger = ayarDegerleri[a];
+    if (typeof deger === "boolean" && ACIK_KAPALI_ALANLAR.has(a)) return `${etiket}: ${deger ? "açık" : "kapalı"}`;
+    if (a === "wallpaper" && typeof deger === "string") return `${etiket}: ${duvarEtiketleri[deger] ?? deger}`;
+    if (a === "tema" && typeof deger === "string") return `${etiket}: ${deger === "acik" ? "Açık" : deger === "koyu" ? "Koyu" : deger}`;
+    return etiket;
+  });
+}

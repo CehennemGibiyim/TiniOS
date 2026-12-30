@@ -208,3 +208,17 @@ export function hazirDugmeEtiketi(ad: string, aralik: readonly [number, number])
 export function hazirDugmeBasligi(ad: string, aralik: readonly [number, number]): string {
   return `${ad}: ${aralikHzIzi(aralik)}`;
 }
+
+/** Aralık içi canlının toplamdaki oranını yüzde olarak verir; toplam yoksa 0. */
+export function aralikOrani(iceride: number, toplam: number): number {
+  return toplam > 0 ? Math.round((iceride / toplam) * 100) : 0;
+}
+
+/** Aralık ayarlama düğmelerinin hedefi: aralığın tamamı ya da bir kenarı. */
+export type AyarHedef = "aralik" | "sol" | "sag";
+
+/** Aralık ayarlama düğmelerinin etiketi (aria-label): hedef + yön. */
+export function ayarDugmeEtiketi(hedef: AyarHedef, yon: "daralt" | "genislet"): string {
+  const durum = yon === "daralt" ? "daralt" : "genişlet";
+  return hedef === "aralik" ? `Frekans aralığını ${durum}` : `Frekans aralığının ${hedef === "sol" ? "sol" : "sağ"} kenarını ${durum}`;
+}
