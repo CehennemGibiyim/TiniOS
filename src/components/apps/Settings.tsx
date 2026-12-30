@@ -3,7 +3,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
 import { STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
-import { yedekMetni, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
+import { yedekMetni, yedekOnizleme, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
 type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
@@ -59,19 +59,43 @@ function YerelSifreDegistir() {
   );
 }
 
+const BOLUM_ETIKET: Record<string, string> = {
+  "tinios-yerel-notlar": "Notlar",
+  "tinios-yerel-favoriler": "Favoriler",
+  "tinios-yerel-olcumler": "Ölçümler",
+  "tinios-yerel-canlilar": "Eklenen canlılar",
+  "tinios-yerel-videolar": "Eklenen videolar",
+  "tinios-atlas-olcumler": "Atlas kayıtları",
+  "tinios-izleme": "İzleme geçmişi",
+  "tinios-video-ilerleme": "Video ilerlemesi",
+  "tinios-olaylar": "Hareket günlüğü",
+};
+
+/** Yedek özetini tek cümlede, bölüm bölüm sayılarla verir (önek olmadan). */
+function ozetIcerigi(ozet: YedekOzeti): string {
+  if (ozet.bolumSayisi === 0) return "Yedekte aktarılacak veri görünmüyor.";
+  const bolumler = ozet.bolumler.length ? ` (${ozet.bolumler.map((b) => `${BOLUM_ETIKET[b.anahtar] ?? b.anahtar}: ${b.kayit}`).join(" · ")})` : "";
+  const ek = ozet.ekNesneler.length ? ", dinleme sayaçları ve Avcı puanı dahil" : "";
+  const ayar = ozet.ayarVar ? (ozet.hazirBant === null ? "dahil" : `dahil (hazır bant tercihi ${ozet.hazirBant ? "açık" : "kapalı"})`) : "yok";
+  return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}. Ayarlar: ${ayar}.`;
+}
+
 /** Statik verinin JSON yedeğini indirme ve geri yükleme. */
 function YedekAraclari() {
   const [hata, setHata] = useState<string | null>(null);
   const [bilgi, setBilgi] = useState<string | null>(null);
   const [ozet, setOzet] = useState<YedekOzeti | null>(null);
+  const [onizleme, setOnizleme] = useState<{ data: unknown; ozet: YedekOzeti; ad: string } | null>(null);
 
   const ozetiGoster = () => {
     setHata(null);
+    setOnizleme(null);
     setOzet(yedekOzeti(yedekTopla()));
   };
 
   const indir = () => {
     const yedek = yedekTopla();
+    setOnizleme(null);
     setOzet(yedekOzeti(yedek));
     const blob = new Blob([yedekMetni(yedek)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -82,13 +106,14 @@ function YedekAraclari() {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
 
-  const yukle = async (e: ChangeEvent<HTMLInputElement>) => {
+  const dosyaSec = async (e: ChangeEvent<HTMLInputElement>) => {
     const dosya = e.target.files?.[0];
     e.target.value = "";
     if (!dosya) return;
     setHata(null);
     setBilgi(null);
     setOzet(null);
+    setOnizleme(null);
     let data: unknown;
     try {
       data = JSON.parse(await dosya.text()) as unknown;
@@ -96,8 +121,16 @@ function YedekAraclari() {
       setHata("Yedek dosyası okunamadı (geçerli bir JSON değil).");
       return;
     }
-    const r = yedekYukle(data);
+    const r = yedekOnizleme(data);
     if (!r.ok) return setHata(r.error);
+    setOnizleme({ data, ozet: r.ozet, ad: dosya.name });
+  };
+
+  const yukle = () => {
+    if (!onizleme) return;
+    const r = yedekYukle(onizleme.data);
+    if (!r.ok) return setHata(r.error);
+    setOnizleme(null);
     setBilgi("Yedek yüklendi; sayfa yenileniyor…");
     setTimeout(() => window.location.reload(), 900);
   };
@@ -109,10 +142,19 @@ function YedekAraclari() {
         <button type="button" className="btn" onClick={indir}>Yedeği indir</button>
         <label className="btn btn-line cursor-pointer">
           Yedekten yükle
-          <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void yukle(e)} aria-label="Yedek dosyası seç" />
+          <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void dosyaSec(e)} aria-label="Yedek dosyası seç" />
         </label>
       </div>
-      {ozet && <p role="status" className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">{ozet.bolumSayisi === 0 ? "Yedekte aktarılacak veri görünmüyor." : `Yedek özeti: ${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${ozet.ekNesneler.length ? ", dinleme sayaçları ve Avcı puanı dahil" : ""}. Ayarlar: ${ozet.ayarVar ? (ozet.hazirBant === null ? "dahil" : `dahil (hazır bant tercihi ${ozet.hazirBant ? "açık" : "kapalı"})`) : "yok"}.`}</p>}
+      {ozet && <p role="status" className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">Yedek özeti: {ozetIcerigi(ozet)}</p>}
+      {onizleme && (
+        <div className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">
+          <p role="status"><strong>Yükleme önizlemesi:</strong> {onizleme.ad} — {ozetIcerigi(onizleme.ozet)}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" onClick={yukle}>Yedeği yükle</button>}
+            <button type="button" className="btn btn-line" onClick={() => { setOnizleme(null); setHata(null); }}>Vazgeç</button>
+          </div>
+        </div>
+      )}
       {hata && <p role="alert" className="mt-2 max-w-md rounded-lg bg-[#fbdcd3] px-3 py-2 text-[13px] text-[#8b2209]">{hata}</p>}
       {bilgi && <p role="status" className="mt-2 max-w-md rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{bilgi}</p>}
     </div>

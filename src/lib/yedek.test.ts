@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
-import { yedekOzeti, yedekTopla, yedekYukle } from "./yedek";
+import { yedekOnizleme, yedekOzeti, yedekTopla, yedekYukle } from "./yedek";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -125,11 +125,48 @@ describe("yedekOzeti", () => {
     expect(ozet.ayarVar).toBe(true);
     expect(ozet.hazirBant).toBe(false);
     expect(ozet.ekNesneler).toContain("tinios-dinleme");
+    expect(ozet.bolumler).toEqual([
+      { anahtar: "tinios-yerel-notlar", kayit: 2 },
+      { anahtar: "tinios-yerel-favoriler", kayit: 1 },
+    ]);
   });
 
   it("ayar yoksa hazır bant null olur", () => {
     const ozet = yedekOzeti(yedekTopla());
     expect(ozet.ayarVar).toBe(false);
     expect(ozet.hazirBant).toBeNull();
+  });
+});
+
+describe("yedekOnizleme", () => {
+  it("geçerli dosyayı yazmadan özetler", () => {
+    store.set("tinios-yerel-notlar:a@ornek.com", JSON.stringify([{ id: 1, body: "eski" }]));
+    const r = yedekOnizleme({
+      uygulama: "tinios",
+      veriler: {
+        "tinios-yerel-notlar": [{ id: 2 }, { id: 3 }],
+        "tinios-yerel-olcumler": [{ id: 4 }],
+        "tinios-ayar": { hazirBant: true },
+      },
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.ozet.bolumSayisi).toBe(3);
+      expect(r.ozet.listeKayitSayisi).toBe(3);
+      expect(r.ozet.bolumler).toEqual([
+        { anahtar: "tinios-yerel-notlar", kayit: 2 },
+        { anahtar: "tinios-yerel-olcumler", kayit: 1 },
+      ]);
+      expect(r.ozet.hazirBant).toBe(true);
+    }
+    expect(JSON.parse(store.get("tinios-yerel-notlar:a@ornek.com") ?? "[]")[0].body).toBe("eski");
+    expect(store.has("tinios-ayar")).toBe(false);
+  });
+
+  it("bozuk dosyayı yazmadan reddeder", () => {
+    const r = yedekOnizleme({ uygulama: "tinios", veriler: { "tinios-ayar": { hazirBant: "evet" } } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("hazır bant");
+    expect(store.has("tinios-ayar")).toBe(false);
   });
 });
