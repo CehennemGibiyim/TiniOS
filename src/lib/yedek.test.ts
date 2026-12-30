@@ -89,3 +89,26 @@ describe("nesne anahtarları (dinleme sayaçları, avcı puanı)", () => {
     expect(JSON.parse(store.get("tinios-dinleme") ?? "{}")).toEqual({ "grus-grus": 2 });
   });
 });
+
+describe("hazır bant tercihi yedeği", () => {
+  it("yedekTopla tinios-ayar içindeki tercihi toplar", () => {
+    store.set("tinios-ayar", JSON.stringify({ tema: "koyu", hazirBant: true }));
+    const y = yedekTopla();
+    expect((y.veriler["tinios-ayar"] as { hazirBant: boolean }).hazirBant).toBe(true);
+  });
+
+  it("yedekYukle tercihi yazar; bozuk tipte hiçbir şey yazmaz", () => {
+    const ok = yedekYukle({ uygulama: "tinios", veriler: { "tinios-ayar": { hazirBant: true } } });
+    expect(ok.ok).toBe(true);
+    expect(JSON.parse(store.get("tinios-ayar") ?? "{}").hazirBant).toBe(true);
+
+    store.set("tinios-yerel-notlar:a@ornek.com", JSON.stringify([{ id: 1, body: "eski" }]));
+    const bozuk = yedekYukle({
+      uygulama: "tinios",
+      veriler: { "tinios-yerel-notlar": [{ id: 2, body: "yeni" }], "tinios-ayar": { hazirBant: "evet" } },
+    });
+    expect(bozuk.ok).toBe(false);
+    expect(JSON.parse(store.get("tinios-yerel-notlar:a@ornek.com") ?? "[]")[0].body).toBe("eski");
+    expect(JSON.parse(store.get("tinios-ayar") ?? "{}").hazirBant).toBe(true);
+  });
+});

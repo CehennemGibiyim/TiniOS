@@ -373,6 +373,7 @@ export function Archive() {
   const aralikSolTam = !!aralik && aralik[0] <= F_MIN;
   const aralikSagTam = !!aralik && aralik[1] >= F_MAX;
   const hazirSecili = HAZIR_ARALIKLAR.find((h) => aralikAyni(aralik, h.aralik));
+  const aralikYuzde = haritaListesi.length > 0 ? Math.round((list.length / haritaListesi.length) * 100) : 0;
   const ayarDugmesiSinifi = "rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50 touch-none select-none";
 
   return (
@@ -410,8 +411,8 @@ export function Archive() {
           ))}
           {aralik && (
             <>
-              <button type="button" onClick={() => setAralik(null)} aria-label={hazirSecili ? `${hazirSecili.ad} aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])}, ${list.length} canlı)` : "Frekans aralığını temizle"} title={hazirSecili ? `${fmt(aralik[0])} – ${fmt(aralik[1])}` : undefined} style={hazirSecili ? { background: ZONES[HAZIR_BANT[hazirSecili.anahtar]].color } : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
-                {hazirSecili ? `${hazirSecili.ad} · ${list.length} canlı ×` : `${fmt(aralik[0])} – ${fmt(aralik[1])} · ${list.length} canlı ×`}
+              <button type="button" onClick={() => setAralik(null)} aria-label={hazirSecili ? `${hazirSecili.ad} aralığını temizle (${fmt(aralik[0])} – ${fmt(aralik[1])}, ${list.length} canlı, %${aralikYuzde})` : "Frekans aralığını temizle"} title={hazirSecili ? `${fmt(aralik[0])} – ${fmt(aralik[1])}` : undefined} style={hazirSecili ? { background: ZONES[HAZIR_BANT[hazirSecili.anahtar]].color } : undefined} className="rounded-full bg-ink px-3 py-1 text-[13px] font-semibold text-white">
+                {hazirSecili ? `${hazirSecili.ad} · %${aralikYuzde} · ${list.length} canlı ×` : `${fmt(aralik[0])} – ${fmt(aralik[1])} · %${aralikYuzde} · ${list.length} canlı ×`}
               </button>
               <button type="button" disabled={aralikNokta} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(0.8, c)))} aria-label="Frekans aralığını daralt" className={ayarDugmesiSinifi}>Daralt</button>
               <button type="button" disabled={aralikTam} {...ayarOlaylari((a, c) => aralikOlcekle(a, Math.pow(1.25, c)))} aria-label="Frekans aralığını genişlet" className={ayarDugmesiSinifi}>Genişlet</button>
@@ -451,7 +452,14 @@ export function Archive() {
             />
           ))}
           {kaplamaPct && <span className="pointer-events-none absolute inset-y-0 bg-needle/25" style={{ left: `${kaplamaPct[0]}%`, width: `${kaplamaPct[1] - kaplamaPct[0]}%` }} />}
-          {rozetAralik && <span className="pointer-events-none absolute left-1/2 top-7 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">{rozetSayi} canlı · %{rozetYuzde} · {fmt(rozetAralik[0])} – {fmt(rozetAralik[1])}</span>}
+          {rozetAralik && (
+            <span className="pointer-events-none absolute left-1/2 top-7 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
+              <span>{rozetSayi} canlı · %{rozetYuzde} · {fmt(rozetAralik[0])} – {fmt(rozetAralik[1])}</span>
+              {!suruklemeAralik && ozetRozet && (
+                <button type="button" aria-label="Özeti kapat" onClick={() => setOzetRozet(null)} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
+              )}
+            </span>
+          )}
           <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>
           <span className="pointer-events-none absolute top-1 text-[10px] font-bold" style={{ left: `calc(${toPos(20) * 100}% + 6px)`, color: ZONES.ses.color }}>Duyulabilir</span>
           <span className="pointer-events-none absolute right-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.ultra.color }}>Ultrases</span>
