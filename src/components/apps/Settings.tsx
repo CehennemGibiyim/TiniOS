@@ -83,9 +83,10 @@ function ozetIcerigi(ozet: YedekOzeti): string {
   if (ozet.bolumSayisi === 0) return "Yedekte aktarılacak veri görünmüyor.";
   const bolumler = ozet.bolumler.length ? ` (${ozet.bolumler.map((b) => `${BOLUM_ETIKET[b.anahtar] ?? b.anahtar}: ${b.kayit}`).join(" · ")})` : "";
   const ek = ozet.ekNesneler.length ? ", dinleme sayaçları ve Avcı puanı dahil" : "";
+  const dokumBolumu = ozet.dokumAcik === null ? "" : ", döküm seçimi ayrı bölümde";
   const ayar = ozet.ayarVar ? (ozet.hazirBant === null ? `dahil (${ozet.ayarAlanSayisi} alan)` : `dahil (${ozet.ayarAlanSayisi} alan, hazır bant tercihi ${ozet.hazirBant ? "açık" : "kapalı"})`) : "yok";
   const sesli = `${ozet.sesliOnay === null ? "" : `. Sesli onay: ${ozet.sesliOnay ? "açık" : "kapalı"}`}${ozet.sesliKisa === null ? "" : `. Kısa sesli onay: ${ozet.sesliKisa ? "açık" : "kapalı"}`}${ozet.dokumHatirla === null ? "" : `. Döküm hafızası kalıcı: ${ozet.dokumHatirla ? "açık" : "kapalı"}`}${ozet.dokumAcik === null ? "" : `. Döküm seçimi: ${ozet.dokumAcik ? "açık" : "kapalı"}`}`;
-  return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}. Ayarlar: ${ayar}${sesli}.`;
+  return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}${dokumBolumu}. Ayarlar: ${ayar}${sesli}.`;
 }
 
 export const WALLS: { id: Wallpaper; label: string }[] = [{ id: "orman", label: "Orman" }, { id: "okyanus", label: "Okyanus" }, { id: "mikro", label: "Mikro dünya" }, { id: "dalga", label: "Dalgalar" }];
@@ -145,6 +146,7 @@ function AyarDokumu({ ozet }: { ozet: YedekOzeti }) {
 
 /** Statik verinin JSON yedeğini indirme ve geri yükleme. */
 function YedekAraclari() {
+  const os = useOs();
   const [hata, setHata] = useState<string | null>(null);
   const [bilgi, setBilgi] = useState<string | null>(null);
   const [ozet, setOzet] = useState<YedekOzeti | null>(null);
@@ -215,6 +217,9 @@ function YedekAraclari() {
         <div className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">
           <p role="status"><strong>Yükleme önizlemesi:</strong> {onizleme.ad} — Tarih: {tarihMetni(onizleme.ozet.disariAktarildi)} · Kapsam: {onizleme.ozet.kapsam ?? "bilinmiyor"} — {ozetIcerigi(onizleme.ozet)}</p>
           <AyarDokumu ozet={onizleme.ozet} />
+          {onizleme.ozet.dokumAcik !== null && !os.settings.dokumHatirla && (
+            <p className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">Bu yedekte döküm seçimi var; kalıcı döküm tercihi kapalıyken seçim yalnızca oturumda hatırlanır, cihaza yazılmaz.</p>
+          )}
           {onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && (
             <p id="yedek-kapsam-uyarisi" className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">Bu yedek farklı bir kapsama ait ({onizleme.ozet.kapsam}). Yüklenirse verileri bu hesabın kapsamına ({onizleme.gecerliKapsam}) yazılır.</p>
           )}
