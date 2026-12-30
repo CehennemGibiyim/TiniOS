@@ -521,7 +521,7 @@ export function Archive() {
           {kaplamaPct && <span className="pointer-events-none absolute inset-y-0 bg-needle/25" style={{ left: `${kaplamaPct[0]}%`, width: `${kaplamaPct[1] - kaplamaPct[0]}%` }} />}
           {rozetAralik && (
             <span className="pointer-events-none absolute left-1/2 top-7 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
-              <span>{rozetSayi} canlı · %{rozetYuzde} · {fmt(rozetAralik[0])} – {fmt(rozetAralik[1])}</span>
+              <span role={!suruklemeAralik && ozetRozet ? "status" : undefined}>{rozetSayi} canlı · %{rozetYuzde} · {fmt(rozetAralik[0])} – {fmt(rozetAralik[1])}</span>
               {!suruklemeAralik && ozetRozet && (
                 <button type="button" aria-label="Özeti kapat (Esc)" title="Kapat (Esc)" onClick={() => ozetiKapat(true)} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
               )}

@@ -88,6 +88,28 @@ function ozetIcerigi(ozet: YedekOzeti): string {
   return `${ozet.bolumSayisi} bölümde ${ozet.listeKayitSayisi} liste kaydı${bolumler}${ek}. Ayarlar: ${ayar}${sesli}.`;
 }
 
+const AYAR_ETIKET: Record<string, string> = {
+  wallpaper: "Duvar kağıdı",
+  boot: "Açılış ekranı",
+  calm: "Hareketi azalt",
+  tema: "Tema",
+  hatirlatma: "Hatırlatma",
+  hazirBant: "Hazır bant",
+  rozetSesOnay: "Sesli onay",
+  rozetSesKisa: "Kısa sesli onay",
+};
+
+/** Ayar alanlarının açılabilir dökümü. */
+function AyarDokumu({ ozet }: { ozet: YedekOzeti }) {
+  if (!ozet.ayarAlanlari.length) return null;
+  return (
+    <details className="mt-1 max-w-md text-[13px]">
+      <summary className="cursor-pointer font-semibold">Ayar alanları ({ozet.ayarAlanlari.length})</summary>
+      <p className="mt-1 break-words">{ozet.ayarAlanlari.map((a) => AYAR_ETIKET[a] ?? a).join(" · ")}</p>
+    </details>
+  );
+}
+
 /** Statik verinin JSON yedeğini indirme ve geri yükleme. */
 function YedekAraclari() {
   const [hata, setHata] = useState<string | null>(null);
@@ -148,17 +170,18 @@ function YedekAraclari() {
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-line" onClick={ozetiGoster}>İçeriği göster</button>
-        <button type="button" className="btn" onClick={indir}>Yedeği indir</button>
+        <button type="button" className="btn btn-line" aria-describedby={hata ? "yedek-hata" : bilgi ? "yedek-bilgi" : undefined} onClick={ozetiGoster}>İçeriği göster</button>
+        <button type="button" className="btn" aria-describedby={hata ? "yedek-hata" : bilgi ? "yedek-bilgi" : undefined} onClick={indir}>Yedeği indir</button>
         <label className="btn btn-line cursor-pointer">
           Yedekten yükle
           <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void dosyaSec(e)} aria-label="Yedek dosyası seç" />
         </label>
       </div>
-      {ozet && <p role="status" className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">Yedek özeti: {ozetIcerigi(ozet)}</p>}
+      {ozet && (<><p role="status" className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">Yedek özeti: {ozetIcerigi(ozet)}</p><AyarDokumu ozet={ozet} /></>)}
       {onizleme && (
         <div className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">
           <p role="status"><strong>Yükleme önizlemesi:</strong> {onizleme.ad} — Tarih: {tarihMetni(onizleme.ozet.disariAktarildi)} · Kapsam: {onizleme.ozet.kapsam ?? "bilinmiyor"} — {ozetIcerigi(onizleme.ozet)}</p>
+          <AyarDokumu ozet={onizleme.ozet} />
           {onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && (
             <p id="yedek-kapsam-uyarisi" className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">Bu yedek farklı bir kapsama ait ({onizleme.ozet.kapsam}). Yüklenirse verileri bu hesabın kapsamına ({onizleme.gecerliKapsam}) yazılır.</p>
           )}
@@ -166,13 +189,13 @@ function YedekAraclari() {
             <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={kapsamAnladim} onChange={(e) => setKapsamAnladim(e.target.checked)} className="size-4 accent-ink" /> Farklı kapsama ait olduğunu anladım</label>
           )}
           <div className="mt-2 flex flex-wrap gap-2">
-            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" disabled={!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && !kapsamAnladim} title={onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? (kapsamAnladim ? "Bu yedek bu hesabın kapsamına yazılacak" : "Önce farklı kapsama ait olduğunu anladığını işaretle") : undefined} aria-describedby={onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "yedek-kapsam-uyarisi" : undefined} onClick={yukle}>{onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "Bu hesaba yükle" : "Yedeği yükle"}</button>}
+            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" disabled={!!onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam && !kapsamAnladim} title={onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? (kapsamAnladim ? "Bu yedek bu hesabın kapsamına yazılacak" : "Önce farklı kapsama ait olduğunu anladığını işaretle") : undefined} aria-describedby={[onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "yedek-kapsam-uyarisi" : null, hata ? "yedek-hata" : null].filter(Boolean).join(" ") || undefined} onClick={yukle}>{onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "Bu hesaba yükle" : "Yedeği yükle"}</button>}
             <button type="button" className="btn btn-line" onClick={() => { setOnizleme(null); setKapsamAnladim(false); setHata(null); }}>Vazgeç</button>
           </div>
         </div>
       )}
-      {hata && <p role="alert" className="mt-2 max-w-md rounded-lg bg-[#fbdcd3] px-3 py-2 text-[13px] text-[#8b2209]">{hata}</p>}
-      {bilgi && <p role="status" className="mt-2 max-w-md rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{bilgi}</p>}
+      {hata && <p id="yedek-hata" role="alert" className="mt-2 max-w-md rounded-lg bg-[#fbdcd3] px-3 py-2 text-[13px] text-[#8b2209]">{hata}</p>}
+      {bilgi && <p id="yedek-bilgi" role="status" className="mt-2 max-w-md rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{bilgi}</p>}
     </div>
   );
 }
