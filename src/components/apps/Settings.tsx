@@ -109,19 +109,23 @@ const DUVAR_ETIKET: Record<string, string> = {
   ozel: "Özel",
 };
 
+/** Dökümün açık/kapalı seçimi sayfa oturumu boyunca hatırlanır (cihaza yazılmaz). */
+let dokumAcikHafiza: boolean | null = null;
+
 /** Ayar alanlarının açılabilir dökümü (bilinen alanların değeriyle). */
 function AyarDokumu({ ozet }: { ozet: YedekOzeti }) {
+  const [acik, setAcik] = useState(() => dokumAcikHafiza ?? ozet.ayarAlanlari.length <= 4);
   if (!ozet.ayarAlanlari.length) return null;
   const parca = (a: string): string => {
     const etiket = AYAR_ETIKET[a] ?? a;
     const deger = ozet.ayarDegerleri[a];
     if (typeof deger === "boolean" && ACIK_KAPALI_ALANLAR.has(a)) return `${etiket}: ${deger ? "açık" : "kapalı"}`;
     if (a === "wallpaper" && typeof deger === "string") return `${etiket}: ${DUVAR_ETIKET[deger] ?? deger}`;
-    if (a === "tema" && typeof deger === "string") return `${etiket}: ${deger}`;
+    if (a === "tema" && typeof deger === "string") return `${etiket}: ${deger === "acik" ? "Açık" : deger === "koyu" ? "Koyu" : deger}`;
     return etiket;
   };
   return (
-    <details className="mt-1 max-w-md text-[13px]" open={ozet.ayarAlanlari.length <= 4}>
+    <details className="mt-1 max-w-md text-[13px]" open={acik} onToggle={(e) => { const v = e.currentTarget.open; setAcik(v); dokumAcikHafiza = v; }}>
       <summary className="cursor-pointer font-semibold">Ayar alanları ({ozet.ayarAlanlari.length})</summary>
       <p className="mt-1 break-words">{ozet.ayarAlanlari.map(parca).join(" · ")}</p>
     </details>
