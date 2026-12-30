@@ -233,6 +233,15 @@ describe("yedekOzetMetni", () => {
     expect(yedekOzetMetni(dolu)).toBe("2 bölümde 5 liste kaydı (Notlar: 3 · bilinmeyen: 2 · Döküm seçimi: kapalı), dinleme sayaçları ve Avcı puanı dahil. Ayarlar: dahil (3 alan, hazır bant tercihi açık). Sesli onay: kapalı. Döküm hafızası kalıcı: açık.");
   });
 
+  it("ayar var ama hazır bant yoksa yalnız alan sayısını yazar; kısa onay ve açık dökümü ekler", () => {
+    const m = yedekOzetMetni({ ...bos, bolumSayisi: 1, listeKayitSayisi: 2, bolumler: [{ anahtar: "tinios-olaylar", kayit: 2 }], ayarVar: true, sesliKisa: true, dokumAcik: true });
+    expect(m).toBe("1 bölümde 2 liste kaydı (Hareket günlüğü: 2 · Döküm seçimi: açık). Ayarlar: dahil (0 alan). Kısa sesli onay: açık.");
+  });
+
+  it("bölüm listesi boşsa parantez kurmaz", () => {
+    expect(yedekOzetMetni({ ...bos, bolumSayisi: 1 })).toBe("1 bölümde 0 liste kaydı. Ayarlar: yok.");
+  });
+
   it("döküm seçimi yoksa bölüm listesinde anmaz", () => {
     const m = yedekOzetMetni({ ...bos, bolumSayisi: 1, listeKayitSayisi: 1, bolumler: [{ anahtar: "tinios-yerel-favoriler", kayit: 1 }] });
     expect(m).toBe("1 bölümde 1 liste kaydı (Favoriler: 1). Ayarlar: yok.");

@@ -176,15 +176,16 @@ describe("aralikBasligi", () => {
 
 describe("aralikSecildiMetni", () => {
   it("başlık, aralık, bant son eki, sayı ve oranı kurar", () => {
-    expect(aralikSecildiMetni("İnsan kulağı (Duyulabilir)", "20 Hz – 20 kHz", "", 12, 30)).toBe("İnsan kulağı (Duyulabilir) aralığı seçildi: 20 Hz – 20 kHz, 12 canlı, %30.");
-    expect(aralikSecildiMetni("Frekans", "100 Hz – 1 kHz", " (Duyulabilir)", 3, 8)).toBe("Frekans aralığı seçildi: 100 Hz – 1 kHz (Duyulabilir), 3 canlı, %8.");
+    expect(aralikSecildiMetni("İnsan kulağı (Duyulabilir)", [20, 20000], "", 12, 30)).toBe("İnsan kulağı (Duyulabilir) aralığı seçildi: 20 Hz – 20 kHz, 12 canlı, %30.");
+    expect(aralikSecildiMetni("Frekans", [100, 20000], " (Duyulabilir)", 3, 8)).toBe("Frekans aralığı seçildi: 100 Hz – 20 kHz (Duyulabilir), 3 canlı, %8.");
   });
 });
 
 describe("aralikTemizlendiMetni", () => {
   it("önceki aralık varsa başlık ve izi yazar, yoksa genel bildirim", () => {
-    expect(aralikTemizlendiMetni("İnfrases", "7 Hz – 20 Hz", "")).toBe("İnfrases aralığı temizlendi (7 Hz – 20 Hz).");
-    expect(aralikTemizlendiMetni("Frekans", "100 Hz – 1 kHz", ", Duyulabilir")).toBe("Frekans aralığı temizlendi (100 Hz – 1 kHz, Duyulabilir).");
+    expect(aralikTemizlendiMetni("İnfrases", [7, 20], "")).toBe("İnfrases aralığı temizlendi (7 Hz – 20 Hz).");
+    expect(aralikTemizlendiMetni("Frekans", [100, 20000], ", Duyulabilir")).toBe("Frekans aralığı temizlendi (100 Hz – 20 kHz, Duyulabilir).");
     expect(aralikTemizlendiMetni(null, null, "")).toBe("Frekans aralığı temizlendi.");
+    expect(aralikTemizlendiMetni("Frekans", null, "")).toBe("Frekans aralığı temizlendi.");
   });
 });
