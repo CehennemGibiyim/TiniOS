@@ -249,7 +249,7 @@ export function Settings() {
         <section aria-label="Veri yedeği">
           <h2 className="text-[17px] font-bold">Veri yedeği</h2>
           <p className="mt-1 max-w-[68ch] text-[14px] text-soft">
-            Notlarınız, favorileriniz, ölçümleriniz ve Atlas kayıtlarınız yalnızca bu tarayıcıda saklanır. Yedeği indirip saklayın; başka tarayıcıya ya da cihaza yükleyerek taşıyabilirsiniz. Şifreniz ve hesap bilgileriniz yedeğe girmez.
+            Notlarınız, favorileriniz, ölçümleriniz, Atlas kayıtlarınız ve ayarlarınız (tema, duvar kâğıdı, hazır bant tercihi gibi) yalnızca bu tarayıcıda saklanır. Yedeği indirip saklayın; başka tarayıcıya ya da cihaza yükleyerek taşıyabilirsiniz. Şifreniz ve hesap bilgileriniz yedeğe girmez.
           </p>
           <YedekAraclari />
         </section>

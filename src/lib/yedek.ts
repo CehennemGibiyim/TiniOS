@@ -86,6 +86,10 @@ export function yedekYukle(data: unknown): YukleSonuc {
   if (ayar !== undefined && (typeof ayar !== "object" || ayar === null || Array.isArray(ayar))) {
     return { ok: false, error: "Yedek dosyası bozuk görünüyor (ayarlar nesne bekleniyordu)." };
   }
+  const hazirBant = (ayar as Record<string, unknown> | undefined)?.hazirBant;
+  if (hazirBant !== undefined && typeof hazirBant !== "boolean") {
+    return { ok: false, error: "Yedek dosyası bozuk görünüyor (hazır bant tercihi bozuk)." };
+  }
   try {
     let sayi = 0;
     for (const baz of YEREL_VERI_BAZLARI) {
