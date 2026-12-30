@@ -457,8 +457,8 @@ export function Archive() {
   useEffect(() => {
     if (aralikAnahtar === duyurulanAralik) return;
     const metin = aralik
-      ? aralikSecildiMetni(aralikBasligi(hazirSecili?.ad ?? null, bantAdi), `${fmt(aralik[0])} – ${fmt(aralik[1])}`, hazirSecili ? "" : bantMetni, list.length, aralikYuzde)
-      : aralikTemizlendiMetni(sonAralik ? aralikBasligi(sonHazir?.ad ?? null, sonBantAdi) : null, sonAralik ? `${fmt(sonAralik[0])} – ${fmt(sonAralik[1])}` : null, sonHazir ? "" : sonBantMetni);
+      ? aralikSecildiMetni(aralikBasligi(hazirSecili?.ad ?? null, bantAdi), aralik, hazirSecili ? "" : bantMetni, list.length, aralikYuzde)
+      : aralikTemizlendiMetni(sonAralik ? aralikBasligi(sonHazir?.ad ?? null, sonBantAdi) : null, sonAralik, sonHazir ? "" : sonBantMetni);
     const t = setTimeout(() => {
       setDuyurulanAralik(aralikAnahtar);
       setAralikDuyuru(metin);
