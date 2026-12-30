@@ -29,6 +29,7 @@ export type YedekOzeti = {
   listeKayitSayisi: number;
   bolumler: { anahtar: string; kayit: number }[];
   ayarVar: boolean;
+  ayarAlanSayisi: number;
   hazirBant: boolean | null;
   sesliOnay: boolean | null;
   sesliKisa: boolean | null;
@@ -96,6 +97,7 @@ export function yedekOzeti(y: Yedek): YedekOzeti {
     listeKayitSayisi,
     bolumler: YEREL_VERI_BAZLARI.filter((baz) => Array.isArray(veriler[baz])).map((baz) => ({ anahtar: baz, kayit: (veriler[baz] as unknown[]).length })),
     ayarVar: nesneMi(ayar),
+    ayarAlanSayisi: nesneMi(ayar) ? Object.keys(ayar).length : 0,
     hazirBant: typeof hazirBant === "boolean" ? hazirBant : null,
     sesliOnay: typeof sesliOnay === "boolean" ? sesliOnay : null,
     sesliKisa: typeof sesliKisa === "boolean" ? sesliKisa : null,

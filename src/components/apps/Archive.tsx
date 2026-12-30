@@ -529,7 +529,7 @@ export function Archive() {
           )}
           {surukleIpucu && !rozetAralik && (
             <span className="pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
-              <span>Sürükleyerek frekans aralığı seçin</span>
+              <span role="status">Sürükleyerek frekans aralığı seçin</span>
               <button ref={ipucuKapatRef} type="button" aria-label="Sürükleme ipucunu kapat" title="İpucunu kapat" onClick={(e) => { e.stopPropagation(); surukleIpucunuKapat(); }} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
             </span>
           )}
