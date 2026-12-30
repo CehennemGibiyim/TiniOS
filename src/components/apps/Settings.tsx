@@ -2,7 +2,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
-import { STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
+import { HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
 import { yedekMetni, yedekOnizleme, yedekOzeti, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
@@ -160,7 +160,7 @@ function YedekAraclari() {
             <p className="mt-1 rounded bg-[#f7e7bd] px-2 py-1 text-[#7a5200]">Bu yedek farklı bir kapsama ait ({onizleme.ozet.kapsam}). Yüklenirse verileri bu hesabın kapsamına ({onizleme.gecerliKapsam}) yazılır.</p>
           )}
           <div className="mt-2 flex flex-wrap gap-2">
-            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" onClick={yukle}>Yedeği yükle</button>}
+            {onizleme.ozet.bolumSayisi > 0 && <button type="button" className="btn" onClick={yukle}>{onizleme.ozet.kapsam && onizleme.ozet.kapsam !== onizleme.gecerliKapsam ? "Bu hesaba yükle" : "Yedeği yükle"}</button>}
             <button type="button" className="btn btn-line" onClick={() => { setOnizleme(null); setHata(null); }}>Vazgeç</button>
           </div>
         </div>
@@ -363,13 +363,14 @@ export function Settings() {
       <section className="grid gap-3">
         <h2 className="text-[17px] font-bold">Arşiv</h2>
         {toggle("Hazırda bandı da seç", "Arşiv'de hazır aralık (İnsan kulağı vb.) seçince uyumlu bant süzgecini de uygular. Tercih bu cihazda saklanır; paylaşılan bağlantıdaki değer oturumluk olarak önceliklidir.", os.settings.hazirBant, (hazirBant) => os.setSettings({ hazirBant }))}
+        <button type="button" className="btn btn-line justify-self-start" onClick={() => { try { localStorage.removeItem(HARITA_SURUKLE_IPUCU_KEY); } catch {} window.dispatchEvent(new Event(HARITA_IPUCU_SIFIRLA_EVENT)); os.say("Sürükleme ipucu yeniden gösterilecek."); }}>Sürükleme ipucunu sıfırla</button>
       </section>
       <section className="grid gap-3">
         <h2 className="text-[17px] font-bold">Ses ve görünüm</h2>
         <label className="flex items-center gap-3"><Icon name="vol" /><span className="w-24 font-semibold">Ses düzeyi</span><input type="range" min={0} max={1} step={0.01} value={au.volume} onChange={(e) => setVolume(+e.target.value)} className="min-w-0 flex-1" /></label>
         {toggle("Açılış ekranı", "Her yeni oturumda TınıOS başlangıç ekranı gösterilir.", os.settings.boot, (boot) => os.setSettings({ boot }))}
         {toggle("Hareketi azalt", "Portre titreşimi ve pencere animasyonları durur.", os.settings.calm, (calm) => os.setSettings({ calm }))}
-        {toggle("Rozet kapanışında sesli onay", "Sürükleme özeti Esc veya × ile kapatılınca kısa bir onay okunur. Kendiliğinden kapanışta ses çıkmaz; tercih bu cihazda saklanır.", os.settings.rozetSesOnay, (rozetSesOnay) => os.setSettings({ rozetSesOnay }))}
+        {toggle("Geçici işaretlerde sesli onay", "Sürükleme özeti, odak halkası veya satır vurgusu Esc ile (özet ayrıca × ile) kapatılınca kısa bir onay okunur. Kendiliğinden kapanışta ses çıkmaz; tercih bu cihazda saklanır.", os.settings.rozetSesOnay, (rozetSesOnay) => os.setSettings({ rozetSesOnay }))}
       </section>
       <section className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-line" onClick={os.resetWindows}>Pencereleri sıfırla</button>

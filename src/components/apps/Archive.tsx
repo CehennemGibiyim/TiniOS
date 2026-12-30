@@ -10,6 +10,7 @@ import { useOs } from "../os/context";
 import { norm } from "./search";
 import { dinlemeSayaclari, dinlemeSayisi } from "@/lib/dinleme";
 import { speakTurkish } from "@/lib/narration";
+import { HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY } from "@/lib/mode";
 
 function urlAraligi(): [number, number] | null {
   try {
@@ -24,11 +25,10 @@ type AyarUygula = (a: readonly [number, number] | null, carpan: number) => [numb
 
 const HAZIR_BANT: Record<string, Zone> = { insan: "ses", infra: "infra", ultra: "ultra" };
 const BANT_TEMSILI: Record<Zone, number> = { infra: 10, ses: 1000, ultra: 100000 };
-const HARITA_IPUCU_KEY = "tinios-harita-surukle-ipucu";
 
 function haritaIpucuGorunduMu(): boolean {
   try {
-    return localStorage.getItem(HARITA_IPUCU_KEY) === "1";
+    return localStorage.getItem(HARITA_SURUKLE_IPUCU_KEY) === "1";
   } catch {
     return true;
   }
@@ -149,7 +149,7 @@ export function Archive() {
   const surukleIpucunuKapat = () => {
     setSurukleIpucu(false);
     try {
-      localStorage.setItem(HARITA_IPUCU_KEY, "1");
+      localStorage.setItem(HARITA_SURUKLE_IPUCU_KEY, "1");
     } catch {}
   };
   const ozetiKapat = (sesli = false) => {
@@ -161,6 +161,12 @@ export function Archive() {
   useEffect(() => {
     aralikRef.current = aralik;
   }, [aralik]);
+  // Ayarlar'dan ipucu sıfırlanırsa (Arşiv açıksa) yeniden göster.
+  useEffect(() => {
+    const ac = () => setSurukleIpucu(true);
+    window.addEventListener(HARITA_IPUCU_SIFIRLA_EVENT, ac);
+    return () => window.removeEventListener(HARITA_IPUCU_SIFIRLA_EVENT, ac);
+  }, []);
   const au = useAudio();
   const used = useMemo(() => GROUPS.filter((g) => organisms.some((o) => o.group === g)), [organisms]);
   const haritaListesi = organisms.filter((o) => (!q || norm(`${o.name} ${o.latin} ${o.habitat}`).includes(norm(q.trim()))) && (!group || o.group === group) && (!zone || zoneOf(o.peak) === zone) && (!fav || favs.includes(`o:${o.slug}`)));
@@ -259,7 +265,7 @@ export function Archive() {
       if (e.key !== "Escape" || secimPct) return;
       const hedef = e.target instanceof HTMLElement ? e.target : null;
       if (hedef?.closest("input, textarea, select, [contenteditable='true']")) return;
-      if (ozetRozet && rozetSesOnay) speakTurkish("Özet kapatıldı.", {});
+      if (rozetSesOnay) speakTurkish(ozetRozet ? "Özet kapatıldı." : vurgu ? "Odak işareti kapatıldı." : "Vurgu kapatıldı.", {});
       setOzetRozet(null);
       setVurgu(null);
       setSatirVurgu(null);

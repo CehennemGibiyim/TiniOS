@@ -19,6 +19,11 @@ export const STATIK_NOTU =
 export const YEREL_HESAP_KEY = "tinios-hesap";
 export const YEREL_MISAFIR_KEY = "tinios-misafir-yerel";
 
+/** Frekans haritası sürükleme ipucunun bu cihazda görülüp görülmediği */
+export const HARITA_SURUKLE_IPUCU_KEY = "tinios-harita-surukle-ipucu";
+/** Ayarlar'dan ipucu sıfırlanınca yayımlanan olay (açık Arşiv anında yeniden gösterir). */
+export const HARITA_IPUCU_SIFIRLA_EVENT = "tinios-harita-ipucu-sifirla";
+
 export type YerelHesap = { name: string; email: string; guest: boolean };
 
 export function yerelHesap(): YerelHesap | null {
