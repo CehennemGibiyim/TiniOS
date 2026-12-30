@@ -9,6 +9,7 @@ import { Icon, Thumb } from "../bits";
 import { useOs } from "../os/context";
 import { norm } from "./search";
 import { dinlemeSayaclari, dinlemeSayisi } from "@/lib/dinleme";
+import { speakTurkish } from "@/lib/narration";
 
 function urlAraligi(): [number, number] | null {
   try {
@@ -23,6 +24,15 @@ type AyarUygula = (a: readonly [number, number] | null, carpan: number) => [numb
 
 const HAZIR_BANT: Record<string, Zone> = { insan: "ses", infra: "infra", ultra: "ultra" };
 const BANT_TEMSILI: Record<Zone, number> = { infra: 10, ses: 1000, ultra: 100000 };
+const HARITA_IPUCU_KEY = "tinios-harita-surukle-ipucu";
+
+function haritaIpucuGorunduMu(): boolean {
+  try {
+    return localStorage.getItem(HARITA_IPUCU_KEY) === "1";
+  } catch {
+    return true;
+  }
+}
 
 function urlFavori(): boolean {
   try {
@@ -118,6 +128,7 @@ export function Archive() {
   const [sort, setSort] = useState<"frekans" | "isim" | "dinleme">(baslangicSira);
   const [hazirBantAsma, setHazirBantAsma] = useState<boolean | null>(urlHazirBant);
   const hazirBantSec = hazirBantAsma ?? os.settings.hazirBant;
+  const rozetSesOnay = os.settings.rozetSesOnay;
   const [baslangicAralik] = useState(urlAraligi);
   const [baslangicHarita] = useState(urlHaritaAcik);
   const [harita, setHarita] = useState(baslangicHarita || baslangicAralik !== null);
@@ -134,6 +145,17 @@ export function Archive() {
   const [vurgu, setVurgu] = useState<{ slug: string; n: number } | null>(null);
   const [satirVurgu, setSatirVurgu] = useState<{ slug: string; n: number } | null>(null);
   const [ozetRozet, setOzetRozet] = useState<{ aralik: [number, number]; sayi: number; yuzde: number } | null>(null);
+  const [surukleIpucu, setSurukleIpucu] = useState(() => !haritaIpucuGorunduMu());
+  const surukleIpucunuKapat = () => {
+    setSurukleIpucu(false);
+    try {
+      localStorage.setItem(HARITA_IPUCU_KEY, "1");
+    } catch {}
+  };
+  const ozetiKapat = (sesli = false) => {
+    setOzetRozet(null);
+    if (sesli && rozetSesOnay) speakTurkish("Özet kapatıldı.", {});
+  };
   const [sinirAnahtar, setSinirAnahtar] = useState(0);
   const [yazilan, setYazilan] = useState<{ lo: string | null; hi: string | null }>({ lo: null, hi: null });
   useEffect(() => {
@@ -237,13 +259,14 @@ export function Archive() {
       if (e.key !== "Escape" || secimPct) return;
       const hedef = e.target instanceof HTMLElement ? e.target : null;
       if (hedef?.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (ozetRozet && rozetSesOnay) speakTurkish("Özet kapatıldı.", {});
       setOzetRozet(null);
       setVurgu(null);
       setSatirVurgu(null);
     };
     window.addEventListener("keydown", kapat);
     return () => window.removeEventListener("keydown", kapat);
-  }, [ozetRozet, vurgu, satirVurgu, secimPct]);
+  }, [ozetRozet, vurgu, satirVurgu, secimPct, rozetSesOnay]);
   const baglantiyiKopyala = async () => {
     const params = new URLSearchParams(window.location.search);
     const metin = aralikMetni(aralik);
@@ -369,7 +392,10 @@ export function Archive() {
     const d = surukleRef.current;
     if (!d) return;
     const p = pctBas(e);
-    if (Math.abs(p - d.x0) > 0.01) d.tasindi = true;
+    if (Math.abs(p - d.x0) > 0.01) {
+      d.tasindi = true;
+      if (surukleIpucu) surukleIpucunuKapat();
+    }
     setSecimPct([Math.min(d.x0, p) * 100, Math.max(d.x0, p) * 100]);
   };
   const surukleBit = () => {
@@ -482,8 +508,14 @@ export function Archive() {
             <span className="pointer-events-none absolute left-1/2 top-7 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
               <span>{rozetSayi} canlı · %{rozetYuzde} · {fmt(rozetAralik[0])} – {fmt(rozetAralik[1])}</span>
               {!suruklemeAralik && ozetRozet && (
-                <button type="button" aria-label="Özeti kapat (Esc)" title="Kapat (Esc)" onClick={() => setOzetRozet(null)} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
+                <button type="button" aria-label="Özeti kapat (Esc)" title="Kapat (Esc)" onClick={() => ozetiKapat(true)} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
               )}
+            </span>
+          )}
+          {surukleIpucu && !rozetAralik && (
+            <span className="pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
+              <span>Sürükleyerek frekans aralığı seçin</span>
+              <button type="button" aria-label="Sürükleme ipucunu kapat" title="İpucunu kapat" onClick={(e) => { e.stopPropagation(); surukleIpucunuKapat(); }} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto grid size-4 shrink-0 place-items-center rounded-full text-[11px] leading-none hover:bg-white/20">×</button>
             </span>
           )}
           <span className="pointer-events-none absolute left-1.5 top-1 text-[10px] font-bold" style={{ color: ZONES.infra.color }}>İnfrases</span>

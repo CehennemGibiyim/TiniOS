@@ -68,7 +68,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
   const [saver, setSaver] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
   const [statsError, setStatsError] = useState<string | null>(null);
-  const [settings, setAll] = useState<Settings>({ wallpaper: "orman", boot: true, calm: false, tema: "acik", hatirlatma: false, hazirBant: false });
+  const [settings, setAll] = useState<Settings>({ wallpaper: "orman", boot: true, calm: false, tema: "acik", hatirlatma: false, hazirBant: false, rozetSesOnay: false });
   const desk = useRef<HTMLElement>(null);
   const winsRef = useRef(wins);
   useEffect(() => {
