@@ -99,13 +99,22 @@ const AYAR_ETIKET: Record<string, string> = {
   rozetSesKisa: "Kısa sesli onay",
 };
 
-/** Ayar alanlarının açılabilir dökümü. */
+const ACIK_KAPALI_ALANLAR = new Set(["boot", "calm", "hatirlatma", "hazirBant", "rozetSesOnay", "rozetSesKisa"]);
+
+/** Ayar alanlarının açılabilir dökümü (bilinen alanların değeriyle). */
 function AyarDokumu({ ozet }: { ozet: YedekOzeti }) {
   if (!ozet.ayarAlanlari.length) return null;
+  const parca = (a: string): string => {
+    const etiket = AYAR_ETIKET[a] ?? a;
+    const deger = ozet.ayarDegerleri[a];
+    if (typeof deger === "boolean" && ACIK_KAPALI_ALANLAR.has(a)) return `${etiket}: ${deger ? "açık" : "kapalı"}`;
+    if (typeof deger === "string" && (a === "tema" || a === "wallpaper")) return `${etiket}: ${deger}`;
+    return etiket;
+  };
   return (
     <details className="mt-1 max-w-md text-[13px]">
       <summary className="cursor-pointer font-semibold">Ayar alanları ({ozet.ayarAlanlari.length})</summary>
-      <p className="mt-1 break-words">{ozet.ayarAlanlari.map((a) => AYAR_ETIKET[a] ?? a).join(" · ")}</p>
+      <p className="mt-1 break-words">{ozet.ayarAlanlari.map(parca).join(" · ")}</p>
     </details>
   );
 }
@@ -174,7 +183,7 @@ function YedekAraclari() {
         <button type="button" className="btn" aria-describedby={hata ? "yedek-hata" : bilgi ? "yedek-bilgi" : undefined} onClick={indir}>Yedeği indir</button>
         <label className="btn btn-line cursor-pointer">
           Yedekten yükle
-          <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void dosyaSec(e)} aria-label="Yedek dosyası seç" />
+          <input type="file" accept="application/json,.json" className="sr-only" aria-describedby={hata ? "yedek-hata" : undefined} onChange={(e) => void dosyaSec(e)} aria-label="Yedek dosyası seç" />
         </label>
       </div>
       {ozet && (<><p role="status" className="mt-2 max-w-md rounded-lg bg-wash px-3 py-2 text-[13px]">Yedek özeti: {ozetIcerigi(ozet)}</p><AyarDokumu ozet={ozet} /></>)}

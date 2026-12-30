@@ -134,6 +134,8 @@ export function Archive() {
   const [baslangicHarita] = useState(urlHaritaAcik);
   const [harita, setHarita] = useState(baslangicHarita || baslangicAralik !== null);
   const [aralik, setAralik] = useState<[number, number] | null>(baslangicAralik);
+  const [aralikDuyuru, setAralikDuyuru] = useState("");
+  const [duyurulanAralik, setDuyurulanAralik] = useState(() => (baslangicAralik ? baslangicAralik.join("-") : ""));
   const [secimPct, setSecimPct] = useState<[number, number] | null>(null);
   const surukleRef = useRef<{ x0: number; tasindi: boolean } | null>(null);
   const surukleBittiRef = useRef(false);
@@ -440,12 +442,26 @@ export function Archive() {
   const aralikSagTam = !!aralik && aralik[1] >= F_MAX;
   const hazirSecili = HAZIR_ARALIKLAR.find((h) => aralikAyni(aralik, h.aralik));
   const aralikYuzde = haritaListesi.length > 0 ? Math.round((list.length / haritaListesi.length) * 100) : 0;
+  const aralikAnahtar = aralik ? `${aralik[0]}-${aralik[1]}` : "";
+  // Çip değişimini (kısa gecikmeyle, basılı tutma sırasında boğmadan) canlı bölgeden duyurur.
+  useEffect(() => {
+    if (aralikAnahtar === duyurulanAralik) return;
+    const metin = aralik
+      ? `${hazirSecili ? `${hazirSecili.ad} aralığı seçildi` : "Frekans aralığı seçildi"}: ${fmt(aralik[0])} – ${fmt(aralik[1])}, ${list.length} canlı, %${aralikYuzde}.`
+      : "Frekans aralığı temizlendi.";
+    const t = setTimeout(() => {
+      setDuyurulanAralik(aralikAnahtar);
+      setAralikDuyuru(metin);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [aralikAnahtar, aralik, hazirSecili, list.length, aralikYuzde, duyurulanAralik]);
   const ayarDugmesiSinifi = "rounded-full bg-wash px-3 py-1 text-[13px] font-semibold hover:bg-line disabled:opacity-50 touch-none select-none";
 
   return (
     <div className="flex min-h-full flex-col">
       <div className="sticky top-0 z-10 grid gap-2 border-b border-line bg-pane p-3">
         <input className="field" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Canlı ara" aria-label="Canlı ara" />
+        <span className="sr-only" role="status">{aralikDuyuru}</span>
         <div className="grid grid-cols-2 gap-2">
           <select className="field" value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Grup">
             <option value="">Tüm gruplar</option>
