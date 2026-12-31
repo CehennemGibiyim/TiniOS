@@ -326,9 +326,9 @@ export const SIRALAMA_SECENEKLERI: { deger: string; metin: string }[] = [
   { deger: "dinleme", metin: "En çok dinlediğim" },
 ];
 
-/** Harita noktasının etiketi (aria-label): "{ad} ({özet}) dosyasını aç", aralık dışındaysa belirtir. */
+/** Harita noktasının etiketi (aria-label): "{ad} ({özet}) seç", aralık dışındaysa belirtir. Noktaya tıklamak dosyayı açmaz; noktayı seçip vurgular. */
 export function noktaEtiketi(ad: string, ozet: string, disarida: boolean): string {
-  return `${ad} (${ozet})${disarida ? " — seçili aralığın dışında" : ""} dosyasını aç`;
+  return `${ad} (${ozet})${disarida ? " — seçili aralığın dışında" : ""} seç`;
 }
 
 /** Harita noktasının ipucu (title): günün canlısı öneki ve aralık dışı notuyla. */

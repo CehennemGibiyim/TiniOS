@@ -326,8 +326,8 @@ describe("arama/grup/sıralama sabitleri", () => {
 
 describe("nokta düğme metinleri", () => {
   it("etiketi ve başlığı ad, özet ve aralık dışı durumuna göre kurar", () => {
-    expect(noktaEtiketi("Grus grus", "921,6 Hz", false)).toBe("Grus grus (921,6 Hz) dosyasını aç");
-    expect(noktaEtiketi("Grus grus", "921,6 Hz", true)).toBe("Grus grus (921,6 Hz) — seçili aralığın dışında dosyasını aç");
+    expect(noktaEtiketi("Grus grus", "921,6 Hz", false)).toBe("Grus grus (921,6 Hz) seç");
+    expect(noktaEtiketi("Grus grus", "921,6 Hz", true)).toBe("Grus grus (921,6 Hz) — seçili aralığın dışında seç");
     expect(noktaBasligi("Grus grus", "921,6 Hz", false, false)).toBe("Grus grus — 921,6 Hz");
     expect(noktaBasligi("Grus grus", "921,6 Hz", true, true)).toBe("Bugünün canlısı: Grus grus — 921,6 Hz · seçili aralığın dışında");
   });
