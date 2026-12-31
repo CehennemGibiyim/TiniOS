@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { safeNext, yolda,
   bugunTarih,
-  DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY,
+  CIKIS_YAP_METNI, DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, OTURUM_IPTAL_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_UYUSMUYOR_METNI,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -39,5 +39,16 @@ describe("harita sürükleme ipucu anahtarı", () => {
     expect(HARITA_SURUKLE_IPUCU_KEY).toBe("tinios-harita-surukle-ipucu");
     expect(HARITA_IPUCU_SIFIRLA_EVENT).toBe("tinios-harita-ipucu-sifirla");
     expect(DOKUM_ACIK_KEY).toBe("tinios-dokum-acik");
+  });
+});
+
+describe("şifre/oturum sabit metinleri", () => {
+  it("iletiler ve düğme metinleri sabittir", () => {
+    expect(SIFRE_UYUSMUYOR_METNI).toBe("Yeni şifreler birbiriyle uyuşmuyor.");
+    expect(SIFRE_DEGISTI_YEREL_METNI).toBe("Şifreniz değiştirildi. Yeni şifreniz yalnızca bu tarayıcıda özetli saklanır.");
+    expect(SIFRE_DEGISTI_OTURUM_METNI).toBe("Şifreniz değiştirildi. Başka cihazlardaki oturumlar kapatıldı.");
+    expect(SIFRE_BILGI_METNI).toBe("Şifre yalnızca bu tarayıcıda özetli saklanır. Çıkış yapsanız da kaydınız (adınız ve verileriniz) burada kalır: aynı e-posta ve şifreyle yeniden girersiniz.");
+    expect(OTURUM_IPTAL_METNI).toBe("İptal et");
+    expect(CIKIS_YAP_METNI).toBe("Çıkış yap");
   });
 });

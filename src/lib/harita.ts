@@ -389,3 +389,6 @@ export const CANLI_EKLE_METNI = "Bu canlıyı siz ekleyin";
 export function sinirMetni(kenar: "lo" | "hi"): string {
   return kenar === "lo" ? "Alt Hz" : "Üst Hz";
 }
+
+/** Çip değişim duyurusunun kısa gecikmesi; basılı tutma sırasında canlı bölgeyi boğmaz. */
+export const ARALIK_DUYURU_GECIKMESI_MS = 350;
