@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { setVolume, stop, useAudio } from "@/lib/audio";
 import { komutAyrıştır } from "@/lib/komut";
 import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, haftaninEnCokIzleneni, sonDinlemeSluglari } from "@/lib/olay";
-import { CIKIS_YAP_METNI, GIRIS_YAP_KAYIT_METNI, yolda } from "@/lib/mode";
+import { CIKIS_YAP_METNI, GIRIS_YAP_KAYIT_METNI, HESAP_AYARLARI_METNI, yolda } from "@/lib/mode";
 import { fmt } from "@/lib/freq";
 import { Icon } from "../bits";
 import { AppIcon, APPS, PINNED } from "./apps";
@@ -92,7 +92,7 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
               ) : (
                 <div className="grid gap-2">
                   <button type="button" className="w-full rounded-lg bg-white/10 px-3 py-2 text-[14px] font-semibold text-white hover:bg-white/15" role="menuitem" onClick={() => { setHesapAc(false); os.open("ayarlar"); }}>
-                    Hesap ayarları
+                    {HESAP_AYARLARI_METNI}
                   </button>
                   <button type="button" className="btn w-full justify-center" role="menuitem" onClick={() => void os.logout()}>
                     {CIKIS_YAP_METNI}

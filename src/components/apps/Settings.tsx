@@ -2,7 +2,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
-import { CIKIS_YAP_METNI, DOKUM_ACIK_KEY, EKRAN_KORUYUCU_METNI, GIRIS_YAP_KAYIT_METNI, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, MEVCUT_SIFRE_METNI, OTURUM_IPTAL_METNI, PENCERELERI_SIFIRLA_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_DEGISTIR_ETIKETI, SIFRE_DEGISTIR_METNI, SIFRE_DEGISTIRILIYOR_METNI, SIFRE_KAYDEDILIYOR_METNI, SIFRE_UYUSMUYOR_METNI, SURUKLEME_IPUCU_SIFIRLA_METNI, SURUKLEME_IPUCU_SIFIRLA_SAY_METNI, YENIDEN_BASLAT_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
+import { ACIK_OTURUMLAR_METNI, AYAR_BASLIK_ARSIV, AYAR_BASLIK_DUVAR, AYAR_BASLIK_HATIRLATMA, AYAR_BASLIK_HESAP, AYAR_BASLIK_SES_GORUNUM, AYAR_BASLIK_TEMA, AYAR_BASLIK_VERI_KAYNAKLARI, AYAR_BASLIK_VERI_YEDEGI, CIKIS_YAP_METNI, DOKUM_ACIK_KEY, EKRAN_KORUYUCU_METNI, GIRIS_YAP_KAYIT_METNI, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, MEVCUT_SIFRE_METNI, OTURUM_IPTAL_METNI, OTURUMLAR_YUKLENIYOR_METNI, PENCERELERI_SIFIRLA_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_DEGISTIR_ETIKETI, SIFRE_DEGISTIR_METNI, SIFRE_DEGISTIRILIYOR_METNI, SIFRE_KAYDEDILIYOR_METNI, SIFRE_UYUSMUYOR_METNI, SURUKLEME_IPUCU_SIFIRLA_METNI, SURUKLEME_IPUCU_SIFIRLA_SAY_METNI, YENIDEN_BASLAT_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
 import { ICERIGI_GOSTER_METNI, KAPSAM_ANLADIM_METNI, VAZGEC_METNI, YEDEK_BILGI_ID, YEDEK_DOKUM_UYARI_ID, YEDEK_DOSYASI_SEC_ETIKETI, YEDEK_HATA_ID, YEDEK_KAPSAM_UYARI_ID, YEDEK_OKUNAMADI_METNI, YEDEK_YUKLENDI_METNI, YEDEGI_INDIR_METNI, YEDEKTEN_YUKLE_METNI, YUKLEME_ONIZLEME_BASLIGI, ayarDokumBasligi, ayarSatirMetinleri, dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekOzetiSatiri, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
@@ -249,9 +249,9 @@ function HesapGuvenligi() {
         <div><button type="submit" disabled={busy} className="btn">{busy ? SIFRE_KAYDEDILIYOR_METNI : SIFRE_DEGISTIR_METNI}</button></div>
       </form>
       <div>
-        <h3 className="text-[15px] font-bold">Açık oturumlar</h3>
+        <h3 className="text-[15px] font-bold">{ACIK_OTURUMLAR_METNI}</h3>
         {oturumlar === null && !hata ? (
-          <p className="mt-1 text-[13px] text-soft">Oturumlar yükleniyor…</p>
+          <p className="mt-1 text-[13px] text-soft">{OTURUMLAR_YUKLENIYOR_METNI}</p>
         ) : (
           <ul className="mt-2 divide-y divide-line border-y border-line">
             {(oturumlar ?? []).map((o) => (
@@ -298,7 +298,7 @@ export function Settings() {
   return (
     <div className="grid content-start gap-7 p-4 @md:p-6">
       <section aria-label="Hesap">
-        <h2 className="text-[17px] font-bold">Hesap</h2>
+        <h2 className="text-[17px] font-bold">{AYAR_BASLIK_HESAP}</h2>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[17px] font-bold text-white" aria-hidden="true">
             {os.account.name.charAt(0).toLocaleUpperCase("tr")}
@@ -324,7 +324,7 @@ export function Settings() {
       </section>
       {STATIK && (
         <section aria-label="Veri yedeği">
-          <h2 className="text-[17px] font-bold">Veri yedeği</h2>
+          <h2 className="text-[17px] font-bold">{AYAR_BASLIK_VERI_YEDEGI}</h2>
           <p className="mt-1 max-w-[68ch] text-[14px] text-soft">
             Notlarınız, favorileriniz, ölçümleriniz, Atlas kayıtlarınız ve ayarlarınız (tema, duvar kâğıdı, hazır bant tercihi gibi) yalnızca bu tarayıcıda saklanır. Yedeği indirip saklayın; başka tarayıcıya ya da cihaza yükleyerek taşıyabilirsiniz. Şifreniz ve hesap bilgileriniz yedeğe girmez.
           </p>
@@ -333,7 +333,7 @@ export function Settings() {
         </section>
       )}
       <section>
-        <h2 className="text-[17px] font-bold">Tema</h2>
+        <h2 className="text-[17px] font-bold">{AYAR_BASLIK_TEMA}</h2>
         <p className="mt-1 text-[13px] text-soft">Pencere ve panellerin aydınlığı. Masaüstü kabuğu her temada koyu kalır; Belgesel ve Radyo kendi koyu tasarımlarını korur.</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {([["acik", "Açık", "#fafcf9", "#10231a"], ["koyu", "Koyu", "#141f19", "#e7f0e9"]] as const).map(([id, label, zbg, zm]) => (
@@ -349,7 +349,7 @@ export function Settings() {
         </div>
       </section>
       <section>
-        <h2 className="text-[17px] font-bold">Hatırlatma</h2>
+        <h2 className="text-[17px] font-bold">{AYAR_BASLIK_HATIRLATMA}</h2>
         <p className="mt-1 max-w-[62ch] text-[13px] text-soft">Açarsanız, her gün bir kez günün canlısı için bildirim alırsınız. Bildirim yalnızca TınıOS açıkken gelir; dokununca canlı dosyası açılır ve sesi çalar.</p>
         <button type="button" aria-pressed={os.settings.hatirlatma} onClick={() => void hatirlatmaDegistir()} className={`mt-2 rounded-full px-4 py-1.5 text-[13px] font-semibold ${os.settings.hatirlatma ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>
           {os.settings.hatirlatma ? "Hatırlatma açık — kapatmak için dokunun" : "Her gün hatırlat"}
@@ -358,7 +358,7 @@ export function Settings() {
         {typeof Notification !== "undefined" && Notification.permission === "denied" && <p className="mt-1 text-[12px] text-soft">Bildirim izni tarayıcıda reddedilmiş; hatırlatma için adres çubuğundaki kilit simgesinden izin vermeniz gerekir.</p>}
       </section>
       <section>
-        <h2 className="text-[17px] font-bold">Duvar kağıdı</h2>
+        <h2 className="text-[17px] font-bold">{AYAR_BASLIK_DUVAR}</h2>
         <div className="mt-2 grid grid-cols-2 gap-2 @md:grid-cols-4">
           {ozelDuvarOku() && (
             <button key="ozel" type="button" aria-pressed={os.settings.wallpaper === "ozel"} onClick={() => os.setSettings({ wallpaper: "ozel" })} className={`overflow-hidden rounded-lg text-left ring-offset-2 ${os.settings.wallpaper === "ozel" ? "ring-2 ring-needle" : "ring-1 ring-line"}`}>
@@ -376,12 +376,12 @@ export function Settings() {
         </div>
       </section>
       <section className="grid gap-3">
-        <h2 className="text-[17px] font-bold">Arşiv</h2>
+        <h2 className="text-[17px] font-bold">{AYAR_BASLIK_ARSIV}</h2>
         {toggle("Hazırda bandı da seç", "Arşiv'de hazır aralık (İnsan kulağı vb.) seçince uyumlu bant süzgecini de uygular. Tercih bu cihazda saklanır; paylaşılan bağlantıdaki değer oturumluk olarak önceliklidir.", os.settings.hazirBant, (hazirBant) => os.setSettings({ hazirBant }))}
         <button type="button" className="btn btn-line justify-self-start" onClick={() => { try { localStorage.removeItem(HARITA_SURUKLE_IPUCU_KEY); } catch {} os.open("arsiv"); const yayinla = () => window.dispatchEvent(new Event(HARITA_IPUCU_SIFIRLA_EVENT)); yayinla(); setTimeout(yayinla, 250); os.say(SURUKLEME_IPUCU_SIFIRLA_SAY_METNI); }}>{SURUKLEME_IPUCU_SIFIRLA_METNI}</button>
       </section>
       <section className="grid gap-3">
-        <h2 className="text-[17px] font-bold">Ses ve görünüm</h2>
+        <h2 className="text-[17px] font-bold">{AYAR_BASLIK_SES_GORUNUM}</h2>
         <label className="flex items-center gap-3"><Icon name="vol" /><span className="w-24 font-semibold">Ses düzeyi</span><input type="range" min={0} max={1} step={0.01} value={au.volume} onChange={(e) => setVolume(+e.target.value)} className="min-w-0 flex-1" /></label>
         {toggle("Açılış ekranı", "Her yeni oturumda TınıOS başlangıç ekranı gösterilir.", os.settings.boot, (boot) => os.setSettings({ boot }))}
         {toggle("Hareketi azalt", "Portre titreşimi ve pencere animasyonları durur.", os.settings.calm, (calm) => os.setSettings({ calm }))}
@@ -394,7 +394,7 @@ export function Settings() {
         <button type="button" className="btn btn-line" onClick={os.reboot}><Icon name="power" size={16} />{YENIDEN_BASLAT_METNI}</button>
       </section>
       <section className="text-[13px] text-soft">
-        <h2 className="text-[17px] font-bold text-ink">Veri kaynakları</h2>
+        <h2 className="text-[17px] font-bold text-ink">{AYAR_BASLIK_VERI_KAYNAKLARI}</h2>
         <p className="mt-1">Tür adları ve sınıflandırma: GBIF ve iNaturalist. Fotoğraf, video ve ses kayıtları: iNaturalist gönüllüleri, Wikimedia Commons, Wikipedia ve Pexels; lisansı her öğenin yanında yazar. Makaleler: Europe PMC. Türkçe ad eşleştirme: Wikidata. Duvar kağıtları ile Vibrio ve Supersonus temsili görselleri yapay zekâ ile üretildi. Türkçe seslendirme tarayıcının Web Speech API motorunu kullanır.</p>
       </section>
     </div>
