@@ -316,3 +316,24 @@ export function ayarSatirMetinleri(ayarAlanlari: string[], ayarDegerleri: Record
 export function ayarDokumBasligi(alanSayisi: number): string {
   return `Ayar alanları (${alanSayisi})`;
 }
+
+/** Yedek araç düğme ve etiket metinleri (tek kaynaktan). */
+export const ICERIGI_GOSTER_METNI = "İçeriği göster";
+export const YEDEGI_INDIR_METNI = "Yedeği indir";
+export const YEDEKTEN_YUKLE_METNI = "Yedekten yükle";
+export const YEDEK_DOSYASI_SEC_ETIKETI = "Yedek dosyası seç";
+export const VAZGEC_METNI = "Vazgeç";
+export const YEDEK_YUKLENDI_METNI = "Yedek yüklendi; sayfa yenileniyor…";
+export const YUKLEME_ONIZLEME_BASLIGI = "Yükleme önizlemesi:";
+export const KAPSAM_ANLADIM_METNI = "Farklı kapsama ait olduğunu anladım";
+
+/** Yedek araçlarındaki ileti ve uyarı kimlikleri; aria-describedby bağları bu tek kaynaktan beslenir. */
+export const YEDEK_HATA_ID = "yedek-hata";
+export const YEDEK_BILGI_ID = "yedek-bilgi";
+export const YEDEK_DOKUM_UYARI_ID = "yedek-dokum-uyarisi";
+export const YEDEK_KAPSAM_UYARI_ID = "yedek-kapsam-uyarisi";
+
+/** "İçeriği göster" sonrası özet satırı: önek + özet metni. */
+export function yedekOzetiSatiri(ozet: YedekOzeti): string {
+  return `Yedek özeti: ${yedekOzetMetni(ozet)}`;
+}
