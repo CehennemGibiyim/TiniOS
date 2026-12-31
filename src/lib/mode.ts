@@ -321,3 +321,42 @@ export const EKRAN_KORUYUCU_METNI = "Ekran koruyucu";
 export const YENIDEN_BASLAT_METNI = "Yeniden başlat";
 export const SURUKLEME_IPUCU_SIFIRLA_METNI = "Sürükleme ipucunu sıfırla";
 export const SURUKLEME_IPUCU_SIFIRLA_SAY_METNI = "Sürükleme ipucu yeniden gösterilecek.";
+
+/** Giriş formu metinleri (tek kaynaktan). */
+export const GIRIS_BASLIK_METNI = "Canlıların frekans işletim sistemine giriş";
+export const SIFRE_SIFIRLAMA_BASLIK_METNI = "Şifrenizi sıfırlama bağlantısı gönderelim";
+export const YENI_SIFRE_BASLIK_METNI = "Yeni şifrenizi belirleyin";
+export const GIRIS_GRUP_ETIKETI = "Giriş ya da kayıt";
+export const KAYIT_OL_METNI = "Kayıt ol";
+export const GIRIS_BEKLE_METNI = "Bekleyin…";
+export const HESABIMI_OLUSTUR_METNI = "Hesabımı oluştur";
+export const SIFIRLAMA_GONDER_METNI = "Sıfırlama bağlantısı gönder";
+export const SIFREMI_SIFIRLA_METNI = "Şifremi sıfırla";
+export const GIRISE_DON_METNI = "Giriş ekranına dön";
+export const SIFRE_METNI = "Şifre";
+export const SIFRENIZ_IPUCU_METNI = "Şifreniz";
+export const SIFRE_IPUCU_METNI = "En az 8 karakter";
+export const SIFRE_TEKRAR_IPUCU_METNI = "Şifrenizi yineleyin";
+export const KAYIT_IPUCU_METNI = "En az 8 karakter; uzun ve akılda kalıcı bir tümce önerilir.";
+export const GIZLE_METNI = "Gizle";
+export const GOSTER_METNI = "Göster";
+export const SIFRE_SIFIRLANAMADI_METNI = "Şifre sıfırlanamadı.";
+export const SIFRE_SIFIRLANDI_METNI = "Şifreniz sıfırlandı. Yeni şifrenizle giriş yapın.";
+export const GIRIS_ISTEK_ALINAMADI_METNI = "İstek alınamadı.";
+export const SIFIRLAMA_EPOSTA_METNI = "E-posta sistemde kayıtlıysa başında şifre sıfırlama bağlantısı olan bir e-posta gönderildi. Bağlantı 1 saat geçerlidir.";
+export const GIRIS_YAPILAMADI_METNI = "Giriş yapılamadı. Yeniden deneyin.";
+export const SUNUCU_ULASILAMADI_METNI = "Sunucuya ulaşılamadı. Bağlantınızı denetleyip yeniden deneyin.";
+export const MISAFIR_GIRIS_ACILAMADI_METNI = "Misafir girişi açılamadı. Yeniden deneyin.";
+export const HESAP_AYARLARI_METNI = "Hesap ayarları";
+
+/** Ayarlar bölüm başlıkları (tek kaynaktan). */
+export const AYAR_BASLIK_HESAP = "Hesap";
+export const AYAR_BASLIK_VERI_YEDEGI = "Veri yedeği";
+export const AYAR_BASLIK_TEMA = "Tema";
+export const AYAR_BASLIK_HATIRLATMA = "Hatırlatma";
+export const AYAR_BASLIK_DUVAR = "Duvar kağıdı";
+export const AYAR_BASLIK_ARSIV = "Arşiv";
+export const AYAR_BASLIK_SES_GORUNUM = "Ses ve görünüm";
+export const AYAR_BASLIK_VERI_KAYNAKLARI = "Veri kaynakları";
+export const ACIK_OTURUMLAR_METNI = "Açık oturumlar";
+export const OTURUMLAR_YUKLENIYOR_METNI = "Oturumlar yükleniyor…";

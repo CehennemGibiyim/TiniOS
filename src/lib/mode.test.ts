@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { safeNext, yolda,
   bugunTarih,
   CIKIS_YAP_METNI, DOKUM_ACIK_KEY, EKRAN_KORUYUCU_METNI, GIRIS_YAP_KAYIT_METNI, GIRIS_YAP_METNI, MEVCUT_SIFRE_METNI, PENCERELERI_SIFIRLA_METNI, SIFRE_DEGISTIR_ETIKETI, SIFRE_DEGISTIR_METNI, SIFRE_DEGISTIRILIYOR_METNI, SIFRE_KAYDEDILIYOR_METNI, SURUKLEME_IPUCU_SIFIRLA_METNI, SURUKLEME_IPUCU_SIFIRLA_SAY_METNI, YENIDEN_BASLAT_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, OTURUM_IPTAL_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_UYUSMUYOR_METNI,
+AYAR_BASLIK_ARSIV, AYAR_BASLIK_DUVAR, AYAR_BASLIK_HATIRLATMA, AYAR_BASLIK_HESAP, AYAR_BASLIK_SES_GORUNUM, AYAR_BASLIK_TEMA, AYAR_BASLIK_VERI_KAYNAKLARI, AYAR_BASLIK_VERI_YEDEGI, ACIK_OTURUMLAR_METNI, GIRIS_BASLIK_METNI, GIRIS_BEKLE_METNI, GIRIS_GRUP_ETIKETI, GIRIS_ISTEK_ALINAMADI_METNI, GIRIS_YAPILAMADI_METNI, GIRISE_DON_METNI, GIZLE_METNI, GOSTER_METNI, HESABIMI_OLUSTUR_METNI, HESAP_AYARLARI_METNI, KAYIT_OL_METNI, KAYIT_IPUCU_METNI, MISAFIR_GIRIS_ACILAMADI_METNI, OTURUMLAR_YUKLENIYOR_METNI, SIFRE_METNI, SIFRE_IPUCU_METNI, SIFRE_SIFIRLANAMADI_METNI, SIFRE_SIFIRLANDI_METNI, SIFRE_SIFIRLAMA_BASLIK_METNI, SIFRE_TEKRAR_IPUCU_METNI, SIFREMI_SIFIRLA_METNI, SIFRENIZ_IPUCU_METNI, SIFIRLAMA_EPOSTA_METNI, SIFIRLAMA_GONDER_METNI, SUNUCU_ULASILAMADI_METNI, YENI_SIFRE_BASLIK_METNI,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -75,5 +76,56 @@ describe("giriş, şifre formu ve masaüstü sabit metinleri", () => {
     expect(YENIDEN_BASLAT_METNI).toBe("Yeniden başlat");
     expect(SURUKLEME_IPUCU_SIFIRLA_METNI).toBe("Sürükleme ipucunu sıfırla");
     expect(SURUKLEME_IPUCU_SIFIRLA_SAY_METNI).toBe("Sürükleme ipucu yeniden gösterilecek.");
+  });
+});
+
+describe("giriş formu sabit metinleri", () => {
+  it("başlık, sekme, grup ve gönder metinleri sabittir", () => {
+    expect(GIRIS_BASLIK_METNI).toBe("Canlıların frekans işletim sistemine giriş");
+    expect(SIFRE_SIFIRLAMA_BASLIK_METNI).toBe("Şifrenizi sıfırlama bağlantısı gönderelim");
+    expect(YENI_SIFRE_BASLIK_METNI).toBe("Yeni şifrenizi belirleyin");
+    expect(GIRIS_GRUP_ETIKETI).toBe("Giriş ya da kayıt");
+    expect(KAYIT_OL_METNI).toBe("Kayıt ol");
+    expect(GIRIS_BEKLE_METNI).toBe("Bekleyin…");
+    expect(HESABIMI_OLUSTUR_METNI).toBe("Hesabımı oluştur");
+    expect(SIFIRLAMA_GONDER_METNI).toBe("Sıfırlama bağlantısı gönder");
+    expect(SIFREMI_SIFIRLA_METNI).toBe("Şifremi sıfırla");
+    expect(GIRISE_DON_METNI).toBe("Giriş ekranına dön");
+  });
+
+  it("alan etiket ve ipuçları sabittir", () => {
+    expect(SIFRE_METNI).toBe("Şifre");
+    expect(SIFRENIZ_IPUCU_METNI).toBe("Şifreniz");
+    expect(SIFRE_IPUCU_METNI).toBe("En az 8 karakter");
+    expect(SIFRE_TEKRAR_IPUCU_METNI).toBe("Şifrenizi yineleyin");
+    expect(KAYIT_IPUCU_METNI).toBe("En az 8 karakter; uzun ve akılda kalıcı bir tümce önerilir.");
+    expect(GIZLE_METNI).toBe("Gizle");
+    expect(GOSTER_METNI).toBe("Göster");
+  });
+
+  it("ileti metinleri sabittir", () => {
+    expect(SIFRE_SIFIRLANAMADI_METNI).toBe("Şifre sıfırlanamadı.");
+    expect(SIFRE_SIFIRLANDI_METNI).toBe("Şifreniz sıfırlandı. Yeni şifrenizle giriş yapın.");
+    expect(GIRIS_ISTEK_ALINAMADI_METNI).toBe("İstek alınamadı.");
+    expect(SIFIRLAMA_EPOSTA_METNI).toBe("E-posta sistemde kayıtlıysa başında şifre sıfırlama bağlantısı olan bir e-posta gönderildi. Bağlantı 1 saat geçerlidir.");
+    expect(GIRIS_YAPILAMADI_METNI).toBe("Giriş yapılamadı. Yeniden deneyin.");
+    expect(SUNUCU_ULASILAMADI_METNI).toBe("Sunucuya ulaşılamadı. Bağlantınızı denetleyip yeniden deneyin.");
+    expect(MISAFIR_GIRIS_ACILAMADI_METNI).toBe("Misafir girişi açılamadı. Yeniden deneyin.");
+    expect(HESAP_AYARLARI_METNI).toBe("Hesap ayarları");
+  });
+});
+
+describe("ayar bölüm başlıkları", () => {
+  it("başlıklar sabittir", () => {
+    expect(AYAR_BASLIK_HESAP).toBe("Hesap");
+    expect(AYAR_BASLIK_VERI_YEDEGI).toBe("Veri yedeği");
+    expect(AYAR_BASLIK_TEMA).toBe("Tema");
+    expect(AYAR_BASLIK_HATIRLATMA).toBe("Hatırlatma");
+    expect(AYAR_BASLIK_DUVAR).toBe("Duvar kağıdı");
+    expect(AYAR_BASLIK_ARSIV).toBe("Arşiv");
+    expect(AYAR_BASLIK_SES_GORUNUM).toBe("Ses ve görünüm");
+    expect(AYAR_BASLIK_VERI_KAYNAKLARI).toBe("Veri kaynakları");
+    expect(ACIK_OTURUMLAR_METNI).toBe("Açık oturumlar");
+    expect(OTURUMLAR_YUKLENIYOR_METNI).toBe("Oturumlar yükleniyor…");
   });
 });

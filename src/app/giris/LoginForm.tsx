@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { GIRIS_YAP_METNI, STATIK, yolda, yerelGiris, yerelHesapYaz, yerelKayitOl, yerelMisafirVerisiniTasi } from "@/lib/mode";
+import { GIRIS_BASLIK_METNI, GIRIS_BEKLE_METNI, GIRIS_GRUP_ETIKETI, GIRIS_ISTEK_ALINAMADI_METNI, GIRIS_YAPILAMADI_METNI, GIRIS_YAP_METNI, GIRISE_DON_METNI, GIZLE_METNI, GOSTER_METNI, HESABIMI_OLUSTUR_METNI, KAYIT_OL_METNI, KAYIT_IPUCU_METNI, MISAFIR_GIRIS_ACILAMADI_METNI, SIFRE_UYUSMUYOR_METNI, SIFRE_METNI, SIFREMI_SIFIRLA_METNI, SIFRENIZ_IPUCU_METNI, SIFRE_IPUCU_METNI, SIFRE_SIFIRLANAMADI_METNI, SIFRE_SIFIRLANDI_METNI, SIFRE_SIFIRLAMA_BASLIK_METNI, SIFRE_TEKRAR_IPUCU_METNI, SIFIRLAMA_EPOSTA_METNI, SIFIRLAMA_GONDER_METNI, SUNUCU_ULASILAMADI_METNI, STATIK, YENI_SIFRE_BASLIK_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, yolda, yerelGiris, yerelHesapYaz, yerelKayitOl, yerelMisafirVerisiniTasi } from "@/lib/mode";
 
 type Mode = "giris" | "kayit" | "unuttum" | "sifirla";
 
@@ -49,21 +49,21 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
     try {
       if (mode === "sifirla") {
         if (password !== confirm) {
-          setError("Yeni şifreler birbiriyle uyuşmuyor.");
+          setError(SIFRE_UYUSMUYOR_METNI);
           return;
         }
         const r = await postJson("/api/auth/sifre-sifirla", { token: resetToken, password });
-        if (!r.ok) return setError(r.error ?? "Şifre sıfırlanamadı.");
+        if (!r.ok) return setError(r.error ?? SIFRE_SIFIRLANAMADI_METNI);
         setPassword("");
         setConfirm("");
         modaGit("giris");
-        setNotice("Şifreniz sıfırlandı. Yeni şifrenizle giriş yapın.");
+        setNotice(SIFRE_SIFIRLANDI_METNI);
         return;
       }
       if (mode === "unuttum") {
         const r = await postJson("/api/auth/sifremi-unuttum", { email });
-        if (!r.ok) return setError(r.error ?? "İstek alınamadı.");
-        setNotice("E-posta sistemde kayıtlıysa başında şifre sıfırlama bağlantısı olan bir e-posta gönderildi. Bağlantı 1 saat geçerlidir.");
+        if (!r.ok) return setError(r.error ?? GIRIS_ISTEK_ALINAMADI_METNI);
+        setNotice(SIFIRLAMA_EPOSTA_METNI);
         return;
       }
       // GitHub Pages gibi sunucusuz sürümde hesap yalnızca bu tarayıcıda tutulur:
@@ -83,7 +83,7 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
       }
       const r = await postJson(mode === "kayit" ? "/api/auth/kayit" : "/api/auth/giris", { name, email, password, guestWorkspace: guestWorkspace() });
       if (!r.ok) {
-        setError(r.error ?? "Giriş yapılamadı. Yeniden deneyin.");
+        setError(r.error ?? GIRIS_YAPILAMADI_METNI);
         return;
       }
       // Misafir kimliği artık hesapla eşleşti; yeni misafir gerekirse yeniden üretilir.
@@ -92,7 +92,7 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
       } catch {}
       window.location.href = yolda(next);
     } catch {
-      setError("Sunucuya ulaşılamadı. Bağlantınızı denetleyip yeniden deneyin.");
+      setError(SUNUCU_ULASILAMADI_METNI);
     } finally {
       setBusy(false);
     }
@@ -110,7 +110,7 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
       }
       window.location.href = yolda(next);
     } catch {
-      setError("Misafir girişi açılamadı. Yeniden deneyin.");
+      setError(MISAFIR_GIRIS_ACILAMADI_METNI);
       setBusy(false);
     }
   };
@@ -133,7 +133,7 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
       <div className="relative">
         <input id={id} name={id} type={show ? "text" : "password"} autoComplete={auto} required minLength={mode === "unuttum" ? undefined : 8} maxLength={128} className="field pr-20" value={value} onChange={(e) => set(e.target.value)} placeholder={placeholder} />
         <button type="button" onClick={() => setShow((v) => !v)} aria-pressed={show} className="absolute inset-y-0 right-2 px-1 text-[12px] font-semibold text-soft hover:text-ink">
-          {show ? "Gizle" : "Göster"}
+          {show ? GIZLE_METNI : GOSTER_METNI}
         </button>
       </div>
     </div>
@@ -147,14 +147,14 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
         </svg>
         <p className="text-[34px] font-bold leading-none" style={{ fontStretch: "125%" }}>TınıOS</p>
         <p className="text-[13px] text-soft">
-          {mode === "unuttum" ? "Şifrenizi sıfırlama bağlantısı gönderelim" : mode === "sifirla" ? "Yeni şifrenizi belirleyin" : "Canlıların frekans işletim sistemine giriş"}
+          {mode === "unuttum" ? SIFRE_SIFIRLAMA_BASLIK_METNI : mode === "sifirla" ? YENI_SIFRE_BASLIK_METNI : GIRIS_BASLIK_METNI}
         </p>
       </div>
 
       {(mode === "giris" || mode === "kayit") && (
-        <div className="mt-6 flex gap-1 rounded-xl bg-wash p-1" role="group" aria-label="Giriş ya da kayıt">
+        <div className="mt-6 flex gap-1 rounded-xl bg-wash p-1" role="group" aria-label={GIRIS_GRUP_ETIKETI}>
           {tab("giris", GIRIS_YAP_METNI)}
-          {tab("kayit", "Kayıt ol")}
+          {tab("kayit", KAYIT_OL_METNI)}
         </div>
       )}
 
@@ -172,9 +172,9 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
           </div>
         )}
         {(mode === "giris" || mode === "kayit" || mode === "sifirla") &&
-          passwordField("sifre", mode === "sifirla" ? "Yeni şifre" : "Şifre", password, setPassword, mode === "giris" ? "current-password" : "new-password", mode === "giris" ? "Şifreniz" : "En az 8 karakter")}
-        {mode === "sifirla" && passwordField("sifre-tekrar", "Yeni şifre (tekrar)", confirm, setConfirm, "new-password", "Şifrenizi yineleyin")}
-        {mode === "kayit" && <p className="-mt-2 text-[12px] text-soft">En az 8 karakter; uzun ve akılda kalıcı bir tümce önerilir.</p>}
+          passwordField("sifre", mode === "sifirla" ? YENI_SIFRE_METNI : SIFRE_METNI, password, setPassword, mode === "giris" ? "current-password" : "new-password", mode === "giris" ? SIFRENIZ_IPUCU_METNI : SIFRE_IPUCU_METNI)}
+        {mode === "sifirla" && passwordField("sifre-tekrar", YENI_SIFRE_TEKRAR_METNI, confirm, setConfirm, "new-password", SIFRE_TEKRAR_IPUCU_METNI)}
+        {mode === "kayit" && <p className="-mt-2 text-[12px] text-soft">{KAYIT_IPUCU_METNI}</p>}
 
         {mode === "giris" && !STATIK && (
           <div className="text-right">
@@ -186,10 +186,10 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
         {notice && <p role="status" className="rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{notice}</p>}
 
         <button type="submit" disabled={busy} className="btn w-full py-3 text-[15px]">
-          {busy ? "Bekleyin…" : mode === "kayit" ? "Hesabımı oluştur" : mode === "unuttum" ? "Sıfırlama bağlantısı gönder" : mode === "sifirla" ? "Şifremi sıfırla" : GIRIS_YAP_METNI}
+          {busy ? GIRIS_BEKLE_METNI : mode === "kayit" ? HESABIMI_OLUSTUR_METNI : mode === "unuttum" ? SIFIRLAMA_GONDER_METNI : mode === "sifirla" ? SIFREMI_SIFIRLA_METNI : GIRIS_YAP_METNI}
         </button>
         {(mode === "unuttum" || mode === "sifirla") && (
-          <button type="button" className="link justify-self-center text-[13px] font-semibold" onClick={() => modaGit("giris")}>Giriş ekranına dön</button>
+          <button type="button" className="link justify-self-center text-[13px] font-semibold" onClick={() => modaGit("giris")}>{GIRISE_DON_METNI}</button>
         )}
       </form>
 
