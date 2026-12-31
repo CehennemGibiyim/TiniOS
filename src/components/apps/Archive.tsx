@@ -150,6 +150,8 @@ export function Archive() {
   const [haritaKaydir, setHaritaKaydir] = useState(0);
   const [islenenOdak, setIslenenOdak] = useState(0);
   const [vurgu, setVurgu] = useState<{ slug: string; n: number } | null>(null);
+  // Nokta tıklaması dosyayı açmaz: canlıyı seçer ve noktayı vurgular (dosya listedeki satırından açılır).
+  const noktayiSec = (o: Organism) => { os.show({ kind: "arsiv", slug: o.slug }, { stay: true }); setVurgu({ slug: o.slug, n: (vurgu?.n ?? 0) + 1 }); };
   const [satirVurgu, setSatirVurgu] = useState<{ slug: string; n: number } | null>(null);
   const [ozetRozet, setOzetRozet] = useState<{ aralik: [number, number]; sayi: number; yuzde: number } | null>(null);
   const [surukleIpucu, setSurukleIpucu] = useState(() => !haritaIpucuGorunduMu());
@@ -570,7 +572,7 @@ export function Archive() {
                 type="button"
                 title={noktaBasligi(o.name, short(o), o.slug === os.todaySlug, disarida)}
                 aria-label={noktaEtiketi(o.name, short(o), disarida)}
-                onClick={() => { if (surukleBittiRef.current) { surukleBittiRef.current = false; return; } onSelect(o); }}
+                onClick={() => { if (surukleBittiRef.current) { surukleBittiRef.current = false; return; } noktayiSec(o); }}
                 className={`absolute grid size-6 -translate-x-1/2 place-items-center ${disarida ? "opacity-25 saturate-0" : ""}`}
                 style={{ left: `${n.yuzde}%`, bottom: `${22 + (i % 3) * 24}px` }}
               >
