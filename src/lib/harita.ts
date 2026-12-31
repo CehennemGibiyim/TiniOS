@@ -384,3 +384,8 @@ export const SUZGEC_TEMIZLE_METNI = "Süzgeçleri temizle";
 
 /** Boş liste görünümündeki canlı ekleme düğmesinin metni. */
 export const CANLI_EKLE_METNI = "Bu canlıyı siz ekleyin";
+
+/** Hz sınır alanının görünen etiketi: "Alt Hz" / "Üst Hz" (girdi etiketi yardımcısının eşi). */
+export function sinirMetni(kenar: "lo" | "hi"): string {
+  return kenar === "lo" ? "Alt Hz" : "Üst Hz";
+}

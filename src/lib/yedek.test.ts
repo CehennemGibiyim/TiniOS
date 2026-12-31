@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { YEREL_VERI_BAZLARI, yerelHesapYaz } from "./mode";
-import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, ayarDokumBasligi, ayarSatirMetinleri, bolumEtiketi, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type Yedek, type YedekOzeti } from "./yedek";
+import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, ICERIGI_GOSTER_METNI, KAPSAM_ANLADIM_METNI, VAZGEC_METNI, YEDEK_BILGI_ID, YEDEK_DOKUM_UYARI_ID, YEDEK_DOSYASI_SEC_ETIKETI, YEDEK_HATA_ID, YEDEK_KAPSAM_UYARI_ID, YEDEK_YUKLENDI_METNI, YEDEGI_INDIR_METNI, YEDEKTEN_YUKLE_METNI, YUKLEME_ONIZLEME_BASLIGI, ayarDokumBasligi, ayarSatirMetinleri, bolumEtiketi, yedekOzetiSatiri, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type Yedek, type YedekOzeti } from "./yedek";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -331,5 +331,30 @@ describe("ayarDokumBasligi", () => {
   it("alan sayısıyla başlığı kurar", () => {
     expect(ayarDokumBasligi(0)).toBe("Ayar alanları (0)");
     expect(ayarDokumBasligi(3)).toBe("Ayar alanları (3)");
+  });
+});
+
+describe("yedek araç sabitleri", () => {
+  it("düğme ve etiket metinleri sabittir", () => {
+    expect(ICERIGI_GOSTER_METNI).toBe("İçeriği göster");
+    expect(YEDEGI_INDIR_METNI).toBe("Yedeği indir");
+    expect(YEDEKTEN_YUKLE_METNI).toBe("Yedekten yükle");
+    expect(YEDEK_DOSYASI_SEC_ETIKETI).toBe("Yedek dosyası seç");
+    expect(VAZGEC_METNI).toBe("Vazgeç");
+    expect(YEDEK_YUKLENDI_METNI).toBe("Yedek yüklendi; sayfa yenileniyor…");
+    expect(YUKLEME_ONIZLEME_BASLIGI).toBe("Yükleme önizlemesi:");
+    expect(KAPSAM_ANLADIM_METNI).toBe("Farklı kapsama ait olduğunu anladım");
+  });
+
+  it("ileti kimlikleri sabittir", () => {
+    expect(YEDEK_HATA_ID).toBe("yedek-hata");
+    expect(YEDEK_BILGI_ID).toBe("yedek-bilgi");
+    expect(YEDEK_DOKUM_UYARI_ID).toBe("yedek-dokum-uyarisi");
+    expect(YEDEK_KAPSAM_UYARI_ID).toBe("yedek-kapsam-uyarisi");
+  });
+
+  it("özet satırı önekiyle kurulur", () => {
+    const bos: YedekOzeti = { disariAktarildi: null, kapsam: null, bolumSayisi: 0, listeKayitSayisi: 0, bolumler: [], ayarVar: false, ayarAlanSayisi: 0, ayarAlanlari: [], ayarDegerleri: {}, hazirBant: null, sesliOnay: null, sesliKisa: null, dokumHatirla: null, dokumAcik: null, ekNesneler: [] };
+    expect(yedekOzetiSatiri(bos)).toBe("Yedek özeti: Yedekte aktarılacak veri görünmüyor.");
   });
 });
