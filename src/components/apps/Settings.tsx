@@ -2,7 +2,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
-import { CIKIS_YAP_METNI, DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, OTURUM_IPTAL_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_UYUSMUYOR_METNI, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
+import { CIKIS_YAP_METNI, DOKUM_ACIK_KEY, EKRAN_KORUYUCU_METNI, GIRIS_YAP_KAYIT_METNI, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, MEVCUT_SIFRE_METNI, OTURUM_IPTAL_METNI, PENCERELERI_SIFIRLA_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_DEGISTIR_ETIKETI, SIFRE_DEGISTIR_METNI, SIFRE_DEGISTIRILIYOR_METNI, SIFRE_KAYDEDILIYOR_METNI, SIFRE_UYUSMUYOR_METNI, SURUKLEME_IPUCU_SIFIRLA_METNI, SURUKLEME_IPUCU_SIFIRLA_SAY_METNI, YENIDEN_BASLAT_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
 import { ICERIGI_GOSTER_METNI, KAPSAM_ANLADIM_METNI, VAZGEC_METNI, YEDEK_BILGI_ID, YEDEK_DOKUM_UYARI_ID, YEDEK_DOSYASI_SEC_ETIKETI, YEDEK_HATA_ID, YEDEK_KAPSAM_UYARI_ID, YEDEK_OKUNAMADI_METNI, YEDEK_YUKLENDI_METNI, YEDEGI_INDIR_METNI, YEDEKTEN_YUKLE_METNI, YUKLEME_ONIZLEME_BASLIGI, ayarDokumBasligi, ayarSatirMetinleri, dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekOzetiSatiri, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
@@ -38,23 +38,23 @@ function YerelSifreDegistir() {
   };
 
   return (
-    <form onSubmit={degistir} className="mt-4 grid max-w-sm gap-2" aria-label="Şifre değiştir">
+    <form onSubmit={degistir} className="mt-4 grid max-w-sm gap-2" aria-label={SIFRE_DEGISTIR_ETIKETI}>
       <p className="text-[13px] text-soft">{SIFRE_BILGI_METNI}</p>
       <label className="block">
-        <span className="mb-1 block text-[13px] font-semibold">Mevcut şifre</span>
+        <span className="mb-1 block text-[13px] font-semibold">{MEVCUT_SIFRE_METNI}</span>
         <input type="password" required autoComplete="current-password" minLength={8} maxLength={128} className="field" value={mevcut} onChange={(e) => setMevcut(e.target.value)} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-[13px] font-semibold">Yeni şifre</span>
+        <span className="mb-1 block text-[13px] font-semibold">{YENI_SIFRE_METNI}</span>
         <input type="password" required autoComplete="new-password" minLength={8} maxLength={128} className="field" value={yeni} onChange={(e) => setYeni(e.target.value)} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-[13px] font-semibold">Yeni şifre (tekrar)</span>
+        <span className="mb-1 block text-[13px] font-semibold">{YENI_SIFRE_TEKRAR_METNI}</span>
         <input type="password" required autoComplete="new-password" minLength={8} maxLength={128} className="field" value={tekrar} onChange={(e) => setTekrar(e.target.value)} />
       </label>
       {hata && <p role="alert" className="rounded-lg bg-[#fbdcd3] px-3 py-2 text-[13px] text-[#8b2209]">{hata}</p>}
       {bilgi && <p role="status" className="rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{bilgi}</p>}
-      <button type="submit" className="btn justify-self-start" disabled={busy}>{busy ? "Değiştiriliyor…" : "Şifreyi değiştir"}</button>
+      <button type="submit" className="btn justify-self-start" disabled={busy}>{busy ? SIFRE_DEGISTIRILIYOR_METNI : SIFRE_DEGISTIR_METNI}</button>
     </form>
   );
 }
@@ -235,18 +235,18 @@ function HesapGuvenligi() {
   return (
     <div className="mt-5 grid gap-5 border-t border-line pt-4">
       <form onSubmit={degistir} className="grid gap-3">
-        <h3 className="text-[15px] font-bold">Şifreyi değiştir</h3>
+        <h3 className="text-[15px] font-bold">{SIFRE_DEGISTIR_METNI}</h3>
         <div className="grid gap-3 @md:grid-cols-2">
-          <label className="grid gap-1 text-[13px] font-semibold">Mevcut şifre
+          <label className="grid gap-1 text-[13px] font-semibold">{MEVCUT_SIFRE_METNI}
             <input name="mevcut" type="password" required autoComplete="current-password" maxLength={128} className="field" />
           </label>
-          <label className="grid gap-1 text-[13px] font-semibold">Yeni şifre
+          <label className="grid gap-1 text-[13px] font-semibold">{YENI_SIFRE_METNI}
             <input name="yeni" type="password" required minLength={8} maxLength={128} autoComplete="new-password" className="field" />
           </label>
         </div>
         {hata && <p role="alert" className="rounded-lg bg-[#fbdcd3] px-3 py-2 text-[13px] text-[#8b2209]">{hata}</p>}
         {bilgi && <p role="status" className="rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{bilgi}</p>}
-        <div><button type="submit" disabled={busy} className="btn">{busy ? "Kaydediliyor…" : "Şifreyi değiştir"}</button></div>
+        <div><button type="submit" disabled={busy} className="btn">{busy ? SIFRE_KAYDEDILIYOR_METNI : SIFRE_DEGISTIR_METNI}</button></div>
       </form>
       <div>
         <h3 className="text-[15px] font-bold">Açık oturumlar</h3>
@@ -311,7 +311,7 @@ export function Settings() {
           </span>
           {os.account.guest ? (
             <>
-              <a className="btn" href={yolda("/giris")}>Giriş yap / Kayıt ol</a>
+              <a className="btn" href={yolda("/giris")}>{GIRIS_YAP_KAYIT_METNI}</a>
               <button type="button" className="btn btn-line" onClick={() => void os.logout()}>{CIKIS_YAP_METNI}</button>
             </>
           ) : (
@@ -378,7 +378,7 @@ export function Settings() {
       <section className="grid gap-3">
         <h2 className="text-[17px] font-bold">Arşiv</h2>
         {toggle("Hazırda bandı da seç", "Arşiv'de hazır aralık (İnsan kulağı vb.) seçince uyumlu bant süzgecini de uygular. Tercih bu cihazda saklanır; paylaşılan bağlantıdaki değer oturumluk olarak önceliklidir.", os.settings.hazirBant, (hazirBant) => os.setSettings({ hazirBant }))}
-        <button type="button" className="btn btn-line justify-self-start" onClick={() => { try { localStorage.removeItem(HARITA_SURUKLE_IPUCU_KEY); } catch {} os.open("arsiv"); const yayinla = () => window.dispatchEvent(new Event(HARITA_IPUCU_SIFIRLA_EVENT)); yayinla(); setTimeout(yayinla, 250); os.say("Sürükleme ipucu yeniden gösterilecek."); }}>Sürükleme ipucunu sıfırla</button>
+        <button type="button" className="btn btn-line justify-self-start" onClick={() => { try { localStorage.removeItem(HARITA_SURUKLE_IPUCU_KEY); } catch {} os.open("arsiv"); const yayinla = () => window.dispatchEvent(new Event(HARITA_IPUCU_SIFIRLA_EVENT)); yayinla(); setTimeout(yayinla, 250); os.say(SURUKLEME_IPUCU_SIFIRLA_SAY_METNI); }}>{SURUKLEME_IPUCU_SIFIRLA_METNI}</button>
       </section>
       <section className="grid gap-3">
         <h2 className="text-[17px] font-bold">Ses ve görünüm</h2>
@@ -389,9 +389,9 @@ export function Settings() {
         {os.settings.rozetSesOnay && toggle("Kısa sesli onay", "Açıksa onaylar duruma özel metin yerine yalnızca “Tamam.” okunur.", os.settings.rozetSesKisa, (rozetSesKisa) => os.setSettings({ rozetSesKisa }))}
       </section>
       <section className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-line" onClick={os.resetWindows}>Pencereleri sıfırla</button>
-        <button type="button" className="btn btn-line" onClick={os.screensaver}><Icon name="screen" size={16} />Ekran koruyucu</button>
-        <button type="button" className="btn btn-line" onClick={os.reboot}><Icon name="power" size={16} />Yeniden başlat</button>
+        <button type="button" className="btn btn-line" onClick={os.resetWindows}>{PENCERELERI_SIFIRLA_METNI}</button>
+        <button type="button" className="btn btn-line" onClick={os.screensaver}><Icon name="screen" size={16} />{EKRAN_KORUYUCU_METNI}</button>
+        <button type="button" className="btn btn-line" onClick={os.reboot}><Icon name="power" size={16} />{YENIDEN_BASLAT_METNI}</button>
       </section>
       <section className="text-[13px] text-soft">
         <h2 className="text-[17px] font-bold text-ink">Veri kaynakları</h2>

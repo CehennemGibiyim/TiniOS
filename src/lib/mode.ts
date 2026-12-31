@@ -301,3 +301,23 @@ export const SIFRE_DEGISTI_OTURUM_METNI = "Şifreniz değiştirildi. Başka ciha
 export const SIFRE_BILGI_METNI = "Şifre yalnızca bu tarayıcıda özetli saklanır. Çıkış yapsanız da kaydınız (adınız ve verileriniz) burada kalır: aynı e-posta ve şifreyle yeniden girersiniz.";
 export const OTURUM_IPTAL_METNI = "İptal et";
 export const CIKIS_YAP_METNI = "Çıkış yap";
+
+/** Giriş metinleri: kısa ve kayıt seçenekli (tek kaynaktan). */
+export const GIRIS_YAP_METNI = "Giriş yap";
+export const GIRIS_YAP_KAYIT_METNI = "Giriş yap / Kayıt ol";
+
+/** Şifre formu etiket ve düğme metinleri (yerel ve sunuculu form aynı metinleri kullanır). */
+export const SIFRE_DEGISTIR_ETIKETI = "Şifre değiştir";
+export const MEVCUT_SIFRE_METNI = "Mevcut şifre";
+export const YENI_SIFRE_METNI = "Yeni şifre";
+export const YENI_SIFRE_TEKRAR_METNI = "Yeni şifre (tekrar)";
+export const SIFRE_DEGISTIR_METNI = "Şifreyi değiştir";
+export const SIFRE_DEGISTIRILIYOR_METNI = "Değiştiriliyor…";
+export const SIFRE_KAYDEDILIYOR_METNI = "Kaydediliyor…";
+
+/** Masaüstü düğme metinleri (tek kaynaktan). */
+export const PENCERELERI_SIFIRLA_METNI = "Pencereleri sıfırla";
+export const EKRAN_KORUYUCU_METNI = "Ekran koruyucu";
+export const YENIDEN_BASLAT_METNI = "Yeniden başlat";
+export const SURUKLEME_IPUCU_SIFIRLA_METNI = "Sürükleme ipucunu sıfırla";
+export const SURUKLEME_IPUCU_SIFIRLA_SAY_METNI = "Sürükleme ipucu yeniden gösterilecek.";
