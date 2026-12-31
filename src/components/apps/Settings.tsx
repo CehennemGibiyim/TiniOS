@@ -2,8 +2,8 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
-import { DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
-import { ICERIGI_GOSTER_METNI, KAPSAM_ANLADIM_METNI, VAZGEC_METNI, YEDEK_BILGI_ID, YEDEK_DOKUM_UYARI_ID, YEDEK_DOSYASI_SEC_ETIKETI, YEDEK_HATA_ID, YEDEK_KAPSAM_UYARI_ID, YEDEK_YUKLENDI_METNI, YEDEGI_INDIR_METNI, YEDEKTEN_YUKLE_METNI, YUKLEME_ONIZLEME_BASLIGI, ayarDokumBasligi, ayarSatirMetinleri, dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekOzetiSatiri, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
+import { CIKIS_YAP_METNI, DOKUM_ACIK_KEY, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, OTURUM_IPTAL_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_UYUSMUYOR_METNI, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
+import { ICERIGI_GOSTER_METNI, KAPSAM_ANLADIM_METNI, VAZGEC_METNI, YEDEK_BILGI_ID, YEDEK_DOKUM_UYARI_ID, YEDEK_DOSYASI_SEC_ETIKETI, YEDEK_HATA_ID, YEDEK_KAPSAM_UYARI_ID, YEDEK_OKUNAMADI_METNI, YEDEK_YUKLENDI_METNI, YEDEGI_INDIR_METNI, YEDEKTEN_YUKLE_METNI, YUKLEME_ONIZLEME_BASLIGI, ayarDokumBasligi, ayarSatirMetinleri, dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekOzetiSatiri, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 
 type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
@@ -24,7 +24,7 @@ function YerelSifreDegistir() {
     setHata(null);
     setBilgi(null);
     if (yeni !== tekrar) {
-      setHata("Yeni şifreler birbiriyle uyuşmuyor.");
+      setHata(SIFRE_UYUSMUYOR_METNI);
       setBusy(false);
       return;
     }
@@ -34,12 +34,12 @@ function YerelSifreDegistir() {
     setMevcut("");
     setYeni("");
     setTekrar("");
-    setBilgi("Şifreniz değiştirildi. Yeni şifreniz yalnızca bu tarayıcıda özetli saklanır.");
+    setBilgi(SIFRE_DEGISTI_YEREL_METNI);
   };
 
   return (
     <form onSubmit={degistir} className="mt-4 grid max-w-sm gap-2" aria-label="Şifre değiştir">
-      <p className="text-[13px] text-soft">Şifre yalnızca bu tarayıcıda özetli saklanır. Çıkış yapsanız da kaydınız (adınız ve verileriniz) burada kalır: aynı e-posta ve şifreyle yeniden girersiniz.</p>
+      <p className="text-[13px] text-soft">{SIFRE_BILGI_METNI}</p>
       <label className="block">
         <span className="mb-1 block text-[13px] font-semibold">Mevcut şifre</span>
         <input type="password" required autoComplete="current-password" minLength={8} maxLength={128} className="field" value={mevcut} onChange={(e) => setMevcut(e.target.value)} />
@@ -133,7 +133,7 @@ function YedekAraclari() {
     try {
       data = JSON.parse(await dosya.text()) as unknown;
     } catch {
-      setHata("Yedek dosyası okunamadı (geçerli bir JSON değil).");
+      setHata(YEDEK_OKUNAMADI_METNI);
       return;
     }
     const r = yedekOnizleme(data);
@@ -213,7 +213,7 @@ function HesapGuvenligi() {
     try {
       await os.api("/api/auth/sifre-degistir", { method: "POST", body: JSON.stringify({ currentPassword: fd.get("mevcut"), newPassword: fd.get("yeni") }) });
       (e.target as HTMLFormElement).reset();
-      setBilgi("Şifreniz değiştirildi. Başka cihazlardaki oturumlar kapatıldı.");
+      setBilgi(SIFRE_DEGISTI_OTURUM_METNI);
       void yukle();
     } catch (err) {
       setHata((err as Error).message);
@@ -260,7 +260,7 @@ function HesapGuvenligi() {
                   <span className="block truncate text-[13px] font-semibold">{o.userAgent || "Bilinmeyen cihaz"}{o.current ? " · Bu oturum" : ""}</span>
                   <span className="block text-[12px] text-soft">{new Date(o.createdAt).toLocaleString("tr-TR")} · bitiş {new Date(o.expiresAt).toLocaleDateString("tr-TR")}</span>
                 </span>
-                {!o.current && <button type="button" className="btn btn-line" onClick={() => void iptal(o.id)}>İptal et</button>}
+                {!o.current && <button type="button" className="btn btn-line" onClick={() => void iptal(o.id)}>{OTURUM_IPTAL_METNI}</button>}
               </li>
             ))}
           </ul>
@@ -312,10 +312,10 @@ export function Settings() {
           {os.account.guest ? (
             <>
               <a className="btn" href={yolda("/giris")}>Giriş yap / Kayıt ol</a>
-              <button type="button" className="btn btn-line" onClick={() => void os.logout()}>Çıkış yap</button>
+              <button type="button" className="btn btn-line" onClick={() => void os.logout()}>{CIKIS_YAP_METNI}</button>
             </>
           ) : (
-            <button type="button" className="btn btn-line" onClick={() => void os.logout()}>Çıkış yap</button>
+            <button type="button" className="btn btn-line" onClick={() => void os.logout()}>{CIKIS_YAP_METNI}</button>
           )}
         </div>
         {!os.account.guest && <p className="mt-2 text-[13px] text-soft">Notlarınız, favorileriniz ve ölçümleriniz hesabınızla birlikte saklanır; başka cihazdan da giriş yapabilirsiniz.</p>}

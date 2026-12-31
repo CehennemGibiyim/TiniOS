@@ -337,3 +337,6 @@ export const YEDEK_KAPSAM_UYARI_ID = "yedek-kapsam-uyarisi";
 export function yedekOzetiSatiri(ozet: YedekOzeti): string {
   return `Yedek özeti: ${yedekOzetMetni(ozet)}`;
 }
+
+/** Yedek dosyası çözümlenemezse gösterilecek ileti. */
+export const YEDEK_OKUNAMADI_METNI = "Yedek dosyası okunamadı (geçerli bir JSON değil).";

@@ -293,3 +293,11 @@ export function bugunTarih(d: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+/** Şifre ve oturum bölümünün sabit metinleri (tek kaynaktan). */
+export const SIFRE_UYUSMUYOR_METNI = "Yeni şifreler birbiriyle uyuşmuyor.";
+export const SIFRE_DEGISTI_YEREL_METNI = "Şifreniz değiştirildi. Yeni şifreniz yalnızca bu tarayıcıda özetli saklanır.";
+export const SIFRE_DEGISTI_OTURUM_METNI = "Şifreniz değiştirildi. Başka cihazlardaki oturumlar kapatıldı.";
+export const SIFRE_BILGI_METNI = "Şifre yalnızca bu tarayıcıda özetli saklanır. Çıkış yapsanız da kaydınız (adınız ve verileriniz) burada kalır: aynı e-posta ve şifreyle yeniden girersiniz.";
+export const OTURUM_IPTAL_METNI = "İptal et";
+export const CIKIS_YAP_METNI = "Çıkış yap";
