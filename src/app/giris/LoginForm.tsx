@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { STATIK, yolda, yerelGiris, yerelHesapYaz, yerelKayitOl, yerelMisafirVerisiniTasi } from "@/lib/mode";
+import { GIRIS_YAP_METNI, STATIK, yolda, yerelGiris, yerelHesapYaz, yerelKayitOl, yerelMisafirVerisiniTasi } from "@/lib/mode";
 
 type Mode = "giris" | "kayit" | "unuttum" | "sifirla";
 
@@ -153,7 +153,7 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
 
       {(mode === "giris" || mode === "kayit") && (
         <div className="mt-6 flex gap-1 rounded-xl bg-wash p-1" role="group" aria-label="Giriş ya da kayıt">
-          {tab("giris", "Giriş yap")}
+          {tab("giris", GIRIS_YAP_METNI)}
           {tab("kayit", "Kayıt ol")}
         </div>
       )}
@@ -186,7 +186,7 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
         {notice && <p role="status" className="rounded-lg bg-[#d5ecdf] px-3 py-2 text-[13px] text-[#0a4f35]">{notice}</p>}
 
         <button type="submit" disabled={busy} className="btn w-full py-3 text-[15px]">
-          {busy ? "Bekleyin…" : mode === "kayit" ? "Hesabımı oluştur" : mode === "unuttum" ? "Sıfırlama bağlantısı gönder" : mode === "sifirla" ? "Şifremi sıfırla" : "Giriş yap"}
+          {busy ? "Bekleyin…" : mode === "kayit" ? "Hesabımı oluştur" : mode === "unuttum" ? "Sıfırlama bağlantısı gönder" : mode === "sifirla" ? "Şifremi sıfırla" : GIRIS_YAP_METNI}
         </button>
         {(mode === "unuttum" || mode === "sifirla") && (
           <button type="button" className="link justify-self-center text-[13px] font-semibold" onClick={() => modaGit("giris")}>Giriş ekranına dön</button>
