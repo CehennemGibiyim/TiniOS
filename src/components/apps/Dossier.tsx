@@ -13,7 +13,7 @@ import { Icon, Loading, Seg } from "../bits";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { refOf, useOs } from "../os/context";
-import { yolda } from "@/lib/mode";
+import { BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI, FREKANS_ETIKETI, GOZLEM_KAYDINI_AC_ETIKETI, KAYITLAR_ETIKETI, SECILI_KAYDIN_ANALIZI_ETIKETI, SINIFLANDIRMA_ETIKETI, yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
 import { FavButton, Literature, Notes, RangeBar, YakinCanlilar } from "./parts";
 import { Members, membersOf } from "./Members";
@@ -130,7 +130,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
     <article className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-7 p-4 pb-8 @3xl:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] @3xl:p-6">
       <header className="flex items-start gap-3 @3xl:col-span-2">
         <div className="min-w-0 flex-1">
-          <nav aria-label="Sınıflandırma" className="mb-2 flex flex-wrap items-center gap-x-1 text-[12px] text-soft">
+          <nav aria-label={SINIFLANDIRMA_ETIKETI} className="mb-2 flex flex-wrap items-center gap-x-1 text-[12px] text-soft">
             {d.path.filter((p) => MAIN.includes(p.rank)).map((p) => (
               <span key={p.latin} className="flex items-center gap-1">
                 {p.id ? (
@@ -187,7 +187,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
           </figcaption>
         </figure>
 
-        <section aria-label="Kayıtlar">
+        <section aria-label={KAYITLAR_ETIKETI}>
           <h3 className="text-[19px] font-bold">Dünyadan kayıtlar {d.sounds.length > 0 && <span className="font-medium text-soft">({d.sounds.length})</span>}</h3>
           {notOwnVoice && d.sounds.length > 0 && <p className="mt-1 rounded-md bg-[#faeadb] px-3 py-2 text-[13px]">Bitki ve mantar gözlemlerine eklenen kayıtlar çoğunlukla ortam sesidir; canlının kendi sesi olduğu doğrulanmadı. Frekans kodu olarak sayılmıyor.</p>}
           {d.sounds.length ? (
@@ -204,7 +204,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
                       <span className="block truncate text-[12px] text-soft">{[s.date, s.place].filter(Boolean).join(" · ") || "Yer belirtilmemiş"}</span>
                       <span className="block truncate text-[11px] text-soft">{s.credit} · {s.license}</span>
                     </button>
-                    <a href={s.page} target="_blank" rel="noreferrer" aria-label="Gözlem kaydını aç" className="grid size-9 shrink-0 place-items-center rounded hover:bg-wash"><Icon name="link" size={15} /></a>
+                    <a href={s.page} target="_blank" rel="noreferrer" aria-label={GOZLEM_KAYDINI_AC_ETIKETI} className="grid size-9 shrink-0 place-items-center rounded hover:bg-wash"><Icon name="link" size={15} /></a>
                   </li>
                 );
               })}
@@ -216,7 +216,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
         </section>
 
         {picked && (
-          <section aria-label="Seçili kaydın analizi" className="grid grid-cols-[minmax(0,1fr)] gap-3">
+          <section aria-label={SECILI_KAYDIN_ANALIZI_ETIKETI} className="grid grid-cols-[minmax(0,1fr)] gap-3">
             <Spectrogram id={picked.url} load={() => loadUrl(proxied(picked.url))} color={measured ? ZONES[zoneOf(measured.peak)].color : "#10231a"} playing={au.key === playKey && !au.loading} />
             {result === undefined && <Loading text="Kayıt indiriliyor ve ölçülüyor…" />}
             {result === "hata" && <p className="text-[13px]">Bu kayıt bu tarayıcıda çözümlenemedi. Listeden başka bir kayıt seçin.</p>}
@@ -236,7 +236,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-8">
-        <section aria-label="Frekans">
+        <section aria-label={FREKANS_ETIKETI}>
           {curated ? (
             <Headline value={curated.peak} label="Arşivde işlenmiş değer" note={curated.basis} />
           ) : d.atlas ? (
@@ -264,7 +264,7 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
           )}
         </section>
 
-        {members.length > 0 && <Members title="Bu gruptan frekansı işlenenler" list={members} />}
+        {members.length > 0 && <Members title={BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI} list={members} />}
 
         {hz !== null && <YakinCanlilar peak={hz} haricSlug={curated?.slug} />}
 
