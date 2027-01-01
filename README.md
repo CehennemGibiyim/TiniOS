@@ -54,7 +54,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - **Archive.org** videolarında İngilizce altyazı Türkçeye çevrilip Türkçe seslendirilebilir.
 
 ### Bilgi
-- Her frekansın **kime, hangi canlıya faydası** olduğu ve **kanıt düzeyi** (kanıt yok → güçlü kanıt).
+- Her frekansın **kime, hangi canlıya faydası** olduğu ve **kanıt düzeyi** (kanıt yok → güçlü kanıt). Yöntem bilgisi sayfasının başlık ve açıklama metinleri tek kaynaktan beslenir.
 - Frekans Atlası, Yaşam Ağacı (dal yolu etiketi, dal üyeleri başlığı ve ara yer tutucusu tek kaynaktan beslenir), araştırma paneli (etki yolu, etki türü ve canlı ara etiketleri ile panel başlığı, filtre seçenekleri ve istatistik etiketleri tek kaynaktan beslenir), Europe PMC makale taraması, uçbirim komutları (komut etiketi tek kaynaktan beslenir); ekran koruyucudan çıkış etiketi de aynı kaynaktan gelir.
 
 ---
