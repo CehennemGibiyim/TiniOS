@@ -427,3 +427,10 @@ export const DIL_ETIKETI = "Dil";
 export const VIDEO_KAYNAGI_ETIKETI = "Video kaynağı";
 export const CANLI_SINIFLARI_ETIKETI = "Canlı sınıfları";
 export const SON_IZLEDIKLERIN_ETIKETI = "Son izlediklerin";
+
+export const PUAN_DURUMU_ETIKETI = "Puan durumu";
+export const ROZETLER_ETIKETI = "Rozetler";
+export const OYUN_KIPI_ETIKETI = "Oyun kipi";
+export const DUELLO_SECENEKLERI_ETIKETI = "Düello seçenekleri";
+export const SECENEKLER_ETIKETI = "Seçenekler";
+export const BOLGE_SECENEKLERI_ETIKETI = "Bölge seçenekleri";
