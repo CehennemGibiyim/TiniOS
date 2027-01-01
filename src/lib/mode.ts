@@ -434,3 +434,10 @@ export const OYUN_KIPI_ETIKETI = "Oyun kipi";
 export const DUELLO_SECENEKLERI_ETIKETI = "Düello seçenekleri";
 export const SECENEKLER_ETIKETI = "Seçenekler";
 export const BOLGE_SECENEKLERI_ETIKETI = "Bölge seçenekleri";
+
+export const SINIFLANDIRMA_ETIKETI = "Sınıflandırma";
+export const KAYITLAR_ETIKETI = "Kayıtlar";
+export const GOZLEM_KAYDINI_AC_ETIKETI = "Gözlem kaydını aç";
+export const SECILI_KAYDIN_ANALIZI_ETIKETI = "Seçili kaydın analizi";
+export const FREKANS_ETIKETI = "Frekans";
+export const BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI = "Bu gruptan frekansı işlenenler";
