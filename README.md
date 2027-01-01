@@ -10,7 +10,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 
 ### Frekans atlası
 - **56 canlı** için elle işlenmiş, kaynak bağlantıları verilmiş frekans dosyası: yarasa, yunus, fil, balina, arı, karınca, termit, bakteri, maya, bitki ve daha fazlası. Arşiv grupları: Memeli, **Evcil Hayvan**, Kuş, Böcek, **Eklembacaklı**, Amfibi, Sürüngen, **Balık**, Deniz canlısı, Bitki, Mantar, Mikroorganizma.
-- **454 tür** için gönüllü saha kayıtlarından sunucuda yapılan otomatik ölçüm (Frekans Atlası).
+- **454 tür** için gönüllü saha kayıtlarından sunucuda yapılan otomatik ölçüm (Frekans Atlası; işlenecek grup etiketi tek kaynaktan beslenir).
 - Ölçüm, kaydın her anında uğultudan ayrışan baskın sesi bulur; arka plandan ayrışmayan türler haritaya alınmaz.
 
 ### Ses
@@ -45,7 +45,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - **Frekans Avcısı rozetleri**: ilk isabet, seri ve ustalık rozetleri puanınızdan türetilir.
 - **Kurulabilir uygulama (PWA)**: tarayıcıda "uygulamayı yükle" ile telefona/masaüstüne kurulabilir; servis işçisi sayfa gezinmelerinde güncel sürümü, statik varlıklarda önbelleği sunar.
 - **QR ile paylaşma**: her canlı dosyasında kamera ile okutulabilen QR kod ve kopyalanabilir bağlantı (kod tarayıcıda üretilir, veri dışarı gitmez).
-- **Hayvan Dili** uygulaması (masaüstü simgesi): konuşmanızı seçtiğiniz hayvanın frekans aralığına perde taşıyarak dinletir; hayvanınızın sesini 5 saniye dinleyip mırlama/havlama/miyav/ötüş gibi kalıpları olasılıksal olarak yorumlar; dinle-tahmin et ve ses taklidi puanlamalı dil alıştırmaları sunar. Bunlar perde+ritim temelli eğitsel çıkarımlardır, gerçek çeviri değildir.
+- **Hayvan Dili** uygulaması (masaüstü simgesi): konuşmanızı seçtiğiniz hayvanın frekans aralığına perde taşıyarak dinletir; hayvanınızın sesini 5 saniye dinleyip mırlama/havlama/miyav/ötüş gibi kalıpları olasılıksal olarak yorumlar; dinle-tahmin et ve ses taklidi puanlamalı dil alıştırmaları sunar. Bunlar perde+ritim temelli eğitsel çıkarımlardır, gerçek çeviri değildir; hedef hayvan etiketi tek kaynaktan beslenir.
 
 ### Belgesel arşivi
 - **168 belgesel, 18 sınıf**: memeliler, kuşlar, böcekler, bitkiler, mantarlar, bakteriler, tek hücreliler ve daha fazlası.
@@ -55,7 +55,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 
 ### Bilgi
 - Her frekansın **kime, hangi canlıya faydası** olduğu ve **kanıt düzeyi** (kanıt yok → güçlü kanıt).
-- Frekans Atlası, Yaşam Ağacı, araştırma paneli (etki yolu, etki türü ve canlı ara etiketleri tek kaynaktan beslenir), Europe PMC makale taraması, uçbirim komutları.
+- Frekans Atlası, Yaşam Ağacı (dal yolu etiketi tek kaynaktan beslenir), araştırma paneli (etki yolu, etki türü ve canlı ara etiketleri tek kaynaktan beslenir), Europe PMC makale taraması, uçbirim komutları (komut etiketi tek kaynaktan beslenir); ekran koruyucudan çıkış etiketi de aynı kaynaktan gelir.
 
 ---
 

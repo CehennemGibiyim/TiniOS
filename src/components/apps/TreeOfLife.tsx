@@ -5,6 +5,7 @@ import type { Branch, TaxonLite } from "@/lib/types";
 import { count, fmt, RANKS, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Thumb } from "../bits";
 import { useOs } from "../os/context";
+import { DAL_YOLU_ETIKETI } from "@/lib/mode";
 import { Results } from "./search";
 import { Members, membersOf } from "./Members";
 import lineages from "@/data/lineage.json";
@@ -66,7 +67,7 @@ export function TreeOfLife() {
         <Results q={q} />
       ) : (
         <>
-          <nav aria-label="Dal yolu" className="flex flex-wrap items-center gap-1 text-[13px]">
+          <nav aria-label={DAL_YOLU_ETIKETI} className="flex flex-wrap items-center gap-1 text-[13px]">
             <button type="button" className={`rounded px-1.5 py-1 hover:bg-wash ${id === ROOT ? "font-bold" : ""}`} onClick={() => setId(ROOT)}>Tüm yaşam</button>
             {b && id !== ROOT &&
               [...b.path, b.node].filter((p, i, all) => p.id !== ROOT && (p.id === id || p.latin !== all[i + 1]?.latin)).map((p) => (
