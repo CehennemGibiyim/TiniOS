@@ -407,3 +407,13 @@ export function noktaSinifi(bugununCanlisi: boolean, secili: boolean): string {
 
 /** Özet rozetinin kendiliğinden kapanma süresi. */
 export const OZET_ROZET_SURESI_MS = 2200;
+
+/** Basılı tutmada adım çarpanını kurar: adımla büyür, en çok 4 katına çıkar. */
+export function ayarTekrarCarpani(adim: number): number {
+  return Math.min(4, 1 + adim * 0.5);
+}
+
+/** Basılı tutmada bir sonraki adımın gecikmesi: adımla kısalır, en az 45 ms bekler. */
+export function ayarTekrarGecikmesi(adim: number): number {
+  return Math.max(45, 150 * Math.pow(0.85, adim));
+}

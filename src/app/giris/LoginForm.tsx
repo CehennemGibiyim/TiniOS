@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { ADINIZ_IPUCU_METNI, ADINIZ_METNI, EPOSTA_ETIKETI, EPOSTA_IPUCU_METNI, MISAFIR_ADI, MISAFIR_GEZ_METNI, SIFREMI_UNUTTUM_METNI, YA_DA_METNI, GIRIS_BASLIK_METNI, GIRIS_BEKLE_METNI, GIRIS_GRUP_ETIKETI, GIRIS_ISTEK_ALINAMADI_METNI, GIRIS_YAPILAMADI_METNI, GIRIS_YAP_METNI, GIRISE_DON_METNI, GIZLE_METNI, GOSTER_METNI, HESABIMI_OLUSTUR_METNI, KAYIT_OL_METNI, KAYIT_IPUCU_METNI, MISAFIR_GIRIS_ACILAMADI_METNI, SIFRE_UYUSMUYOR_METNI, SIFRE_METNI, SIFREMI_SIFIRLA_METNI, SIFRENIZ_IPUCU_METNI, SIFRE_IPUCU_METNI, SIFRE_SIFIRLANAMADI_METNI, SIFRE_SIFIRLANDI_METNI, SIFRE_SIFIRLAMA_BASLIK_METNI, SIFRE_TEKRAR_IPUCU_METNI, SIFIRLAMA_EPOSTA_METNI, SIFIRLAMA_GONDER_METNI, SUNUCU_ULASILAMADI_METNI, STATIK, YENI_SIFRE_BASLIK_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, yolda, yerelGiris, yerelHesapYaz, yerelKayitOl, yerelMisafirVerisiniTasi } from "@/lib/mode";
+import { GIRIS_ALT_METNI, STATIK_NOT_METNI, ADINIZ_IPUCU_METNI, ADINIZ_METNI, EPOSTA_ETIKETI, EPOSTA_IPUCU_METNI, MISAFIR_ADI, MISAFIR_GEZ_METNI, SIFREMI_UNUTTUM_METNI, YA_DA_METNI, GIRIS_BASLIK_METNI, GIRIS_BEKLE_METNI, GIRIS_GRUP_ETIKETI, GIRIS_ISTEK_ALINAMADI_METNI, GIRIS_YAPILAMADI_METNI, GIRIS_YAP_METNI, GIRISE_DON_METNI, GIZLE_METNI, GOSTER_METNI, HESABIMI_OLUSTUR_METNI, KAYIT_OL_METNI, KAYIT_IPUCU_METNI, MISAFIR_GIRIS_ACILAMADI_METNI, SIFRE_UYUSMUYOR_METNI, SIFRE_METNI, SIFREMI_SIFIRLA_METNI, SIFRENIZ_IPUCU_METNI, SIFRE_IPUCU_METNI, SIFRE_SIFIRLANAMADI_METNI, SIFRE_SIFIRLANDI_METNI, SIFRE_SIFIRLAMA_BASLIK_METNI, SIFRE_TEKRAR_IPUCU_METNI, SIFIRLAMA_EPOSTA_METNI, SIFIRLAMA_GONDER_METNI, SUNUCU_ULASILAMADI_METNI, STATIK, YENI_SIFRE_BASLIK_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, yolda, yerelGiris, yerelHesapYaz, yerelKayitOl, yerelMisafirVerisiniTasi } from "@/lib/mode";
 
 type Mode = "giris" | "kayit" | "unuttum" | "sifirla";
 
@@ -203,14 +203,9 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
           </button>
         </>
       )}
-      <p className="mt-4 text-center text-[12px] leading-relaxed text-soft">
-        Hesabınızla notlarınız, favorileriniz ve ölçümleriniz kullandığınız cihaza bağlı kalmaz.
-        Misafir olarak biriktirdikleriniz, giriş yaptığınızda hesabınıza taşınır.
-      </p>
+      <p className="mt-4 text-center text-[12px] leading-relaxed text-soft">{GIRIS_ALT_METNI}</p>
       {STATIK && (
-        <p role="note" className="mt-3 rounded-lg bg-wash px-3 py-2 text-center text-[12px] leading-relaxed text-soft">
-          Bu, GitHub Pages statik sürümüdür: sunucu olmadığından hesap yalnızca bu tarayıcıda saklanır ve verileriniz cihazınızda kalır.
-        </p>
+        <p role="note" className="mt-3 rounded-lg bg-wash px-3 py-2 text-center text-[12px] leading-relaxed text-soft">{STATIK_NOT_METNI}</p>
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { F_MAX, F_MIN, ZONES, toPos } from "./freq";
-import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, BOS_FAVORI_METNI, BOS_LISTE_METNI, CANLI_EKLE_METNI, SUZGEC_TEMIZLE_METNI, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, ARALIK_DUYURU_GECIKMESI_MS, OZET_ROZET_SURESI_MS, CETVEL_ISARETLERI, bosListeMetni, dinlemeSayacMetni, satirAcEtiketi, hazirDugmeStili, sesEtiketi, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, noktaSecimDuyurusu, noktaSinifi, BANT_SECIM_ETIKETI, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, ayarDugmeMetni, bantIpucuMetni, canliHaritaEtiketi, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, sinirMetni, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
+import { HAZIR_ARALIKLAR, INSAN_KULAGI_ARALIGI, aralikAyristir, aralikAyni, aralikBasligi, aralikDaralt, aralikDegeri, aralikGenislet, aralikIci, aralikKenari, aralikMetni, aralikSagiDaralt, aralikSagiGenislet, aralikOrani, ayarDugmeEtiketi, aralikSayiMetni, aralikSayisi, aralikSecildiMetni, aralikTemizlendiMetni, aralikSoluDaralt, aralikSoluGenislet, bantAralikAdi, bantSayisi, BOS_FAVORI_METNI, BOS_LISTE_METNI, CANLI_EKLE_METNI, SUZGEC_TEMIZLE_METNI, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, ARALIK_DUYURU_GECIKMESI_MS, ayarTekrarCarpani, ayarTekrarGecikmesi, OZET_ROZET_SURESI_MS, CETVEL_ISARETLERI, bosListeMetni, dinlemeSayacMetni, satirAcEtiketi, hazirDugmeStili, sesEtiketi, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, noktaSecimDuyurusu, noktaSinifi, BANT_SECIM_ETIKETI, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITA_SURUKLE_IPUCU_METNI, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, ayarDugmeMetni, bantIpucuMetni, canliHaritaEtiketi, cipBasligi, cipEtiketi, cipMetni, hzIpucuMetni, sinirGirdiEtiketi, sinirMetni, haritaKonumlari, hazirAralik, hazirAralikAnahtari, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni } from "./harita";
 
 describe("haritaKonumlari", () => {
   it("uç değerler cetvelin uçlarına oturur, sıra korunur", () => {
@@ -397,5 +397,21 @@ describe("satır ve boş liste metinleri", () => {
     expect(bosListeMetni(false)).toBe("Bu ölçütlere uyan canlı yok.");
     expect(SUZGEC_TEMIZLE_METNI).toBe("Süzgeçleri temizle");
     expect(CANLI_EKLE_METNI).toBe("Bu canlıyı siz ekleyin");
+  });
+});
+
+describe("basılı tutma tekrarı", () => {
+  it("çarpan adımla büyür ve 4 katında sınırlanır", () => {
+    expect(ayarTekrarCarpani(0)).toBe(1);
+    expect(ayarTekrarCarpani(2)).toBe(2);
+    expect(ayarTekrarCarpani(6)).toBe(4);
+    expect(ayarTekrarCarpani(10)).toBe(4);
+  });
+
+  it("gecikme adımla kısalır ve 45 ms tabanına iner", () => {
+    expect(ayarTekrarGecikmesi(0)).toBe(150);
+    expect(ayarTekrarGecikmesi(1)).toBeCloseTo(127.5, 5);
+    expect(ayarTekrarGecikmesi(20)).toBe(45);
+    expect(ayarTekrarGecikmesi(100)).toBe(45);
   });
 });
