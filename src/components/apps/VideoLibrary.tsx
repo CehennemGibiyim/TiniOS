@@ -7,7 +7,7 @@ import type { DocTarget, LibraryVideo, Provider, SourceState, SpeciesVideos, Vid
 import { Icon } from "../bits";
 import { DubPlayer } from "./DubPlayer";
 import { useOs } from "../os/context";
-import { BELGESEL_ARA_ETIKETI, BELGESEL_ARA_YER_TUTUCU, CANLI_SINIFLARI_ETIKETI, DIL_ETIKETI, OYINATICI_ETIKETI, SON_IZLEDIKLERIN_ETIKETI, VIDEO_KAYNAGI_ETIKETI } from "@/lib/mode";
+import { BELGESEL_ARA_ETIKETI, BELGESEL_ARA_YER_TUTUCU, CANLI_SINIFLARI_ETIKETI, DIL_ETIKETI, OYINATICI_ETIKETI, SON_IZLEDIKLERIN_ETIKETI, VIDEO_BAGLANTISI_ETIKETI, VIDEO_BAGLANTISI_YER_TUTUCU, VIDEO_KAYNAGI_ETIKETI } from "@/lib/mode";
 import { norm } from "./search";
 
 const PROVIDERS: Record<Provider, string> = { youtube: "YouTube", dailymotion: "Dailymotion", archive: "Archive.org", vimeo: "Vimeo" };
@@ -403,7 +403,7 @@ function AddVideo({ classId, onAdded }: { classId: string; onAdded: (v: LibraryV
         }
       }}
     >
-      <label className="grid gap-1 text-[13px] font-semibold">Video bağlantısı<input className="field" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" /></label>
+      <label className="grid gap-1 text-[13px] font-semibold">{VIDEO_BAGLANTISI_ETIKETI}<input className="field" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder={VIDEO_BAGLANTISI_YER_TUTUCU} /></label>
       <label className="grid gap-1 text-[13px] font-semibold">Sınıfı
         <select className="field" required value={cls} onChange={(e) => setCls(e.target.value)}><option value="">Seçin</option>{DOC_CLASSES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
       </label>
