@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { getBuffer, playBuffer, stop } from "@/lib/audio";
 import { fmt } from "@/lib/freq";
+import { BOLGE_SECENEKLERI_ETIKETI, DUELLO_SECENEKLERI_ETIKETI, OYUN_KIPI_ETIKETI, PUAN_DURUMU_ETIKETI, ROZETLER_ETIKETI, SECENEKLER_ETIKETI } from "@/lib/mode";
 import { ZONES, type Zone } from "@/lib/freq";
 import {
   ROZETLER,
@@ -95,7 +96,7 @@ export function FrekansAvci() {
           <h2 className="text-[20px] font-bold leading-tight">Frekans Avcısı</h2>
           <p className="text-[13px] text-soft">Sesi dinleyin, canlıyı ya da bölgesini tahmin edin. Kulak + hafıza çalışır.</p>
         </div>
-        <dl className="flex gap-2 text-center text-[12px]" aria-label="Puan durumu">
+        <dl className="flex gap-2 text-center text-[12px]" aria-label={PUAN_DURUMU_ETIKETI}>
           {([["Doğru", puan.dogru], ["Yanlış", puan.yanlis], ["Seri", puan.seri], ["En iyi seri", puan.enIyi]] as const).map(([etiket, v]) => (
             <div key={etiket} className="rounded-lg bg-wash px-2.5 py-1.5">
               <dd className="text-[16px] font-bold leading-none tabular-nums">{v}</dd>
@@ -105,7 +106,7 @@ export function FrekansAvci() {
         </dl>
       </header>
 
-      <div className="flex flex-wrap items-center gap-1.5" aria-label="Rozetler">
+      <div className="flex flex-wrap items-center gap-1.5" aria-label={ROZETLER_ETIKETI}>
         <span className="mr-1 text-[12px] font-bold uppercase tracking-wide text-soft">Rozetler</span>
         {ROZETLER.map((r) => {
           const acik = acilanRozetler(puan).some((x) => x.id === r.id);
@@ -121,7 +122,7 @@ export function FrekansAvci() {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Oyun kipi">
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={OYUN_KIPI_ETIKETI}>
         {([["tani", "Sesi tanı"], ["bant", "Bölgeyi bil"], ["duello", "Düello"]] as const).map(([m, etiket]) => (
           <button
             key={m}
@@ -149,7 +150,7 @@ export function FrekansAvci() {
             <button type="button" className="btn btn-line" onClick={() => stop()}>Durdur</button>
             <p className="text-[13px] text-soft">İki sesi de dinleyin: hangisi daha pes?</p>
           </div>
-          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Düello seçenekleri">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label={DUELLO_SECENEKLERI_ETIKETI}>
             {([["A", duello.a], ["B", duello.b]] as const).map(([harf, o]) => (
               <button
                 key={harf}
@@ -177,7 +178,7 @@ export function FrekansAvci() {
           </div>
 
           {mod === "tani" ? (
-            <ul className="grid grid-cols-2 gap-2" aria-label="Seçenekler">
+            <ul className="grid grid-cols-2 gap-2" aria-label={SECENEKLER_ETIKETI}>
               {soru.siklar.map((o) => (
                 <li key={o.id}>
                   <button
@@ -196,7 +197,7 @@ export function FrekansAvci() {
               ))}
             </ul>
           ) : (
-            <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="Bölge seçenekleri">
+            <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label={BOLGE_SECENEKLERI_ETIKETI}>
               {BANTLAR.map((z) => (
                 <button
                   key={z}
