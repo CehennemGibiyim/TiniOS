@@ -36,7 +36,7 @@ export function yerelHesap(): YerelHesap | null {
       const v = JSON.parse(raw) as Partial<YerelHesap>;
       if (typeof v.name === "string" && v.name) return { name: v.name, email: typeof v.email === "string" ? v.email : "", guest: !!v.guest };
     }
-    if (localStorage.getItem(YEREL_MISAFIR_KEY) === "1") return { name: "Misafir", email: "", guest: true };
+    if (localStorage.getItem(YEREL_MISAFIR_KEY) === "1") return { name: MISAFIR_ADI, email: "", guest: true };
   } catch {}
   return null;
 }
@@ -372,3 +372,14 @@ export const TOGGLE_SESLI_ONAY_ETIKETI = "Geçici işaretlerde sesli onay";
 export const TOGGLE_SESLI_ONAY_ACIKLAMASI = "Sürükleme özeti, odak halkası veya satır vurgusu Esc ile (özet ayrıca × ile) kapatılınca kısa bir onay okunur. Kendiliğinden kapanışta ses çıkmaz; tercih bu cihazda saklanır.";
 export const TOGGLE_KISA_SESLI_ONAY_ETIKETI = "Kısa sesli onay";
 export const TOGGLE_KISA_SESLI_ONAY_ACIKLAMASI = "Açıksa onaylar duruma özel metin yerine yalnızca “Tamam.” okunur.";
+
+/** Giriş formu alan metinleri ve misafir adı (tek kaynaktan). */
+export const ADINIZ_METNI = "Adınız";
+export const ADINIZ_IPUCU_METNI = "ör. Elif Deniz";
+export const EPOSTA_ETIKETI = "E-posta";
+export const EPOSTA_IPUCU_METNI = "ornek@eposta.com";
+export const SIFREMI_UNUTTUM_METNI = "Şifremi unuttum";
+export const MISAFIR_GEZ_METNI = "Misafir olarak gez";
+export const YA_DA_METNI = "ya da";
+export const MISAFIR_ADI = "Misafir";
+export const HARITA_IPUCU_YAYIN_GECIKMESI_MS = 250;

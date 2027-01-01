@@ -404,3 +404,6 @@ export function noktaSinifi(bugununCanlisi: boolean, secili: boolean): string {
   if (secili) return "size-3.5 ring-needle";
   return "size-2.5 ring-white/70";
 }
+
+/** Özet rozetinin kendiliğinden kapanma süresi. */
+export const OZET_ROZET_SURESI_MS = 2200;
