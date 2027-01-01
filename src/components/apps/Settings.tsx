@@ -2,9 +2,10 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
-import { ACIK_OTURUMLAR_METNI, AYAR_BASLIK_ARSIV, AYAR_BASLIK_DUVAR, AYAR_BASLIK_HATIRLATMA, AYAR_BASLIK_HESAP, AYAR_BASLIK_SES_GORUNUM, AYAR_BASLIK_TEMA, AYAR_BASLIK_VERI_KAYNAKLARI, AYAR_BASLIK_VERI_YEDEGI, CIKIS_YAP_METNI, DOKUM_ACIK_KEY, EKRAN_KORUYUCU_METNI, GIRIS_YAP_KAYIT_METNI, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, MEVCUT_SIFRE_METNI, OTURUM_IPTAL_METNI, OTURUMLAR_YUKLENIYOR_METNI, PENCERELERI_SIFIRLA_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_DEGISTIR_ETIKETI, SIFRE_DEGISTIR_METNI, SIFRE_DEGISTIRILIYOR_METNI, SIFRE_KAYDEDILIYOR_METNI, SIFRE_UYUSMUYOR_METNI, SURUKLEME_IPUCU_SIFIRLA_METNI, SURUKLEME_IPUCU_SIFIRLA_SAY_METNI, YENIDEN_BASLAT_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
+import { HAZIR_BANT_TOGGLE_ACIKLAMASI, SES_DUZEYI_METNI, TOGGLE_ACILIS_ACIKLAMASI, TOGGLE_ACILIS_ETIKETI, TOGGLE_HAREKET_ACIKLAMASI, TOGGLE_HAREKET_ETIKETI, TOGGLE_KISA_SESLI_ONAY_ACIKLAMASI, TOGGLE_KISA_SESLI_ONAY_ETIKETI, TOGGLE_SESLI_ONAY_ACIKLAMASI, TOGGLE_SESLI_ONAY_ETIKETI, ACIK_OTURUMLAR_METNI, AYAR_BASLIK_ARSIV, AYAR_BASLIK_DUVAR, AYAR_BASLIK_HATIRLATMA, AYAR_BASLIK_HESAP, AYAR_BASLIK_SES_GORUNUM, AYAR_BASLIK_TEMA, AYAR_BASLIK_VERI_KAYNAKLARI, AYAR_BASLIK_VERI_YEDEGI, CIKIS_YAP_METNI, DOKUM_ACIK_KEY, EKRAN_KORUYUCU_METNI, GIRIS_YAP_KAYIT_METNI, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, MEVCUT_SIFRE_METNI, OTURUM_IPTAL_METNI, OTURUMLAR_YUKLENIYOR_METNI, PENCERELERI_SIFIRLA_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_DEGISTIR_ETIKETI, SIFRE_DEGISTIR_METNI, SIFRE_DEGISTIRILIYOR_METNI, SIFRE_KAYDEDILIYOR_METNI, SIFRE_UYUSMUYOR_METNI, SURUKLEME_IPUCU_SIFIRLA_METNI, SURUKLEME_IPUCU_SIFIRLA_SAY_METNI, YENIDEN_BASLAT_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
 import { ICERIGI_GOSTER_METNI, KAPSAM_ANLADIM_METNI, VAZGEC_METNI, YEDEK_BILGI_ID, YEDEK_DOKUM_UYARI_ID, YEDEK_DOSYASI_SEC_ETIKETI, YEDEK_HATA_ID, YEDEK_KAPSAM_UYARI_ID, YEDEK_OKUNAMADI_METNI, YEDEK_YUKLENDI_METNI, YEDEGI_INDIR_METNI, YEDEKTEN_YUKLE_METNI, YUKLEME_ONIZLEME_BASLIGI, ayarDokumBasligi, ayarSatirMetinleri, dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekOzetiSatiri, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
+import { HAZIRDA_BANDI_SEC_METNI } from "@/lib/harita";
 
 type OturumSatiri = { id: string; userAgent: string | null; createdAt: string; expiresAt: string; current: boolean };
 
@@ -377,16 +378,16 @@ export function Settings() {
       </section>
       <section className="grid gap-3">
         <h2 className="text-[17px] font-bold">{AYAR_BASLIK_ARSIV}</h2>
-        {toggle("Hazırda bandı da seç", "Arşiv'de hazır aralık (İnsan kulağı vb.) seçince uyumlu bant süzgecini de uygular. Tercih bu cihazda saklanır; paylaşılan bağlantıdaki değer oturumluk olarak önceliklidir.", os.settings.hazirBant, (hazirBant) => os.setSettings({ hazirBant }))}
+        {toggle(HAZIRDA_BANDI_SEC_METNI, HAZIR_BANT_TOGGLE_ACIKLAMASI, os.settings.hazirBant, (hazirBant) => os.setSettings({ hazirBant }))}
         <button type="button" className="btn btn-line justify-self-start" onClick={() => { try { localStorage.removeItem(HARITA_SURUKLE_IPUCU_KEY); } catch {} os.open("arsiv"); const yayinla = () => window.dispatchEvent(new Event(HARITA_IPUCU_SIFIRLA_EVENT)); yayinla(); setTimeout(yayinla, 250); os.say(SURUKLEME_IPUCU_SIFIRLA_SAY_METNI); }}>{SURUKLEME_IPUCU_SIFIRLA_METNI}</button>
       </section>
       <section className="grid gap-3">
         <h2 className="text-[17px] font-bold">{AYAR_BASLIK_SES_GORUNUM}</h2>
-        <label className="flex items-center gap-3"><Icon name="vol" /><span className="w-24 font-semibold">Ses düzeyi</span><input type="range" min={0} max={1} step={0.01} value={au.volume} onChange={(e) => setVolume(+e.target.value)} className="min-w-0 flex-1" /></label>
-        {toggle("Açılış ekranı", "Her yeni oturumda TınıOS başlangıç ekranı gösterilir.", os.settings.boot, (boot) => os.setSettings({ boot }))}
-        {toggle("Hareketi azalt", "Portre titreşimi ve pencere animasyonları durur.", os.settings.calm, (calm) => os.setSettings({ calm }))}
-        {toggle("Geçici işaretlerde sesli onay", "Sürükleme özeti, odak halkası veya satır vurgusu Esc ile (özet ayrıca × ile) kapatılınca kısa bir onay okunur. Kendiliğinden kapanışta ses çıkmaz; tercih bu cihazda saklanır.", os.settings.rozetSesOnay, (rozetSesOnay) => os.setSettings({ rozetSesOnay }))}
-        {os.settings.rozetSesOnay && toggle("Kısa sesli onay", "Açıksa onaylar duruma özel metin yerine yalnızca “Tamam.” okunur.", os.settings.rozetSesKisa, (rozetSesKisa) => os.setSettings({ rozetSesKisa }))}
+        <label className="flex items-center gap-3"><Icon name="vol" /><span className="w-24 font-semibold">{SES_DUZEYI_METNI}</span><input type="range" min={0} max={1} step={0.01} value={au.volume} onChange={(e) => setVolume(+e.target.value)} className="min-w-0 flex-1" /></label>
+        {toggle(TOGGLE_ACILIS_ETIKETI, TOGGLE_ACILIS_ACIKLAMASI, os.settings.boot, (boot) => os.setSettings({ boot }))}
+        {toggle(TOGGLE_HAREKET_ETIKETI, TOGGLE_HAREKET_ACIKLAMASI, os.settings.calm, (calm) => os.setSettings({ calm }))}
+        {toggle(TOGGLE_SESLI_ONAY_ETIKETI, TOGGLE_SESLI_ONAY_ACIKLAMASI, os.settings.rozetSesOnay, (rozetSesOnay) => os.setSettings({ rozetSesOnay }))}
+        {os.settings.rozetSesOnay && toggle(TOGGLE_KISA_SESLI_ONAY_ETIKETI, TOGGLE_KISA_SESLI_ONAY_ACIKLAMASI, os.settings.rozetSesKisa, (rozetSesKisa) => os.setSettings({ rozetSesKisa }))}
       </section>
       <section className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-line" onClick={os.resetWindows}>{PENCERELERI_SIFIRLA_METNI}</button>
