@@ -4,7 +4,7 @@ import type { Account, DocTarget, Favorite, LibraryVideo, Measurement, Note, Org
 import { playOrganism, stop } from "@/lib/audio";
 import { apiFetch } from "@/lib/localApi";
 import { pencereDizilim } from "@/lib/diz";
-import { STATIK, bugunTarih, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
+import { CANLI_BULUNAMADI_METNI, ARSIVI_AC_METNI, OS_ADI, CANLI_ARA_MENU_METNI, DUVAR_KAGIDINI_DEGISTIR_METNI, TUMUNU_KUCULT_METNI, PENCERELERI_DIZ_METNI, UCBIRIMI_AC_METNI, AYARLAR_MENU_METNI, EKRAN_KORUYUCU_METNI, sonDinledigimiCalEtiketi, STATIK, bugunTarih, duvarURL, yolda, yerelHesapSil } from "@/lib/mode";
 import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, haftaninEnCokIzleneni, olayKaydet, sonDinlemeSluglari } from "@/lib/olay";
 import { sonUygulamaKaydet } from "@/lib/son";
 import { AddForm } from "../apps/AddForm";
@@ -406,7 +406,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
     canli: () =>
       selection.kind === "dunya" ? <Dossier key={`${selection.id ?? selection.latin}`} sel={selection} />
       : current ? <Creature key={current.id} o={current} />
-      : <div className="p-6"><p>Bu canlı bu tarayıcıda bulunamadı.</p><button type="button" className="btn mt-3" onClick={() => open("arsiv")}>Arşivi aç</button></div>,
+      : <div className="p-6"><p>{CANLI_BULUNAMADI_METNI}</p><button type="button" className="btn mt-3" onClick={() => open("arsiv")}>{ARSIVI_AC_METNI}</button></div>,
     belgesel: () => <Documentary target={docTarget} />,
     arsiv: () => <Archive />,
     atlas: () => <Atlas />,
@@ -434,7 +434,7 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
     <OsContext.Provider value={os}>
       <div className="flex h-dvh flex-col overflow-hidden">
         <div className="flex h-7 shrink-0 items-center justify-center bg-[#0b1a12] text-[12px] font-semibold text-white lg:hidden">
-          <h1 style={{ fontStretch: "118%" }}>TınıOS</h1>
+          <h1 style={{ fontStretch: "118%" }}>{OS_ADI}</h1>
         </div>
         <main ref={desk} className="relative min-h-0 flex-1 overflow-hidden" onPointerDown={(e) => { if (!(e.target as HTMLElement).closest("[role=menu]")) setMenu(null); }}>
           <div className="wall absolute inset-0" aria-hidden="true" style={settings.wallpaper === "dalga" ? { backgroundImage: "none" } : { backgroundImage: duvarURL(settings.wallpaper) }}>
@@ -455,14 +455,14 @@ export function OS({ initial, deep, todaySlug, account }: { initial: Organism[];
       </div>
       {menu && (
         <div role="menu" className="fixed z-[80] w-56 overflow-hidden rounded-lg bg-pane py-1 shadow-2xl ring-1 ring-black/10" style={{ left: Math.min(menu.x, window.innerWidth - 232), top: Math.min(menu.y, window.innerHeight - 260) }}>
-          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); setStart(true); }}>Canlı ara…</button>
-          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.setSettings({ wallpaper: nextWall[settings.wallpaper] }); }}>Duvar kağıdını değiştir</button>
-          {sonDinlenen && <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.show({ kind: "arsiv", slug: sonDinlenen.slug }, { sound: true }); }}>Son dinlediğimi çal ({sonDinlenen.name})</button>}
-          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); minimizeAll(); }}>Tümünü küçült</button>
-          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.dizPencereler(); }}>Pencereleri diz</button>
-          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); open("terminal"); }}>Uçbirimi aç</button>
-          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); setSaver(true); }}>Ekran koruyucu</button>
-          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); open("ayarlar"); }}>Ayarlar</button>
+          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); setStart(true); }}>{CANLI_ARA_MENU_METNI}</button>
+          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.setSettings({ wallpaper: nextWall[settings.wallpaper] }); }}>{DUVAR_KAGIDINI_DEGISTIR_METNI}</button>
+          {sonDinlenen && <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.show({ kind: "arsiv", slug: sonDinlenen.slug }, { sound: true }); }}>{sonDinledigimiCalEtiketi(sonDinlenen.name)}</button>}
+          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); minimizeAll(); }}>{TUMUNU_KUCULT_METNI}</button>
+          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); os.dizPencereler(); }}>{PENCERELERI_DIZ_METNI}</button>
+          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); open("terminal"); }}>{UCBIRIMI_AC_METNI}</button>
+          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); setSaver(true); }}>{EKRAN_KORUYUCU_METNI}</button>
+          <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); open("ayarlar"); }}>{AYARLAR_MENU_METNI}</button>
         </div>
       )}
       {saver && <Screensaver onExit={exitSaver} />}
