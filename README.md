@@ -22,7 +22,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - **Keşif yolu**: masaüstündeki görev kartı, dinleme/favori/not/ölçüm ve oyun ilerlemenizden türetilen sıralı görevleri gösterir (ilk dinleme, ilk ölçüm, ilk Atlas ölçümü, üç bölgeyi de duyma, 15 farklı canlı...).
 - **Ölçümden canlıya**: Dinleme İstasyonu'nda ölçtüğünüz sesi tek dokunuşla arşive yeni canlı olarak ekleyebilirsiniz — frekans değerleri ve etiketiniz Canlı Ekle formuna aktarılır.
 - Klavye: **Ctrl+K** arama Başlat menüsünü açar, **Esc** kapatır.
-- **Belgesel izleme takibi**: açtığınız belgeseller "İzlendi" rozeti alır (hesap kapsamlı) ve keşif yoluna iki görev eklenir (İlk Gösterim, Belgesel Meraklısı).
+- **Belgesel izleme takibi**: açtığınız belgeseller "İzlendi" rozeti alır (hesap kapsamlı) ve keşif yoluna iki görev eklenir (İlk Gösterim, Belgesel Meraklısı); kitaplığın arama, dil, kaynak ve sınıf etiketleri tek kaynaktan beslenir.
 - **Sesi indir / spektrum duvar kağıdı**: canlı dosyasından ses dosyasını indirebilir, Dinleme İstasyonu'ndaki canlı spektrumunuzu duvar kağıdı (küçük JPEG, cihazda saklanır) yapabilirsiniz.
 - **Dinleme profili**: masaüstündeki kart, dinlediğiniz canlıların frekans bölgesi dağılımını (infrases/duyulabilir/ultrases), baskın bölgenizi ve en çok dinlediğiniz canlıyı gösterir.
 - **Belgesel ilerlemesi**: Türkçe sesli (yerli oynatıcılı) belgesellerde ve YouTube/Vimeo tek videolarında kaldığınız yerden devam edilir; kartlarda ilerleme çubuğu, "Son izlediklerin" şeridinde yüzde ve kalan süre görünür.
