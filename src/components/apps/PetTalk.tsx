@@ -9,7 +9,7 @@ import { fmt } from "@/lib/freq";
 import { renderSynth } from "@/lib/synth";
 import { Icon, Loading, Seg } from "../bits";
 import { useOs } from "../os/context";
-import { HEDEF_HAYVAN_ETIKETI, NIYET_YER_TUTUCU } from "@/lib/mode";
+import { HANGI_HAYVANA_SESLENIYORSUNUZ_METNI, NE_SOYLEMEK_ISTIYORSUNUZ_METNI, KAYDI_BITIR_METNI, KONUSMANIZI_KAYDEDIN_METNI, DINLENIYOR_PERDE_ETIKETI, KAYDIN_ORTANCA_PERDESI_ETIKETI, BANDINA_ORANI_METNI, NOTUNUZ_ETIKETI, NIYET_NOTU_DEVAMI, DINLEMEYI_BITIR_METNI, HAYVANI_DINLE_METNI, DOSYA_OLCMEK_ISTASYON_METNI, OLCUM_BASKIN_PERDE_ETIKETI, IPUCU_ETIKETI, PUANINIZ_ETIKETI, DOGRU_METNI, ILK_SORUYU_BASLAT_METNI, SESI_YENIDEN_DINLE_METNI, YENI_SORU_METNI, SIRA_SENDE_ETIKETI, TAKLIT_CUMLESI, TAKLIDIMI_OLC_METNI, SIZIN_ORTANCA_PERDENIZ_ETIKETI, HEDEF_ETIKETI, PERDE_NEREDEYSE_AYNI_METNI, PERDE_YAKIN_METNI, PERDE_UZAK_METNI, HEDEF_HAYVAN_ETIKETI, NIYET_YER_TUTUCU, taklitPuanEtiketi } from "@/lib/mode";
 
 type Mod = "cevir" | "dinle" | "alistirma";
 const PUAN_KEY = "tinios-dil-puan";
@@ -222,13 +222,13 @@ export function PetTalk() {
         <div className="grid gap-4">
           <div className="grid gap-3 @md:grid-cols-2">
             <label className="block">
-              <span className="mb-1 block text-[13px] font-semibold">Hangi hayvana sesleniyorsunuz?</span>
+              <span className="mb-1 block text-[13px] font-semibold">{HANGI_HAYVANA_SESLENIYORSUNUZ_METNI}</span>
               <select className="field" value={hedefId} onChange={(e) => setHedefId(e.target.value)} aria-label={HEDEF_HAYVAN_ETIKETI}>
                 {HEDEFLER.map((h) => <option key={h.id} value={h.id}>{h.hayvan} — {h.cagri} (~{fmt(h.peak)})</option>)}
               </select>
             </label>
             <label className="block">
-              <span className="mb-1 block text-[13px] font-semibold">Ne söylemek istiyorsunuz? (yalnızca notunuz için)</span>
+              <span className="mb-1 block text-[13px] font-semibold">{NE_SOYLEMEK_ISTIYORSUNUZ_METNI}</span>
               <input className="field" value={niyet} onChange={(e) => setNiyet(e.target.value)} placeholder={NIYET_YER_TUTUCU} />
             </label>
           </div>
@@ -237,16 +237,16 @@ export function PetTalk() {
           <div className="flex flex-wrap items-center gap-3">
             {kayit === "kaydediliyor" ? (
               <button type="button" className="btn bg-needle!" onClick={() => { durdurRef.current.v = true; }}>
-                <Icon name="stop" size={14} fill /> Kaydı bitir
+                <Icon name="stop" size={14} fill /> {KAYDI_BITIR_METNI}
               </button>
             ) : (
               <button type="button" className="btn bg-needle!" onClick={() => void kaydet(5, () => {})}>
-                <Icon name="play" size={14} fill /> Konuşmanızı kaydedin (5 sn)
+                <Icon name="play" size={14} fill /> {KONUSMANIZI_KAYDEDIN_METNI}
               </button>
             )}
             <span className="text-[13px] text-soft" aria-live="polite">
-              {kayit === "kaydediliyor" ? <>Dinleniyor… perde: <b className="text-ink tabular-nums">{canli.hz ? fmt(canli.hz) : "—"}</b></>
-                : ozetF?.baskinHz ? <>Kaydınızın ortanca perdesi: <b className="text-ink tabular-nums">{fmt(ozetF.baskinHz)}</b> · {hedef.hayvan} bandına oranı ×{ceviriOrani(ozetF.baskinHz, hedef).toFixed(2)}</>
+              {kayit === "kaydediliyor" ? <>{DINLENIYOR_PERDE_ETIKETI} <b className="text-ink tabular-nums">{canli.hz ? fmt(canli.hz) : "—"}</b></>
+                : ozetF?.baskinHz ? <>{KAYDIN_ORTANCA_PERDESI_ETIKETI} <b className="text-ink tabular-nums">{fmt(ozetF.baskinHz)}</b> · {hedef.hayvan} {BANDINA_ORANI_METNI}{ceviriOrani(ozetF.baskinHz, hedef).toFixed(2)}</>
                 : "Kaydetmek için mikrofon izni istenir; sesiniz cihazınızda kalır, hiçbir yere gönderilmez."}
             </span>
           </div>
@@ -267,7 +267,7 @@ export function PetTalk() {
               </button>
             )}
           </div>
-          {niyet && frames.length > 0 && <p className="text-[13px]"><b>Notunuz:</b> “{niyet}” — hayvan bu kelimeleri değil, sesinizin perdesi ve duygusunu algılar.</p>}
+          {niyet && frames.length > 0 && <p className="text-[13px]"><b>{NOTUNUZ_ETIKETI}</b> “{niyet}”{NIYET_NOTU_DEVAMI}</p>}
           {kayit === "kaydediliyor" && <Loading text="Sesiniz kaydediliyor…" />}
         </div>
       )}
@@ -281,14 +281,14 @@ export function PetTalk() {
           <div className="flex flex-wrap items-center gap-3">
             {kayit === "kaydediliyor" ? (
               <button type="button" className="btn bg-needle!" onClick={() => { durdurRef.current.v = true; }}>
-                <Icon name="stop" size={14} fill /> Dinlemeyi bitir
+                <Icon name="stop" size={14} fill /> {DINLEMEYI_BITIR_METNI}
               </button>
             ) : (
               <button type="button" className="btn bg-needle!" onClick={() => { setOzet(null); setYorumlar([]); void kaydet(5, dinleSonuc); }}>
-                <Icon name="play" size={14} fill /> Hayvanı dinle (5 sn)
+                <Icon name="play" size={14} fill /> {HAYVANI_DINLE_METNI}
               </button>
             )}
-            <button type="button" className="btn btn-line" onClick={() => os.open("istasyon")}>Dosya ölçmek için Dinleme İstasyonu</button>
+            <button type="button" className="btn btn-line" onClick={() => os.open("istasyon")}>{DOSYA_OLCMEK_ISTASYON_METNI}</button>
             <span className="text-[13px] text-soft tabular-nums" aria-live="polite">
               {kayit === "kaydediliyor" ? <>Şu an: {canli.hz ? fmt(canli.hz) : "ses yok"}</> : null}
             </span>
@@ -297,7 +297,7 @@ export function PetTalk() {
           {ozet && (
             <>
               <p className="text-[13px] text-soft">
-                Ölçüm: baskın perde <b className="text-ink">{ozet.baskinHz ? fmt(ozet.baskinHz) : "—"}</b> · süre {ozet.sureSn.toFixed(1)} sn · darbe {ozet.darbeSayisi} · perde yönü {ozet.yon} · sesli oran %{Math.round(ozet.aktifOran * 100)}
+                {OLCUM_BASKIN_PERDE_ETIKETI} <b className="text-ink">{ozet.baskinHz ? fmt(ozet.baskinHz) : "—"}</b> · süre {ozet.sureSn.toFixed(1)} sn · darbe {ozet.darbeSayisi} · perde yönü {ozet.yon} · sesli oran %{Math.round(ozet.aktifOran * 100)}
               </p>
               <ul className="grid gap-2">
                 {yorumlar.map((y) => (
@@ -307,7 +307,7 @@ export function PetTalk() {
                       <span className="text-[12px] font-semibold text-soft">kalıp uygunluğu ~%{y.olasilik}</span>
                     </p>
                     <p className="mt-1 max-w-[68ch] text-[13px]">{y.aciklama}</p>
-                    <p className="mt-1 text-[12px] text-soft"><b>İpucu:</b> {y.ipucu}</p>
+                    <p className="mt-1 text-[12px] text-soft"><b>{IPUCU_ETIKETI}</b> {y.ipucu}</p>
                   </li>
                 ))}
               </ul>
@@ -318,17 +318,17 @@ export function PetTalk() {
 
       {mod === "alistirma" && (
         <div className="grid gap-4">
-          <p className="text-[13px] text-soft">Puanınız: <b className="text-ink">{puan.d}/{puan.t}</b> doğru{puan.t ? ` (%${Math.round((puan.d / puan.t) * 100)})` : ""}</p>
+          <p className="text-[13px] text-soft">{PUANINIZ_ETIKETI} <b className="text-ink">{puan.d}/{puan.t}</b> {DOGRU_METNI}{puan.t ? ` (%${Math.round((puan.d / puan.t) * 100)})` : ""}</p>
           {!soru ? (
             <div>
               <p className="max-w-[68ch] text-[14px]">Uygulama bir hayvan sesi çalar; hangi hayvan olduğunu tahmin edin. Sonra aynı sesi kendi sesinizle taklit edip perdenizi ölçtürün.</p>
-              <button type="button" className="btn bg-needle! mt-3" onClick={yeniSoru}><Icon name="play" size={14} fill /> İlk soruyu başlat</button>
+              <button type="button" className="btn bg-needle! mt-3" onClick={yeniSoru}><Icon name="play" size={14} fill /> {ILK_SORUYU_BASLAT_METNI}</button>
             </div>
           ) : (
             <>
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn btn-line" onClick={() => hazirCal(soru)}><Icon name="play" size={14} fill /> Sesi yeniden dinle</button>
-                <button type="button" className="btn btn-line" onClick={yeniSoru}>Yeni soru</button>
+                <button type="button" className="btn btn-line" onClick={() => hazirCal(soru)}><Icon name="play" size={14} fill /> {SESI_YENIDEN_DINLE_METNI}</button>
+                <button type="button" className="btn btn-line" onClick={yeniSoru}>{YENI_SORU_METNI}</button>
               </div>
               <ul className="grid gap-2 @md:grid-cols-3">
                 {secenekler.map((h) => {
@@ -351,18 +351,18 @@ export function PetTalk() {
                 </div>
               )}
               <div className="grid gap-2">
-                <p className="text-[14px]"><b>Sıra sende:</b> {soru.hayvan.toLocaleLowerCase("tr")} sesini taklit edin. Perdeniz hedefe ne kadar yakın ölçülür.</p>
+                <p className="text-[14px]"><b>{SIRA_SENDE_ETIKETI}</b> {soru.hayvan.toLocaleLowerCase("tr")}{TAKLIT_CUMLESI}</p>
                 <div className="flex flex-wrap items-center gap-3">
                   <button type="button" className="btn btn-line" disabled={kayit === "kaydediliyor"} onClick={() => void kaydet(3, (f) => { setEchoHz(cerceveleriOzetle(f).baskinHz); })}>
-                    <Icon name="play" size={14} fill /> Taklidimi ölç (3 sn)
+                    <Icon name="play" size={14} fill /> {TAKLIDIMI_OLC_METNI}
                   </button>
                   {kayit === "kaydediliyor" && <span className="text-[13px] text-soft tabular-nums">Şu an: {canli.hz ? fmt(canli.hz) : "ses yok"}</span>}
                 </div>
                 {echoHz !== null && (
                   <p className="text-[14px]">
-                    Sizin ortanca perdeniz <b className="tabular-nums">{fmt(echoHz)}</b>, hedef <b className="tabular-nums">{fmt(soru.peak)}</b> ·{" "}
-                    <b>puanınız {taklitPuani(soru.peak, echoHz)}/100</b>
-                    {taklitPuani(soru.peak, echoHz) >= 80 ? " — perda neredeyse aynı!" : taklitPuani(soru.peak, echoHz) >= 55 ? " — yakın; oktav farkına dikkat edin (insan sesi genelde hedefte bir oktav pes kalır)." : " — uzak; hedef perdeyi önce dinleyip boyundaki titreşimi izleyin."}
+                    {SIZIN_ORTANCA_PERDENIZ_ETIKETI} <b className="tabular-nums">{fmt(echoHz)}</b>{HEDEF_ETIKETI} <b className="tabular-nums">{fmt(soru.peak)}</b> ·{" "}
+                    <b>{taklitPuanEtiketi(taklitPuani(soru.peak, echoHz))}</b>
+                    {taklitPuani(soru.peak, echoHz) >= 80 ? PERDE_NEREDEYSE_AYNI_METNI : taklitPuani(soru.peak, echoHz) >= 55 ? PERDE_YAKIN_METNI : PERDE_UZAK_METNI}
                   </p>
                 )}
               </div>
