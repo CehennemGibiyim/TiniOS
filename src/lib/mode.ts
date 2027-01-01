@@ -441,3 +441,9 @@ export const GOZLEM_KAYDINI_AC_ETIKETI = "Gözlem kaydını aç";
 export const SECILI_KAYDIN_ANALIZI_ETIKETI = "Seçili kaydın analizi";
 export const FREKANS_ETIKETI = "Frekans";
 export const BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI = "Bu gruptan frekansı işlenenler";
+
+export const CANLI_SPEKTROGRAM_ETIKETI = "Canlı spektrogram";
+export const OLCUM_ADI_ETIKETI = "Ölçümün adı";
+export const OLCUM_ADI_YER_TUTUCU = "Neyi dinlediniz? (bahçedeki serçe)";
+export const KARSILASTIRILACAK_OLCUM_ETIKETI = "Karşılaştırılacak kayıtlı ölçüm";
+export const SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI = "Spektrum şekli karşılaştırması";
