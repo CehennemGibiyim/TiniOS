@@ -447,3 +447,8 @@ export const OLCUM_ADI_ETIKETI = "Ölçümün adı";
 export const OLCUM_ADI_YER_TUTUCU = "Neyi dinlediniz? (bahçedeki serçe)";
 export const KARSILASTIRILACAK_OLCUM_ETIKETI = "Karşılaştırılacak kayıtlı ölçüm";
 export const SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI = "Spektrum şekli karşılaştırması";
+
+export const KESIF_YOLU_ILERLEMESI_ETIKETI = "Keşif yolu ilerlemesi";
+export const BOLGE_DAGILIMI_ETIKETI = "Bölge dağılımı";
+export const MASAUSTU_UYGULAMALARI_ETIKETI = "Masaüstü uygulamaları";
+export const BILESENLER_ETIKETI = "Bileşenler";

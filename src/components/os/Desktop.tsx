@@ -5,7 +5,7 @@ import { count, short, ZONES, zoneOf } from "@/lib/freq";
 import { useResolvedImage } from "@/lib/medya-remote";
 import type { Organism } from "@/lib/types";
 import { Icon, Thumb } from "../bits";
-import { yolda } from "@/lib/mode";
+import { BILESENLER_ETIKETI, BOLGE_DAGILIMI_ETIKETI, KESIF_YOLU_ILERLEMESI_ETIKETI, MASAUSTU_UYGULAMALARI_ETIKETI, yolda } from "@/lib/mode";
 import { HARITADA_GOSTER_METNI, canliHaritaEtiketi } from "@/lib/harita";
 import { AppIcon, APPS, DESKTOP } from "./apps";
 import { useOs } from "./context";
@@ -42,7 +42,7 @@ function KesifYoluKarti() {
       <p className="mt-0.5 text-[18px] font-bold leading-tight">
         {tamamSayi}/{GOREVLER.length} görev
       </p>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuenow={tamamSayi} aria-valuemin={0} aria-valuemax={GOREVLER.length} aria-label="Keşif yolu ilerlemesi">
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuenow={tamamSayi} aria-valuemin={0} aria-valuemax={GOREVLER.length} aria-label={KESIF_YOLU_ILERLEMESI_ETIKETI}>
         <div className="h-full rounded-full bg-[#86dcb0] transition-[width]" style={{ width: `${Math.round((tamamSayi / GOREVLER.length) * 100)}%` }} />
       </div>
       {sonraki ? (
@@ -80,7 +80,7 @@ function DinlemeProfiliKarti() {
               </span>
             )}
           </p>
-          <ul className="mt-2 grid gap-1.5" aria-label="Bölge dağılımı">
+          <ul className="mt-2 grid gap-1.5" aria-label={BOLGE_DAGILIMI_ETIKETI}>
             {(["infra", "ses", "ultra"] as const).map((z) => (
               <li key={z} className="flex items-center gap-2 text-[12px]">
                 <span className="w-[74px] shrink-0 text-white/80">{ZONES[z].label}</span>
@@ -208,7 +208,7 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
         <p className="text-[14px]">{clock.date || "\u00a0"}</p>
       </div>
 
-      <nav aria-label="Masaüstü uygulamaları" className="order-2 lg:order-1 lg:h-full">
+      <nav aria-label={MASAUSTU_UYGULAMALARI_ETIKETI} className="order-2 lg:order-1 lg:h-full">
         <ul className="grid grid-cols-4 gap-y-3 lg:h-full lg:auto-cols-[92px] lg:grid-flow-col lg:grid-cols-none lg:grid-rows-[repeat(auto-fill,92px)] lg:content-start lg:gap-x-1 lg:gap-y-0">
           {DESKTOP.map((id) => (
             <li key={id} className="flex justify-center">
@@ -221,7 +221,7 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
         </ul>
       </nav>
 
-      <aside aria-label="Bileşenler" className="order-3 grid content-start gap-3 lg:order-2 lg:hidden lg:max-h-full lg:w-[288px] lg:overflow-y-auto xl:grid">
+      <aside aria-label={BILESENLER_ETIKETI} className="order-3 grid content-start gap-3 lg:order-2 lg:hidden lg:max-h-full lg:w-[288px] lg:overflow-y-auto xl:grid">
         <div className={`${glass} hidden p-4 lg:block`}>
           <p className="text-[48px] font-bold leading-none tabular-nums" style={{ fontStretch: "115%" }}>{clock.time || "\u00a0"}</p>
           <p className="mt-1 text-[13px] text-white/85">{clock.date || "\u00a0"}</p>
