@@ -13,7 +13,7 @@ import { Icon, Loading, Seg } from "../bits";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { refOf, useOs } from "../os/context";
-import { BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI, FREKANS_ETIKETI, GOZLEM_KAYDINI_AC_ETIKETI, KAYITLAR_ETIKETI, SECILI_KAYDIN_ANALIZI_ETIKETI, SINIFLANDIRMA_ETIKETI, yolda } from "@/lib/mode";
+import { YASAM_AGACINA_DON_METNI, ARSIVDE_ISLENDI_ETIKETI, ARSIV_DOSYASINI_AC_METNI, KAYIT_COZULEMEDI_METNI, KAYITTA_SES_YOK_METNI, ULTRASONIK_KAYIT_NOTU, BASKIN_FREKANS_ETIKETI, EN_GUCLU_FREKANS_ETIKETI, ARASINDA_DOLASIYOR_ETIKETI, SES_ARKA_PLAN_NOTU, OLCUMU_KAYDET_METNI, TEK_FREKANSI_YOK_METNI, OLCULUYOR_METNI, FREKANS_VERISI_YOK_METNI, GRUP_NOTU_METNI, GUVENILIR_OLCUM_YOK_METNI, ISTASYONU_AC_METNI, AKRABALARINDAN_BILINENLER_BASLIGI, AKRABA_BULGULAR_NOTU, INSAN_FAYDA_YOK_NOTU, ANSIKLOPEDI_OZETI_BASLIGI, VIKIPEDI_DE_OKU_METNI, KAYIT_INDIRILIYOR_METNI, TUR_METNI, BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI, FREKANS_ETIKETI, GOZLEM_KAYDINI_AC_ETIKETI, INSANA_FAYDASI_ETIKETI, KAYITLAR_ETIKETI, SECILI_KAYDIN_ANALIZI_ETIKETI, SINIFLANDIRMA_ETIKETI, YENIDEN_DENE_METNI, yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
 import { FavButton, Literature, Notes, RangeBar, YakinCanlilar } from "./parts";
 import { Members, membersOf } from "./Members";
@@ -53,15 +53,15 @@ export function Dossier({ sel }: { sel: Extract<Selection, { kind: "dunya" }> })
   if (error)
     return (
       <div className="grid justify-items-start gap-3 p-6">
-        <h2 className="text-[22px] font-bold">{sel.label ?? sel.latin ?? "Tür"}</h2>
+        <h2 className="text-[22px] font-bold">{sel.label ?? sel.latin ?? TUR_METNI}</h2>
         <p role="alert" className="max-w-[60ch]">{error}</p>
         <div className="flex gap-2">
-          <button type="button" className="btn" onClick={() => { setError(null); setRetry((n) => n + 1); }}>Yeniden dene</button>
-          <button type="button" className="btn btn-line" onClick={() => os.open("agac")}>Yaşam Ağacı’na dön</button>
+          <button type="button" className="btn" onClick={() => { setError(null); setRetry((n) => n + 1); }}>{YENIDEN_DENE_METNI}</button>
+          <button type="button" className="btn btn-line" onClick={() => os.open("agac")}>{YASAM_AGACINA_DON_METNI}</button>
         </div>
       </div>
     );
-  if (!data) return <div className="p-6"><Loading text={`${sel.label ?? sel.latin ?? "Tür"} için küresel veriler toplanıyor…`} /></div>;
+  if (!data) return <div className="p-6"><Loading text={`${sel.label ?? sel.latin ?? TUR_METNI} için küresel veriler toplanıyor…`} /></div>;
   return <Body d={data} untitled={!sel.label ? sel : null} />;
 }
 
@@ -161,8 +161,8 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
 
       {curated && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg bg-wash p-4 @3xl:col-span-2">
-          <p className="min-w-0 flex-1 basis-64">Bu tür arşivde ayrıntılı olarak işlendi: <b>{curated.name}</b>.</p>
-          <button type="button" className="btn" onClick={() => os.show({ kind: "arsiv", slug: curated.slug })}>Arşiv dosyasını aç</button>
+          <p className="min-w-0 flex-1 basis-64">{ARSIVDE_ISLENDI_ETIKETI} <b>{curated.name}</b>.</p>
+          <button type="button" className="btn" onClick={() => os.show({ kind: "arsiv", slug: curated.slug })}>{ARSIV_DOSYASINI_AC_METNI}</button>
         </div>
       )}
 
@@ -218,17 +218,17 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
         {picked && (
           <section aria-label={SECILI_KAYDIN_ANALIZI_ETIKETI} className="grid grid-cols-[minmax(0,1fr)] gap-3">
             <Spectrogram id={picked.url} load={() => loadUrl(proxied(picked.url))} color={measured ? ZONES[zoneOf(measured.peak)].color : "#10231a"} playing={au.key === playKey && !au.loading} />
-            {result === undefined && <Loading text="Kayıt indiriliyor ve ölçülüyor…" />}
-            {result === "hata" && <p className="text-[13px]">Bu kayıt bu tarayıcıda çözümlenemedi. Listeden başka bir kayıt seçin.</p>}
-            {result === "yok" && <p className="text-[13px]">Kayıtta ölçülebilir bir ses bulunamadı.</p>}
-            {result === "ultra" && <p className="text-[13px]">Bu grup ultrasesle seslenir; tarayıcı kaydı duyulabilir aralığa indirdiği için burada ölçülemez. Frekans Atlası uygun kayıtları sunucuda gerçek hızında ölçer.</p>}
+            {result === undefined && <Loading text={KAYIT_INDIRILIYOR_METNI} />}
+            {result === "hata" && <p className="text-[13px]">{KAYIT_COZULEMEDI_METNI}</p>}
+            {result === "yok" && <p className="text-[13px]">{KAYITTA_SES_YOK_METNI}</p>}
+            {result === "ultra" && <p className="text-[13px]">{ULTRASONIK_KAYIT_NOTU}</p>}
             {measured && (
               <div className="flex flex-wrap items-center gap-3">
                 <p className="min-w-0 flex-1 basis-56 text-[13px]">
-                  {measured.sure ? "Bu kayıtta baskın frekans" : "Bu kayıtta en güçlü frekans"} <b>{fmt(measured.peak)}</b>; ses {fmt(measured.low)} – {fmt(measured.high)} arasında dolaşıyor.
-                  {!measured.sure && " Ses arka plandan net ayrışmıyor; bu değer uğultu ya da rüzgâr olabilir."}
+                  {measured.sure ? BASKIN_FREKANS_ETIKETI : EN_GUCLU_FREKANS_ETIKETI} <b>{fmt(measured.peak)}</b>; ses {fmt(measured.low)} – {fmt(measured.high)}{ARASINDA_DOLASIYOR_ETIKETI}
+                  {!measured.sure && SES_ARKA_PLAN_NOTU}
                 </p>
-                <button type="button" className="btn btn-line" onClick={() => os.saveMeasurement({ ref, label: title, peak: measured.peak, low: measured.low, high: measured.high, source: "kayit", spectrum: measured.spectrum })}>Ölçümü kaydet</button>
+                <button type="button" className="btn btn-line" onClick={() => os.saveMeasurement({ ref, label: title, peak: measured.peak, low: measured.low, high: measured.high, source: "kayit", spectrum: measured.spectrum })}>{OLCUMU_KAYDET_METNI}</button>
               </div>
             )}
           </section>
@@ -257,9 +257,9 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
             </>
           ) : (
             <>
-              <p className="text-[34px] font-bold leading-tight">{!species ? "Tek bir frekansı yok" : next ? "Ölçülüyor…" : "Frekans verisi yok"}</p>
-              <p className="mt-2 max-w-[60ch] text-[14px]">{!species ? "Bu bir grup; içindeki her canlı başka frekanslar kullanır. Bir türünü seçin ya da kayıtları dinleyin." : "Bu canlı için henüz güvenilir bir ölçümümüz yok. Adı bilinen türlerin çoğu hiç dinlenmedi."}</p>
-              {species && <button type="button" className="btn mt-3" onClick={() => os.open("istasyon")}>Dinleme İstasyonu’nu aç</button>}
+              <p className="text-[34px] font-bold leading-tight">{!species ? TEK_FREKANSI_YOK_METNI : next ? OLCULUYOR_METNI : FREKANS_VERISI_YOK_METNI}</p>
+              <p className="mt-2 max-w-[60ch] text-[14px]">{!species ? GRUP_NOTU_METNI : GUVENILIR_OLCUM_YOK_METNI}</p>
+              {species && <button type="button" className="btn mt-3" onClick={() => os.open("istasyon")}>{ISTASYONU_AC_METNI}</button>}
             </>
           )}
         </section>
@@ -270,8 +270,8 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
 
         {facts.length > 0 && (
           <section>
-            <h3 className="text-[19px] font-bold">Akrabalarından bilinenler</h3>
-            <p className="text-[13px] text-soft">Ait olduğu gruplar için yayımlanmış bulgular. Bu türde doğrulanmış sayılmaz.</p>
+            <h3 className="text-[19px] font-bold">{AKRABALARINDAN_BILINENLER_BASLIGI}</h3>
+            <p className="text-[13px] text-soft">{AKRABA_BULGULAR_NOTU}</p>
             <ul className="mt-1 divide-y divide-line">
               {facts.map((f) => (
                 <li key={f.title} className="py-3">
@@ -285,15 +285,15 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
         )}
 
         <section>
-          <h3 className="text-[19px] font-bold">İnsana faydası</h3>
-          <p className="mt-1 max-w-[62ch]">{curated ? <>{curated.humanTitle}. {curated.humanText}</> : "Bu türün sesinin insana faydasını gösteren bir bulgu arşivimizde yok. Aşağıdaki makale taramasıyla araştırabilirsiniz."}</p>
+          <h3 className="text-[19px] font-bold">{INSANA_FAYDASI_ETIKETI}</h3>
+          <p className="mt-1 max-w-[62ch]">{curated ? <>{curated.humanTitle}. {curated.humanText}</> : INSAN_FAYDA_YOK_NOTU}</p>
         </section>
 
         {d.summary && (
           <section>
-            <h3 className="text-[19px] font-bold">Ansiklopedi özeti</h3>
+            <h3 className="text-[19px] font-bold">{ANSIKLOPEDI_OZETI_BASLIGI}</h3>
             <p className="mt-1 line-clamp-6 max-w-[62ch]">{d.summary}</p>
-            {d.wikipedia && <a className="link text-[13px]" href={d.wikipedia} target="_blank" rel="noreferrer">Vikipedi’de oku</a>}
+            {d.wikipedia && <a className="link text-[13px]" href={d.wikipedia} target="_blank" rel="noreferrer">{VIKIPEDI_DE_OKU_METNI}</a>}
           </section>
         )}
 
