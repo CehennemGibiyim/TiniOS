@@ -386,3 +386,17 @@ export const HARITA_IPUCU_YAYIN_GECIKMESI_MS = 250;
 
 export const GIRIS_ALT_METNI = "Hesabınızla notlarınız, favorileriniz ve ölçümleriniz kullandığınız cihaza bağlı kalmaz. Misafir olarak biriktirdikleriniz, giriş yaptığınızda hesabınıza taşınır.";
 export const STATIK_NOT_METNI = "Bu, GitHub Pages statik sürümüdür: sunucu olmadığından hesap yalnızca bu tarayıcıda saklanır ve verileriniz cihazınızda kalır.";
+
+/** Bölüm açıklama ve düğme metinleri (tek kaynaktan). */
+export const TEMA_ACIK_ETIKETI = "Açık";
+export const TEMA_KOYU_ETIKETI = "Koyu";
+export const TEMA_ACIKLAMASI = "Pencere ve panellerin aydınlığı. Masaüstü kabuğu her temada koyu kalır; Belgesel ve Radyo kendi koyu tasarımlarını korur.";
+export const HATIRLATMA_ACIKLAMASI = "Açarsanız, her gün bir kez günün canlısı için bildirim alırsınız. Bildirim yalnızca TınıOS açıkken gelir; dokununca canlı dosyası açılır ve sesi çalar.";
+export const HATIRLATMA_ACIK_METNI = "Hatırlatma açık — kapatmak için dokunun";
+export const HER_GUN_HATIRLAT_METNI = "Her gün hatırlat";
+export const BILDIRIM_DESTEKSIZ_METNI = "Bu tarayıcı sistem bildirimlerini desteklemiyor.";
+export const BILDIRIM_IZIN_RED_METNI = "Bildirim izni tarayıcıda reddedilmiş; hatırlatma için adres çubuğundaki kilit simgesinden izin vermeniz gerekir.";
+export const KENDI_SPEKTRUMUM_METNI = "Kendi spektrumum";
+export const DOKUM_HATIRLA_ETIKETI = "Döküm seçimini cihazda hatırla";
+export const DOKUM_HATIRLA_ACIKLAMASI = "Açıkken ayar dökümünün açık/kapalı seçimi bu cihazda saklanır; kapalıyken seçim yalnızca oturumda hatırlanır.";
+export const VERI_KAYNAKLARI_METNI = "Tür adları ve sınıflandırma: GBIF ve iNaturalist. Fotoğraf, video ve ses kayıtları: iNaturalist gönüllüleri, Wikimedia Commons, Wikipedia ve Pexels; lisansı her öğenin yanında yazar. Makaleler: Europe PMC. Türkçe ad eşleştirme: Wikidata. Duvar kağıtları ile Vibrio ve Supersonus temsili görselleri yapay zekâ ile üretildi. Türkçe seslendirme tarayıcının Web Speech API motorunu kullanır.";

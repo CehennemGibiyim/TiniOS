@@ -2,8 +2,8 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { setVolume, useAudio } from "@/lib/audio";
 import { Icon } from "../bits";
-import { HARITA_IPUCU_YAYIN_GECIKMESI_MS, HAZIR_BANT_TOGGLE_ACIKLAMASI, SES_DUZEYI_METNI, TOGGLE_ACILIS_ACIKLAMASI, TOGGLE_ACILIS_ETIKETI, TOGGLE_HAREKET_ACIKLAMASI, TOGGLE_HAREKET_ETIKETI, TOGGLE_KISA_SESLI_ONAY_ACIKLAMASI, TOGGLE_KISA_SESLI_ONAY_ETIKETI, TOGGLE_SESLI_ONAY_ACIKLAMASI, TOGGLE_SESLI_ONAY_ETIKETI, ACIK_OTURUMLAR_METNI, AYAR_BASLIK_ARSIV, AYAR_BASLIK_DUVAR, AYAR_BASLIK_HATIRLATMA, AYAR_BASLIK_HESAP, AYAR_BASLIK_SES_GORUNUM, AYAR_BASLIK_TEMA, AYAR_BASLIK_VERI_KAYNAKLARI, AYAR_BASLIK_VERI_YEDEGI, CIKIS_YAP_METNI, DOKUM_ACIK_KEY, EKRAN_KORUYUCU_METNI, GIRIS_YAP_KAYIT_METNI, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, MEVCUT_SIFRE_METNI, OTURUM_IPTAL_METNI, OTURUMLAR_YUKLENIYOR_METNI, PENCERELERI_SIFIRLA_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_DEGISTIR_ETIKETI, SIFRE_DEGISTIR_METNI, SIFRE_DEGISTIRILIYOR_METNI, SIFRE_KAYDEDILIYOR_METNI, SIFRE_UYUSMUYOR_METNI, SURUKLEME_IPUCU_SIFIRLA_METNI, SURUKLEME_IPUCU_SIFIRLA_SAY_METNI, YENIDEN_BASLAT_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
-import { ICERIGI_GOSTER_METNI, KAPSAM_ANLADIM_METNI, VAZGEC_METNI, YEDEK_BILGI_ID, YEDEK_DOKUM_UYARI_ID, YEDEK_DOSYASI_SEC_ETIKETI, YEDEK_HATA_ID, YEDEK_KAPSAM_UYARI_ID, YEDEK_OKUNAMADI_METNI, YEDEK_YUKLENDI_METNI, YEDEGI_INDIR_METNI, YEDEKTEN_YUKLE_METNI, YUKLEME_ONIZLEME_BASLIGI, ayarDokumBasligi, ayarSatirMetinleri, dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekOzetiSatiri, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
+import { BILDIRIM_DESTEKSIZ_METNI, BILDIRIM_IZIN_RED_METNI, DOKUM_HATIRLA_ACIKLAMASI, DOKUM_HATIRLA_ETIKETI, HATIRLATMA_ACIKLAMASI, HATIRLATMA_ACIK_METNI, HER_GUN_HATIRLAT_METNI, KENDI_SPEKTRUMUM_METNI, TEMA_ACIK_ETIKETI, TEMA_ACIKLAMASI, TEMA_KOYU_ETIKETI, VERI_KAYNAKLARI_METNI, HARITA_IPUCU_YAYIN_GECIKMESI_MS, HAZIR_BANT_TOGGLE_ACIKLAMASI, SES_DUZEYI_METNI, TOGGLE_ACILIS_ACIKLAMASI, TOGGLE_ACILIS_ETIKETI, TOGGLE_HAREKET_ACIKLAMASI, TOGGLE_HAREKET_ETIKETI, TOGGLE_KISA_SESLI_ONAY_ACIKLAMASI, TOGGLE_KISA_SESLI_ONAY_ETIKETI, TOGGLE_SESLI_ONAY_ACIKLAMASI, TOGGLE_SESLI_ONAY_ETIKETI, ACIK_OTURUMLAR_METNI, AYAR_BASLIK_ARSIV, AYAR_BASLIK_DUVAR, AYAR_BASLIK_HATIRLATMA, AYAR_BASLIK_HESAP, AYAR_BASLIK_SES_GORUNUM, AYAR_BASLIK_TEMA, AYAR_BASLIK_VERI_KAYNAKLARI, AYAR_BASLIK_VERI_YEDEGI, CIKIS_YAP_METNI, DOKUM_ACIK_KEY, EKRAN_KORUYUCU_METNI, GIRIS_YAP_KAYIT_METNI, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY, MEVCUT_SIFRE_METNI, OTURUM_IPTAL_METNI, OTURUMLAR_YUKLENIYOR_METNI, PENCERELERI_SIFIRLA_METNI, SIFRE_BILGI_METNI, SIFRE_DEGISTI_OTURUM_METNI, SIFRE_DEGISTI_YEREL_METNI, SIFRE_DEGISTIR_ETIKETI, SIFRE_DEGISTIR_METNI, SIFRE_DEGISTIRILIYOR_METNI, SIFRE_KAYDEDILIYOR_METNI, SIFRE_UYUSMUYOR_METNI, SURUKLEME_IPUCU_SIFIRLA_METNI, SURUKLEME_IPUCU_SIFIRLA_SAY_METNI, YENIDEN_BASLAT_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, STATIK, ozelDuvarOku, yolda, yerelSifreDegistir } from "@/lib/mode";
+import { ICERIGI_GOSTER_METNI, KAPSAM_ANLADIM_METNI, VAZGEC_METNI, YEDEK_BILGI_ID, YEDEK_DOKUM_UYARI_ID, YEDEK_DOSYASI_SEC_ETIKETI, YEDEK_HATA_ID, YEDEK_KAPSAM_UYARI_ID, YEDEK_BOLUM_ACIKLAMASI, YEDEK_OKUNAMADI_METNI, YEDEK_YUKLENDI_METNI, YEDEGI_INDIR_METNI, YEDEKTEN_YUKLE_METNI, YUKLEME_ONIZLEME_BASLIGI, ayarDokumBasligi, ayarSatirMetinleri, dokumUyariParagrafi, kapsamUyariMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekOzetiSatiri, yedekTopla, yedekYukle, type YedekOzeti } from "@/lib/yedek";
 import { useOs, type Wallpaper } from "../os/context";
 import { HAZIRDA_BANDI_SEC_METNI } from "@/lib/harita";
 
@@ -327,17 +327,17 @@ export function Settings() {
         <section aria-label="Veri yedeği">
           <h2 className="text-[17px] font-bold">{AYAR_BASLIK_VERI_YEDEGI}</h2>
           <p className="mt-1 max-w-[68ch] text-[14px] text-soft">
-            Notlarınız, favorileriniz, ölçümleriniz, Atlas kayıtlarınız ve ayarlarınız (tema, duvar kâğıdı, hazır bant tercihi gibi) yalnızca bu tarayıcıda saklanır. Yedeği indirip saklayın; başka tarayıcıya ya da cihaza yükleyerek taşıyabilirsiniz. Şifreniz ve hesap bilgileriniz yedeğe girmez.
+            {YEDEK_BOLUM_ACIKLAMASI}
           </p>
           <YedekAraclari />
-          <div className="mt-3 max-w-md">{toggle("Döküm seçimini cihazda hatırla", "Açıkken ayar dökümünün açık/kapalı seçimi bu cihazda saklanır; kapalıyken seçim yalnızca oturumda hatırlanır.", os.settings.dokumHatirla, (dokumHatirla) => { os.setSettings({ dokumHatirla }); try { if (dokumHatirla) { if (dokumAcikHafiza !== null) localStorage.setItem(DOKUM_ACIK_KEY, dokumAcikHafiza ? "1" : "0"); } else localStorage.removeItem(DOKUM_ACIK_KEY); } catch {} })}</div>
+          <div className="mt-3 max-w-md">{toggle(DOKUM_HATIRLA_ETIKETI, DOKUM_HATIRLA_ACIKLAMASI, os.settings.dokumHatirla, (dokumHatirla) => { os.setSettings({ dokumHatirla }); try { if (dokumHatirla) { if (dokumAcikHafiza !== null) localStorage.setItem(DOKUM_ACIK_KEY, dokumAcikHafiza ? "1" : "0"); } else localStorage.removeItem(DOKUM_ACIK_KEY); } catch {} })}</div>
         </section>
       )}
       <section>
         <h2 className="text-[17px] font-bold">{AYAR_BASLIK_TEMA}</h2>
-        <p className="mt-1 text-[13px] text-soft">Pencere ve panellerin aydınlığı. Masaüstü kabuğu her temada koyu kalır; Belgesel ve Radyo kendi koyu tasarımlarını korur.</p>
+        <p className="mt-1 text-[13px] text-soft">{TEMA_ACIKLAMASI}</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
-          {([["acik", "Açık", "#fafcf9", "#10231a"], ["koyu", "Koyu", "#141f19", "#e7f0e9"]] as const).map(([id, label, zbg, zm]) => (
+          {([["acik", TEMA_ACIK_ETIKETI, "#fafcf9", "#10231a"], ["koyu", TEMA_KOYU_ETIKETI, "#141f19", "#e7f0e9"]] as const).map(([id, label, zbg, zm]) => (
             <button key={id} type="button" aria-pressed={os.settings.tema === id} onClick={() => os.setSettings({ tema: id })} className={`overflow-hidden rounded-lg text-left ring-offset-2 ${os.settings.tema === id ? "ring-2 ring-needle" : "ring-1 ring-line"}`}>
               <span className="block aspect-video p-2.5" style={{ background: zbg }}>
                 <span className="block h-2 w-3/4 rounded" style={{ background: zm }} />
@@ -351,12 +351,12 @@ export function Settings() {
       </section>
       <section>
         <h2 className="text-[17px] font-bold">{AYAR_BASLIK_HATIRLATMA}</h2>
-        <p className="mt-1 max-w-[62ch] text-[13px] text-soft">Açarsanız, her gün bir kez günün canlısı için bildirim alırsınız. Bildirim yalnızca TınıOS açıkken gelir; dokununca canlı dosyası açılır ve sesi çalar.</p>
+        <p className="mt-1 max-w-[62ch] text-[13px] text-soft">{HATIRLATMA_ACIKLAMASI}</p>
         <button type="button" aria-pressed={os.settings.hatirlatma} onClick={() => void hatirlatmaDegistir()} className={`mt-2 rounded-full px-4 py-1.5 text-[13px] font-semibold ${os.settings.hatirlatma ? "bg-ink text-white" : "bg-wash hover:bg-line"}`}>
-          {os.settings.hatirlatma ? "Hatırlatma açık — kapatmak için dokunun" : "Her gün hatırlat"}
+          {os.settings.hatirlatma ? HATIRLATMA_ACIK_METNI : HER_GUN_HATIRLAT_METNI}
         </button>
-        {(typeof window === "undefined" || !("Notification" in window)) && <p className="mt-1 text-[12px] text-soft">Bu tarayıcı sistem bildirimlerini desteklemiyor.</p>}
-        {typeof Notification !== "undefined" && Notification.permission === "denied" && <p className="mt-1 text-[12px] text-soft">Bildirim izni tarayıcıda reddedilmiş; hatırlatma için adres çubuğundaki kilit simgesinden izin vermeniz gerekir.</p>}
+        {(typeof window === "undefined" || !("Notification" in window)) && <p className="mt-1 text-[12px] text-soft">{BILDIRIM_DESTEKSIZ_METNI}</p>}
+        {typeof Notification !== "undefined" && Notification.permission === "denied" && <p className="mt-1 text-[12px] text-soft">{BILDIRIM_IZIN_RED_METNI}</p>}
       </section>
       <section>
         <h2 className="text-[17px] font-bold">{AYAR_BASLIK_DUVAR}</h2>
@@ -365,7 +365,7 @@ export function Settings() {
             <button key="ozel" type="button" aria-pressed={os.settings.wallpaper === "ozel"} onClick={() => os.setSettings({ wallpaper: "ozel" })} className={`overflow-hidden rounded-lg text-left ring-offset-2 ${os.settings.wallpaper === "ozel" ? "ring-2 ring-needle" : "ring-1 ring-line"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={ozelDuvarOku()!} alt="" className="block aspect-video w-full object-cover" />
-              <span className="block px-2 py-1 text-[13px] font-semibold">Kendi spektrumum</span>
+              <span className="block px-2 py-1 text-[13px] font-semibold">{KENDI_SPEKTRUMUM_METNI}</span>
             </button>
           )}
           {WALLS.map((w) => (
@@ -396,7 +396,7 @@ export function Settings() {
       </section>
       <section className="text-[13px] text-soft">
         <h2 className="text-[17px] font-bold text-ink">{AYAR_BASLIK_VERI_KAYNAKLARI}</h2>
-        <p className="mt-1">Tür adları ve sınıflandırma: GBIF ve iNaturalist. Fotoğraf, video ve ses kayıtları: iNaturalist gönüllüleri, Wikimedia Commons, Wikipedia ve Pexels; lisansı her öğenin yanında yazar. Makaleler: Europe PMC. Türkçe ad eşleştirme: Wikidata. Duvar kağıtları ile Vibrio ve Supersonus temsili görselleri yapay zekâ ile üretildi. Türkçe seslendirme tarayıcının Web Speech API motorunu kullanır.</p>
+        <p className="mt-1">{VERI_KAYNAKLARI_METNI}</p>
       </section>
     </div>
   );
