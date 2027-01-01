@@ -55,7 +55,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 
 ### Bilgi
 - Her frekansın **kime, hangi canlıya faydası** olduğu ve **kanıt düzeyi** (kanıt yok → güçlü kanıt).
-- Frekans Atlası, Yaşam Ağacı, araştırma paneli, Europe PMC makale taraması, uçbirim komutları.
+- Frekans Atlası, Yaşam Ağacı, araştırma paneli (etki yolu, etki türü ve canlı ara etiketleri tek kaynaktan beslenir), Europe PMC makale taraması, uçbirim komutları.
 
 ---
 

@@ -452,3 +452,8 @@ export const KESIF_YOLU_ILERLEMESI_ETIKETI = "Keşif yolu ilerlemesi";
 export const BOLGE_DAGILIMI_ETIKETI = "Bölge dağılımı";
 export const MASAUSTU_UYGULAMALARI_ETIKETI = "Masaüstü uygulamaları";
 export const BILESENLER_ETIKETI = "Bileşenler";
+
+export const ETKI_YOLU_ETIKETI = "Etki yolu";
+export const ETKI_TURU_ETIKETI = "Etki türü";
+export const ETKILENEN_CANLI_ARA_ETIKETI = "Etkilenen canlı ara";
+export const ETKILENEN_CANLI_ARA_YER_TUTUCU = "Canlı ara";

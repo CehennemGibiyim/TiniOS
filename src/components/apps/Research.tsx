@@ -4,6 +4,7 @@ import type { Affected, Organism } from "@/lib/types";
 import { count, short, ZONES, zoneOf } from "@/lib/freq";
 import { EFFECT, Evidence, Loading, Seg, Thumb } from "../bits";
 import { useOs } from "../os/context";
+import { ETKILENEN_CANLI_ARA_ETIKETI, ETKILENEN_CANLI_ARA_YER_TUTUCU, ETKI_TURU_ETIKETI, ETKI_YOLU_ETIKETI } from "@/lib/mode";
 import { norm } from "./search";
 
 const kingdomOf = (o: Organism) => {
@@ -36,16 +37,16 @@ export function Research() {
       <div className="mt-3 flex flex-wrap gap-2">
         <Seg label="Görünüm" value={tab} onChange={setTab} options={[{ id: "veri", label: "Veri haritası" }, { id: "insan", label: "İnsana faydası" }, { id: "canli", label: "Diğer canlılara" }]} />
         {tab === "insan" && (
-          <select className="field w-auto!" value={path} onChange={(e) => setPath(e.target.value)} aria-label="Etki yolu">
+          <select className="field w-auto!" value={path} onChange={(e) => setPath(e.target.value)} aria-label={ETKI_YOLU_ETIKETI}>
             <option value="">Tüm etki yolları</option><option value="doğrudan">Doğrudan (dinleyerek)</option><option value="dolaylı">Dolaylı (ekosistem, besin)</option><option value="uyarı">Uyarı</option><option value="bilimsel">Bilimsel</option><option value="yok">Yok</option>
           </select>
         )}
         {tab === "canli" && (
           <>
-            <select className="field w-auto!" value={effect} onChange={(e) => setEffect(e.target.value as Affected["effect"] | "")} aria-label="Etki türü">
+            <select className="field w-auto!" value={effect} onChange={(e) => setEffect(e.target.value as Affected["effect"] | "")} aria-label={ETKI_TURU_ETIKETI}>
               <option value="">Tüm etkiler</option><option value="fayda">Yarar görenler</option><option value="zarar">Zarar görenler</option><option value="bilgi">Tepki verenler</option>
             </select>
-            <input type="search" className="field w-52!" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Canlı ara" aria-label="Etkilenen canlı ara" />
+            <input type="search" className="field w-52!" value={q} onChange={(e) => setQ(e.target.value)} placeholder={ETKILENEN_CANLI_ARA_YER_TUTUCU} aria-label={ETKILENEN_CANLI_ARA_ETIKETI} />
           </>
         )}
       </div>
