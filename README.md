@@ -2,7 +2,7 @@
 
 **Canlıların frekans kodlarını keşfedin, dinleyin ve araştırın.** Bakteriden balinaya, karıncadan ağaca kadar her canlı için frekans aralığı, insana ve doğaya etkisi, kaynaklarıyla birlikte incelenir; gerçek belgeseller sınıf sınıf izlenir.
 
-Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, pencereler, görev çubuğu, Başlat menüsü ve komut satırı vardır.
+Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, pencereler, görev çubuğu, Başlat menüsü ve komut satırı vardır (sağ tık menüsü metinleri tek kaynaktan beslenir).
 
 ---
 

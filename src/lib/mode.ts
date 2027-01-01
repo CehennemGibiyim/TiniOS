@@ -686,3 +686,14 @@ export const KANIT_DUZEYI_3_ACIKLAMASI = "Etki tarımda ya da klinikte yerleşik
 export const KANIT_DUZEYI_2_ACIKLAMASI = "Kontrollü deney ya da derleme var; etki kısa süreli, dolaylı veya her koşulda doğrulanmamış.";
 export const KANIT_DUZEYI_1_ACIKLAMASI = "Küçük, erken ya da dolaylı çalışmalar. Umut verici olabilir, karar vermeye yetmez.";
 export const KANIT_DUZEYI_0_ACIKLAMASI = "Arşivde dayanak yok ya da iddia sınandı ve doğrulanmadı.";
+
+export const CANLI_BULUNAMADI_METNI = "Bu canlı bu tarayıcıda bulunamadı.";
+export const ARSIVI_AC_METNI = "Arşivi aç";
+export const OS_ADI = "TınıOS";
+export const CANLI_ARA_MENU_METNI = "Canlı ara…";
+export const DUVAR_KAGIDINI_DEGISTIR_METNI = "Duvar kağıdını değiştir";
+export const TUMUNU_KUCULT_METNI = "Tümünü küçült";
+export const PENCERELERI_DIZ_METNI = "Pencereleri diz";
+export const UCBIRIMI_AC_METNI = "Uçbirimi aç";
+export const AYARLAR_MENU_METNI = "Ayarlar";
+export const sonDinledigimiCalEtiketi = (ad: string) => `Son dinlediğimi çal (${ad})`;
