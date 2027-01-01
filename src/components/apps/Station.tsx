@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { measure, type Measure } from "@/lib/analyse";
 import { spektrumNoktalari } from "@/lib/cizim";
 import { olayKaydet } from "@/lib/olay";
-import { CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, OLCUM_ADI_YER_TUTUCU, ozelDuvarYaz, SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI, taslakCanliYaz } from "@/lib/mode";
+import { ISTASYON_BASLIGI, SPEKTRUMU_INDIR_METNI, DUVAR_KAGIDI_YAP_METNI, SES_DOSYASI_SECIN_METNI, DOSYADA_SES_YOK_METNI, CANLI_OLARAK_EKLE_METNI, OLCUM_AKTARILDI_METNI, AYNI_FREKANS_BASLIGI, AYNI_FREKANS_NOTU, KAYDEDILMIS_OLCUM_BASLIGI, OLCUM_SECIN_SECENEGI, KIRMIZI_BU_OLCUM_ETIKETI, KESIKLI_GRI_ETIKETI, CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, OLCUM_ADI_YER_TUTUCU, OLCUMU_KAYDET_METNI, ozelDuvarYaz, SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI, taslakCanliYaz } from "@/lib/mode";
 import { decode, playBuffer, stop, useAudio } from "@/lib/audio";
 import { fmt, hzParts, stretch, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Seg } from "../bits";
@@ -143,7 +143,7 @@ export function Station() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 @3xl:p-6">
       <header>
-        <h2 className="text-[26px] font-bold leading-tight">Dinleme İstasyonu</h2>
+        <h2 className="text-[26px] font-bold leading-tight">{ISTASYON_BASLIGI}</h2>
         <p className="mt-1 max-w-[65ch] text-[14px]">Yanınızdaki canlıyı mikrofonla dinleyin ya da bir ses dosyası açın; frekansını ölçüp defterinize kaydedin.</p>
       </header>
       <Seg label="Kaynak" value={mode} onChange={(m) => { setMode(m); if (m === "dosya") { shut(); setMic("kapali"); } }} options={[{ id: "mikrofon", label: "Mikrofon" }, { id: "dosya", label: "Ses dosyası" }]} />
@@ -169,7 +169,7 @@ export function Station() {
               a.click();
               setTimeout(() => URL.revokeObjectURL(url), 4000);
             }, "image/png");
-          }}>Spektrumu indir (PNG)</button>
+          }}>{SPEKTRUMU_INDIR_METNI}</button>
           <button type="button" className="btn btn-line" disabled={mic !== "acik"} onClick={() => {
             const c = canvas.current;
             if (!c) return;
@@ -194,14 +194,14 @@ export function Station() {
               };
               img.src = url;
             }, "image/png");
-          }}>Duvar kağıdı yap</button>
+          }}>{DUVAR_KAGIDI_YAP_METNI}</button>
           {mic === "hata" && <p role="alert" className="rounded-md bg-[#fbdcd3] px-3 py-2 text-[14px]">Mikrofona erişilemedi. Tarayıcıda izin verin; önizleme penceresi izin vermiyorsa uygulamayı yeni sekmede açın ya da “Ses dosyası”nı kullanın.</p>}
           <p className="text-[12px] text-soft">Ses cihazınızdan çıkmaz; yalnızca kaydettiğiniz ölçüm saklanır (statik sürümde bu cihazda). Sıradan mikrofonlar yaklaşık {fmt(Math.round(live.sr / 2))} üstünü duyamaz: yarasa ve bitki ultrasesi için özel mikrofon gerekir.</p>
         </section>
       ) : (
         <section className="grid gap-3">
           <label className="grid gap-1">
-            <span className="text-[14px] font-semibold">Ses dosyası seçin</span>
+            <span className="text-[14px] font-semibold">{SES_DOSYASI_SECIN_METNI}</span>
             <input className="field" type="file" accept="audio/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) void analyseFile(f); }} />
             <span className="text-[12px] text-soft">Dosya yüklenmez, tarayıcınızda çözümlenir. Ultrases kayıtları tarayıcı tarafından 44,1 kHz’e indirildiği için 22 kHz üstü görünmez.</span>
           </label>
@@ -213,7 +213,7 @@ export function Station() {
                 <Icon name={au.key === `dosya:${file.n}` ? "stop" : "play"} size={15} fill /> {file.name}
               </button>
               <Spectrogram id={`dosya:${file.n}`} load={async () => file.buffer!} color="#10231a" playing={au.key === `dosya:${file.n}`} />
-              {!file.result && <p className="text-[14px]">Dosyada ölçülebilir bir ses bulunamadı.</p>}
+              {!file.result && <p className="text-[14px]">{DOSYADA_SES_YOK_METNI}</p>}
             </>
           )}
         </section>
@@ -228,13 +228,13 @@ export function Station() {
           {result && (
             <div className="flex flex-wrap gap-2">
               <input className="field min-w-0 flex-1 basis-48" value={label} maxLength={120} onChange={(e) => setLabel(e.target.value)} placeholder={OLCUM_ADI_YER_TUTUCU} aria-label={OLCUM_ADI_ETIKETI} />
-              <button type="button" className="btn" onClick={() => void save()}>Ölçümü kaydet</button>
-              <button type="button" className="btn btn-line" onClick={() => { taslakCanliYaz({ min: result.low, peak: result.peak, max: result.high, label }); os.open("ekle"); os.say("Ölçüm değerleri Canlı Ekle formuna aktarıldı; adını ve grubunu doldurmanız yeterli."); }}>Canlı olarak ekle</button>
+              <button type="button" className="btn" onClick={() => void save()}>{OLCUMU_KAYDET_METNI}</button>
+              <button type="button" className="btn btn-line" onClick={() => { taslakCanliYaz({ min: result.low, peak: result.peak, max: result.high, label }); os.open("ekle"); os.say(OLCUM_AKTARILDI_METNI); }}>{CANLI_OLARAK_EKLE_METNI}</button>
             </div>
           )}
           <div>
-            <h3 className="mb-1 text-[15px] font-bold">Aynı frekansta yaşayanlar</h3>
-            <p className="mb-2 text-[12px] text-soft">Bu bir tür tanıma değildir; yalnızca frekansı yakın olan arşiv canlıları.</p>
+            <h3 className="mb-1 text-[15px] font-bold">{AYNI_FREKANS_BASLIGI}</h3>
+            <p className="mb-2 text-[12px] text-soft">{AYNI_FREKANS_NOTU}</p>
             <Near hz={result?.peak ?? shown} />
           </div>
           {result && os.measurements.length > 0 && (
@@ -260,10 +260,10 @@ function Karsilastirma({ suanki, olcumler, secili, onSec }: { suanki: number[]; 
   const eski = kayit ? spektrumNoktalari(kayit.spectrum, 560, 140) : null;
   return (
     <div>
-      <h3 className="mb-1 text-[15px] font-bold">Kaydedilmiş ölçümle karşılaştır</h3>
+      <h3 className="mb-1 text-[15px] font-bold">{KAYDEDILMIS_OLCUM_BASLIGI}</h3>
       <p className="mb-2 text-[12px] text-soft">İki eğri de kendi zirvesine ölçeklenir; şekillerin benzemesi aynı ses düzenine işaret eder. Noktalar zirve frekansını gösterir.</p>
       <select className="field" value={secili} onChange={(e) => onSec(e.target.value)} aria-label={KARSILASTIRILACAK_OLCUM_ETIKETI}>
-        <option value="">Ölçüm seçin…</option>
+        <option value="">{OLCUM_SECIN_SECENEGI}</option>
         {olcumler.map((m) => (
           <option key={m.id} value={m.id}>{m.label} — {fmt(m.peak)}</option>
         ))}
@@ -277,7 +277,7 @@ function Karsilastirma({ suanki, olcumler, secili, onSec }: { suanki: number[]; 
             <circle cx={cur.zirveX} cy={4} r={3.5} fill="#d93a16" />
           </svg>
           <p className="mt-1 text-[12px] text-soft">
-            <span className="font-semibold text-[#d93a16]">Kırmızı: bu ölçüm</span> · Kesikli gri: <b className="text-ink">{kayit.label}</b> ({fmt(kayit.peak)})
+            <span className="font-semibold text-[#d93a16]">{KIRMIZI_BU_OLCUM_ETIKETI}</span> {KESIKLI_GRI_ETIKETI} <b className="text-ink">{kayit.label}</b> ({fmt(kayit.peak)})
           </p>
         </>
       )}

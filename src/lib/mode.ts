@@ -697,3 +697,17 @@ export const PENCERELERI_DIZ_METNI = "Pencereleri diz";
 export const UCBIRIMI_AC_METNI = "Uçbirimi aç";
 export const AYARLAR_MENU_METNI = "Ayarlar";
 export const sonDinledigimiCalEtiketi = (ad: string) => `Son dinlediğimi çal (${ad})`;
+
+export const ISTASYON_BASLIGI = "Dinleme İstasyonu";
+export const SPEKTRUMU_INDIR_METNI = "Spektrumu indir (PNG)";
+export const DUVAR_KAGIDI_YAP_METNI = "Duvar kağıdı yap";
+export const SES_DOSYASI_SECIN_METNI = "Ses dosyası seçin";
+export const DOSYADA_SES_YOK_METNI = "Dosyada ölçülebilir bir ses bulunamadı.";
+export const CANLI_OLARAK_EKLE_METNI = "Canlı olarak ekle";
+export const OLCUM_AKTARILDI_METNI = "Ölçüm değerleri Canlı Ekle formuna aktarıldı; adını ve grubunu doldurmanız yeterli.";
+export const AYNI_FREKANS_BASLIGI = "Aynı frekansta yaşayanlar";
+export const AYNI_FREKANS_NOTU = "Bu bir tür tanıma değildir; yalnızca frekansı yakın olan arşiv canlıları.";
+export const KAYDEDILMIS_OLCUM_BASLIGI = "Kaydedilmiş ölçümle karşılaştır";
+export const OLCUM_SECIN_SECENEGI = "Ölçüm seçin…";
+export const KIRMIZI_BU_OLCUM_ETIKETI = "Kırmızı: bu ölçüm";
+export const KESIKLI_GRI_ETIKETI = "· Kesikli gri:";
