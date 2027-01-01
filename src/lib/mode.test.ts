@@ -7,6 +7,7 @@ HAZIR_BANT_TOGGLE_ACIKLAMASI, SES_DUZEYI_METNI, TOGGLE_ACILIS_ACIKLAMASI, TOGGLE
 ADINIZ_IPUCU_METNI, ADINIZ_METNI, EPOSTA_ETIKETI, EPOSTA_IPUCU_METNI, HARITA_IPUCU_YAYIN_GECIKMESI_MS, MISAFIR_ADI, MISAFIR_GEZ_METNI, SIFREMI_UNUTTUM_METNI, YA_DA_METNI,
 GIRIS_ALT_METNI, STATIK_NOT_METNI,
 BILDIRIM_DESTEKSIZ_METNI, BILDIRIM_IZIN_RED_METNI, DOKUM_HATIRLA_ACIKLAMASI, DOKUM_HATIRLA_ETIKETI, HATIRLATMA_ACIKLAMASI, HATIRLATMA_ACIK_METNI, HER_GUN_HATIRLAT_METNI, KENDI_SPEKTRUMUM_METNI, TEMA_ACIK_ETIKETI, TEMA_ACIKLAMASI, TEMA_KOYU_ETIKETI, VERI_KAYNAKLARI_METNI,
+ANA_EKRAN_ETIKETI, BASLAT_ETIKETI, BASLAT_MENUSU_ETIKETI, GOREV_CUBUGU_ETIKETI, KAYIT_CALIYOR_METNI, RADYODA_AC_BASLIGI, SAAT_AYARLAR_ETIKETI, SESI_DURDUR_ETIKETI, SESLI_KOMUT_DINLENIYOR_ETIKETI, SESLI_KOMUT_ETIKETI, SESLI_KOMUT_IPUCU_METNI, YUKLENIYOR_METNI, canliSayisiMetni,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -185,5 +186,24 @@ describe("bölüm açıklama metinleri", () => {
     expect(DOKUM_HATIRLA_ACIKLAMASI).toBe("Açıkken ayar dökümünün açık/kapalı seçimi bu cihazda saklanır; kapalıyken seçim yalnızca oturumda hatırlanır.");
     expect(VERI_KAYNAKLARI_METNI).toContain("GBIF ve iNaturalist");
     expect(VERI_KAYNAKLARI_METNI).toContain("Web Speech API");
+  });
+});
+
+describe("görev çubuğu sabit metinleri", () => {
+  it("etiket ve durum metinleri sabittir", () => {
+    expect(BASLAT_ETIKETI).toBe("Başlat");
+    expect(ANA_EKRAN_ETIKETI).toBe("Ana ekran");
+    expect(GOREV_CUBUGU_ETIKETI).toBe("Görev çubuğu");
+    expect(BASLAT_MENUSU_ETIKETI).toBe("Başlat menüsü");
+    expect(SESI_DURDUR_ETIKETI).toBe("Sesi durdur");
+    expect(SES_DUZEYI_METNI).toBe("Ses düzeyi");
+    expect(SAAT_AYARLAR_ETIKETI).toBe("Saat ve ayarlar");
+    expect(RADYODA_AC_BASLIGI).toBe("Radyoda aç");
+    expect(YUKLENIYOR_METNI).toBe("Yükleniyor");
+    expect(KAYIT_CALIYOR_METNI).toBe("Kayıt çalıyor");
+    expect(SESLI_KOMUT_ETIKETI).toBe("Sesli komut");
+    expect(SESLI_KOMUT_DINLENIYOR_ETIKETI).toBe("Dinleniyor; durdurmak için dokunun");
+    expect(SESLI_KOMUT_IPUCU_METNI).toBe("Sesli komut: “Tini, mavi balinayı aç” gibi söyleyin");
+    expect(canliSayisiMetni(56)).toBe("56 canlı işlendi");
   });
 });

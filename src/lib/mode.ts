@@ -400,3 +400,22 @@ export const KENDI_SPEKTRUMUM_METNI = "Kendi spektrumum";
 export const DOKUM_HATIRLA_ETIKETI = "Döküm seçimini cihazda hatırla";
 export const DOKUM_HATIRLA_ACIKLAMASI = "Açıkken ayar dökümünün açık/kapalı seçimi bu cihazda saklanır; kapalıyken seçim yalnızca oturumda hatırlanır.";
 export const VERI_KAYNAKLARI_METNI = "Tür adları ve sınıflandırma: GBIF ve iNaturalist. Fotoğraf, video ve ses kayıtları: iNaturalist gönüllüleri, Wikimedia Commons, Wikipedia ve Pexels; lisansı her öğenin yanında yazar. Makaleler: Europe PMC. Türkçe ad eşleştirme: Wikidata. Duvar kağıtları ile Vibrio ve Supersonus temsili görselleri yapay zekâ ile üretildi. Türkçe seslendirme tarayıcının Web Speech API motorunu kullanır.";
+
+/** Görev çubuğu etiket ve metinleri (tek kaynaktan). */
+export const BASLAT_ETIKETI = "Başlat";
+export const ANA_EKRAN_ETIKETI = "Ana ekran";
+export const GOREV_CUBUGU_ETIKETI = "Görev çubuğu";
+export const BASLAT_MENUSU_ETIKETI = "Başlat menüsü";
+export const SESI_DURDUR_ETIKETI = "Sesi durdur";
+export const SAAT_AYARLAR_ETIKETI = "Saat ve ayarlar";
+export const RADYODA_AC_BASLIGI = "Radyoda aç";
+export const YUKLENIYOR_METNI = "Yükleniyor";
+export const KAYIT_CALIYOR_METNI = "Kayıt çalıyor";
+export const SESLI_KOMUT_ETIKETI = "Sesli komut";
+export const SESLI_KOMUT_DINLENIYOR_ETIKETI = "Dinleniyor; durdurmak için dokunun";
+export const SESLI_KOMUT_IPUCU_METNI = "Sesli komut: “Tini, mavi balinayı aç” gibi söyleyin";
+
+/** Görev çubuğundaki canlı sayacı metni: "{n} canlı işlendi". */
+export function canliSayisiMetni(sayi: number): string {
+  return `${sayi} canlı işlendi`;
+}

@@ -417,3 +417,6 @@ export function ayarTekrarCarpani(adim: number): number {
 export function ayarTekrarGecikmesi(adim: number): number {
   return Math.max(45, 150 * Math.pow(0.85, adim));
 }
+
+/** Arama düğmesinin ipucu (title): kısayol bilgisiyle. */
+export const ARA_IPUCU_METNI = "Canlı ara (Ctrl+K)";
