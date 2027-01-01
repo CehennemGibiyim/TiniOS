@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CIKIS_YAP_METNI, GIRIS_YAP_METNI, yolda } from "@/lib/mode";
+import { BASLAT_ARA_YER_TUTUCU, BASLAT_MENUSU_ETIKETI, CANLI_ARA_ETIKETI, CIKIS_YAP_METNI, GIRIS_YAP_METNI, MENUYU_KAPAT_ETIKETI, yolda } from "@/lib/mode";
 import { Results } from "../apps/search";
 import { Icon, Thumb } from "../bits";
 import { AppIcon, APPS, DESKTOP } from "./apps";
@@ -15,10 +15,10 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <div role="dialog" aria-label="Başlat menüsü" className="absolute inset-0 z-[60] flex flex-col bg-pane lg:inset-auto lg:bottom-2 lg:left-1/2 lg:h-[min(640px,calc(100%-16px))] lg:w-[600px] lg:-translate-x-1/2 lg:rounded-2xl lg:shadow-[0_20px_60px_rgb(0_0_0/0.5)]">
+    <div role="dialog" aria-label={BASLAT_MENUSU_ETIKETI} className="absolute inset-0 z-[60] flex flex-col bg-pane lg:inset-auto lg:bottom-2 lg:left-1/2 lg:h-[min(640px,calc(100%-16px))] lg:w-[600px] lg:-translate-x-1/2 lg:rounded-2xl lg:shadow-[0_20px_60px_rgb(0_0_0/0.5)]">
       <div className="flex items-center gap-2 p-3">
-        <input autoFocus type="search" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Her canlıyı arayın: karınca, çınar, yunus…" aria-label="Canlı ara" />
-        <button type="button" aria-label="Menüyü kapat" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-md hover:bg-wash"><Icon name="close" /></button>
+        <input autoFocus type="search" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder={BASLAT_ARA_YER_TUTUCU} aria-label={CANLI_ARA_ETIKETI} />
+        <button type="button" aria-label={MENUYU_KAPAT_ETIKETI} onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-md hover:bg-wash"><Icon name="close" /></button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {q.trim() ? (
