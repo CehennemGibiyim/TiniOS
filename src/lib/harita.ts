@@ -397,3 +397,10 @@ export const ARALIK_DUYURU_GECIKMESI_MS = 350;
 export function noktaSecimDuyurusu(ad: string, ozet: string, disarida: boolean): string {
   return `${noktaEtiketi(ad, ozet, disarida)}.`;
 }
+
+/** Harita noktasının görünüm sınıfı: günün canlısı nabız atar, seçili nokta büyüyüp iğne rengiyle belirir. */
+export function noktaSinifi(bugununCanlisi: boolean, secili: boolean): string {
+  if (bugununCanlisi) return "size-3.5 animate-pulse ring-needle";
+  if (secili) return "size-3.5 ring-needle";
+  return "size-2.5 ring-white/70";
+}
