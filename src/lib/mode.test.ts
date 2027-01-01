@@ -15,6 +15,8 @@ CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, O
 BILESENLER_ETIKETI, BOLGE_DAGILIMI_ETIKETI, KESIF_YOLU_ILERLEMESI_ETIKETI, MASAUSTU_UYGULAMALARI_ETIKETI,
 ETKILENEN_CANLI_ARA_ETIKETI, ETKILENEN_CANLI_ARA_YER_TUTUCU, ETKI_TURU_ETIKETI, ETKI_YOLU_ETIKETI,
 BASLAT_ARA_YER_TUTUCU, CANLI_ARA_ETIKETI, MENUYU_KAPAT_ETIKETI,
+DINLE_ETIKETI, KLASORLER_ETIKETI, OLCUMU_SIL_ETIKETI, SES_INDIR_BASLIK_METNI,
+NOTU_SIL_ETIKETI, YENI_NOT_ETIKETI, YENI_NOT_YER_TUTUCU,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -282,5 +284,22 @@ describe("Başlat menüsü etiketleri", () => {
     expect(CANLI_ARA_ETIKETI).toBe("Canlı ara");
     expect(BASLAT_ARA_YER_TUTUCU).toBe("Her canlıyı arayın: karınca, çınar, yunus…");
     expect(MENUYU_KAPAT_ETIKETI).toBe("Menüyü kapat");
+  });
+});
+
+describe("canlı dosyası ve Dosyalar etiketleri", () => {
+  it("Dinle bölümü, ses indirme başlığı, klasörler ve ölçümü sil sabittir", () => {
+    expect(DINLE_ETIKETI).toBe("Dinle");
+    expect(SES_INDIR_BASLIK_METNI).toBe("Ses dosyasını cihazınıza indirin");
+    expect(KLASORLER_ETIKETI).toBe("Klasörler");
+    expect(OLCUMU_SIL_ETIKETI).toBe("Ölçümü sil");
+  });
+});
+
+describe("not bölümü etiketleri", () => {
+  it("notu sil, yeni not etiketi ve yer tutucusu sabittir", () => {
+    expect(NOTU_SIL_ETIKETI).toBe("Notu sil");
+    expect(YENI_NOT_ETIKETI).toBe("Yeni not");
+    expect(YENI_NOT_YER_TUTUCU).toBe("Dinlerken ne fark ettiniz?");
   });
 });

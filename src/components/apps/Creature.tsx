@@ -9,7 +9,7 @@ import { HARITADA_GOSTER_METNI, canliHaritaEtiketi } from "@/lib/harita";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { useOs } from "../os/context";
-import { yolda } from "@/lib/mode";
+import { DINLE_ETIKETI, FREKANS_ETIKETI, SES_INDIR_BASLIK_METNI, yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
 import { FavButton, Literature, Notes, RangeBar, YakinCanlilar } from "./parts";
 import { SesliAnlatim } from "./SesliAnlatim";
@@ -64,14 +64,14 @@ export function Creature({ o }: { o: Organism }) {
           </figcaption>
         </figure>
 
-        <section aria-label="Dinle" className="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <section aria-label={DINLE_ETIKETI} className="grid grid-cols-[minmax(0,1fr)] gap-3">
           <Seg label="Ses türü" value={kind} options={kinds} onChange={(k) => { setKind(k); if (sounding) playOrganism(o, k); }} />
           <div className="flex items-center gap-3">
             <button type="button" className="btn bg-needle! hover:bg-[#b92f0f]!" onClick={() => (playing ? stop() : playOrganism(o, kind))}>
               <Icon name={playing ? "stop" : "play"} size={16} fill /> {playing ? (au.loading ? "Yükleniyor" : "Durdur") : "Dinle"}
             </button>
             {o.recording && (
-              <a className="btn btn-line" href={yolda(o.recording.url)} download={`${o.slug}.mp3`} title="Ses dosyasını cihazınıza indirin">
+              <a className="btn btn-line" href={yolda(o.recording.url)} download={`${o.slug}.mp3`} title={SES_INDIR_BASLIK_METNI}>
                 Sesi indir
               </a>
             )}
@@ -98,7 +98,7 @@ export function Creature({ o }: { o: Organism }) {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-8">
-        <section aria-label="Frekans">
+        <section aria-label={FREKANS_ETIKETI}>
           <p className="flex flex-wrap items-baseline gap-x-2 font-bold leading-none tabular-nums" style={{ fontStretch: stretch(o.peak), color: z.color }}>
             {o.band ? (
               <span className="text-[44px] @3xl:text-[54px]">{fmtRange(o)}</span>
