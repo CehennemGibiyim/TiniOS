@@ -419,3 +419,11 @@ export const SESLI_KOMUT_IPUCU_METNI = "Sesli komut: “Tini, mavi balinayı aç
 export function canliSayisiMetni(sayi: number): string {
   return `${sayi} canlı işlendi`;
 }
+
+export const OYINATICI_ETIKETI = "Oynatıcı";
+export const BELGESEL_ARA_ETIKETI = "Belgesel ara";
+export const BELGESEL_ARA_YER_TUTUCU = "Belgesel ara: karınca, balina, orman…";
+export const DIL_ETIKETI = "Dil";
+export const VIDEO_KAYNAGI_ETIKETI = "Video kaynağı";
+export const CANLI_SINIFLARI_ETIKETI = "Canlı sınıfları";
+export const SON_IZLEDIKLERIN_ETIKETI = "Son izlediklerin";

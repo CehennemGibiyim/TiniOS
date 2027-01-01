@@ -8,6 +8,7 @@ ADINIZ_IPUCU_METNI, ADINIZ_METNI, EPOSTA_ETIKETI, EPOSTA_IPUCU_METNI, HARITA_IPU
 GIRIS_ALT_METNI, STATIK_NOT_METNI,
 BILDIRIM_DESTEKSIZ_METNI, BILDIRIM_IZIN_RED_METNI, DOKUM_HATIRLA_ACIKLAMASI, DOKUM_HATIRLA_ETIKETI, HATIRLATMA_ACIKLAMASI, HATIRLATMA_ACIK_METNI, HER_GUN_HATIRLAT_METNI, KENDI_SPEKTRUMUM_METNI, TEMA_ACIK_ETIKETI, TEMA_ACIKLAMASI, TEMA_KOYU_ETIKETI, VERI_KAYNAKLARI_METNI,
 ANA_EKRAN_ETIKETI, BASLAT_ETIKETI, BASLAT_MENUSU_ETIKETI, GOREV_CUBUGU_ETIKETI, KAYIT_CALIYOR_METNI, RADYODA_AC_BASLIGI, SAAT_AYARLAR_ETIKETI, SESI_DURDUR_ETIKETI, SESLI_KOMUT_DINLENIYOR_ETIKETI, SESLI_KOMUT_ETIKETI, SESLI_KOMUT_IPUCU_METNI, YUKLENIYOR_METNI, canliSayisiMetni,
+BELGESEL_ARA_ETIKETI, BELGESEL_ARA_YER_TUTUCU, CANLI_SINIFLARI_ETIKETI, DIL_ETIKETI, OYINATICI_ETIKETI, SON_IZLEDIKLERIN_ETIKETI, VIDEO_KAYNAGI_ETIKETI,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -205,5 +206,17 @@ describe("görev çubuğu sabit metinleri", () => {
     expect(SESLI_KOMUT_DINLENIYOR_ETIKETI).toBe("Dinleniyor; durdurmak için dokunun");
     expect(SESLI_KOMUT_IPUCU_METNI).toBe("Sesli komut: “Tini, mavi balinayı aç” gibi söyleyin");
     expect(canliSayisiMetni(56)).toBe("56 canlı işlendi");
+  });
+});
+
+describe("belgesel kitaplığı etiketleri", () => {
+  it("oynatıcı, arama, dil, kaynak, sınıf ve son izledikler etiketleri sabittir", () => {
+    expect(OYINATICI_ETIKETI).toBe("Oynatıcı");
+    expect(BELGESEL_ARA_ETIKETI).toBe("Belgesel ara");
+    expect(BELGESEL_ARA_YER_TUTUCU).toBe("Belgesel ara: karınca, balina, orman…");
+    expect(DIL_ETIKETI).toBe("Dil");
+    expect(VIDEO_KAYNAGI_ETIKETI).toBe("Video kaynağı");
+    expect(CANLI_SINIFLARI_ETIKETI).toBe("Canlı sınıfları");
+    expect(SON_IZLEDIKLERIN_ETIKETI).toBe("Son izlediklerin");
   });
 });

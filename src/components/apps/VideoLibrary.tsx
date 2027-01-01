@@ -7,6 +7,7 @@ import type { DocTarget, LibraryVideo, Provider, SourceState, SpeciesVideos, Vid
 import { Icon } from "../bits";
 import { DubPlayer } from "./DubPlayer";
 import { useOs } from "../os/context";
+import { BELGESEL_ARA_ETIKETI, BELGESEL_ARA_YER_TUTUCU, CANLI_SINIFLARI_ETIKETI, DIL_ETIKETI, OYINATICI_ETIKETI, SON_IZLEDIKLERIN_ETIKETI, VIDEO_KAYNAGI_ETIKETI } from "@/lib/mode";
 import { norm } from "./search";
 
 const PROVIDERS: Record<Provider, string> = { youtube: "YouTube", dailymotion: "Dailymotion", archive: "Archive.org", vimeo: "Vimeo" };
@@ -213,7 +214,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
   return (
     <div className="grid min-h-full grid-cols-[minmax(0,1fr)] content-start gap-5 bg-ink p-4 text-white @3xl:p-6">
       {playing && (
-        <section ref={stage} aria-label="Oynatıcı" className="scroll-mt-4">
+        <section ref={stage} aria-label={OYINATICI_ETIKETI} className="scroll-mt-4">
           {playing.provider === "archive" && dubbing === keyOf(playing) ? (
             <div className="mx-auto w-full max-w-[min(100%,calc(68vh*16/9))]"><DubPlayer key={keyOf(playing)} v={playing} /></div>
           ) : (
@@ -245,12 +246,12 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
       <div className="flex flex-wrap items-center gap-2">
         <form className="relative min-w-0 flex-1 basis-56" onSubmit={(e) => { e.preventDefault(); if (text.trim().length >= 2) void searchArchives(); }}>
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-soft"><Icon name="search" size={16} /></span>
-          <input type="search" className="field pl-9!" value={text} onChange={(e) => setText(e.target.value)} placeholder="Belgesel ara: karınca, balina, orman…" aria-label="Belgesel ara" />
+          <input type="search" className="field pl-9!" value={text} onChange={(e) => setText(e.target.value)} placeholder={BELGESEL_ARA_YER_TUTUCU} aria-label={BELGESEL_ARA_ETIKETI} />
         </form>
-        <select className="field w-auto!" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)} aria-label="Dil">
+        <select className="field w-auto!" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)} aria-label={DIL_ETIKETI}>
           <option value="">Bütün diller</option><option value="tr">Türkçe ses ya da altyazı</option><option value="en">İngilizce</option>
         </select>
-        <select className="field w-auto!" value={provider} onChange={(e) => setProvider(e.target.value as Provider | "")} aria-label="Video kaynağı">
+        <select className="field w-auto!" value={provider} onChange={(e) => setProvider(e.target.value as Provider | "")} aria-label={VIDEO_KAYNAGI_ETIKETI}>
           <option value="">Bütün kaynaklar</option>
           {(Object.keys(PROVIDERS) as Provider[]).map((p) => <option key={p} value={p}>{PROVIDERS[p]}</option>)}
         </select>
@@ -259,7 +260,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
 
       {adding && <AddVideo classId={classId || sp?.data?.classId || ""} onAdded={(v) => { setAll((l) => [...(l ?? []).filter((x) => keyOf(x) !== keyOf(v) || !x.own), v]); setAdding(false); play(v); os.say(`“${labelOf(v.classId)}” sınıfına eklendi.`); }} />}
 
-      <nav aria-label="Canlı sınıfları" className="flex gap-1.5 overflow-x-auto pb-1 @3xl:flex-wrap">
+      <nav aria-label={CANLI_SINIFLARI_ETIKETI} className="flex gap-1.5 overflow-x-auto pb-1 @3xl:flex-wrap">
         <button type="button" aria-pressed={!classId && !query} className={chip(!classId && !query)} onClick={() => openClass("")}>Bütün sınıflar <span className="font-normal opacity-75">{shown.length}</span></button>
         {groups.map((g) => (
           <button key={g.id} type="button" aria-pressed={classId === g.id && !query} className={chip(classId === g.id && !query)} onClick={() => openClass(g.id)}>{g.label} <span className="font-normal opacity-75">{g.list.length}</span></button>
@@ -294,7 +295,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
       {all && (!query || term) && (
         <>
           {!term && !classId && sonIzlenenler.length > 0 && (
-            <section aria-label="Son izlediklerin">
+            <section aria-label={SON_IZLEDIKLERIN_ETIKETI}>
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-[19px] font-bold">Son izlediklerin</h2>
               </div>
