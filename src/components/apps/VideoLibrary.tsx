@@ -7,7 +7,7 @@ import type { DocTarget, LibraryVideo, Provider, SourceState, SpeciesVideos, Vid
 import { Icon } from "../bits";
 import { DubPlayer } from "./DubPlayer";
 import { useOs } from "../os/context";
-import { BELGESEL_ARA_ETIKETI, BELGESEL_ARA_YER_TUTUCU, CANLI_SINIFLARI_ETIKETI, DIL_ETIKETI, OYINATICI_ETIKETI, SON_IZLEDIKLERIN_ETIKETI, VIDEO_BAGLANTISI_ETIKETI, VIDEO_BAGLANTISI_YER_TUTUCU, VIDEO_KAYNAGI_ETIKETI } from "@/lib/mode";
+import { BELGESEL_ARA_ETIKETI, BELGESEL_ARA_YER_TUTUCU, CANLI_SINIFLARI_ETIKETI, DIL_ETIKETI, OYINATICI_ETIKETI, SON_IZLEDIKLERIN_ETIKETI, VIDEO_BAGLANTISI_ETIKETI, VIDEO_BAGLANTISI_YER_TUTUCU, VIDEO_KAYNAGI_ETIKETI, TURKCE_SES_ALTYAZIYLA_IZLE_METNI, KAPAT_METNI, BUTUN_DILLER_SECENEGI, TURKCE_SES_ALTYAZI_SECENEGI, INGILIZCE_SECENEGI, BUTUN_KAYNAKLAR_SECENEGI, BAGLANTIYLA_EKLE_METNI, BUTUN_SINIFLAR_METNI, YENIDEN_DENE_METNI, BELGESELLER_YUKLENIYOR_METNI, VIDEO_ARSIVLERINDE_ARANIYOR_METNI, AKRABA_BELGESELLER_NOTU, YAKIN_AKRABALARI_BASLIGI, SUZGECLE_VIDEO_YOK_METNI, ARSIVLERDE_CANLI_ARA_METNI, ARANIYOR_METNI, YENI_BELGESEL_BULUNAMADI_METNI, YOUTUBE_ARAMA_KAPALI_METNI, YOUTUBE_DAHA_FAZLASI_METNI, YOUTUBE_DA_ARA_METNI, IZLENDI_ROZETI_METNI, SINIFI_ETIKETI, SECIN_SECENEGI, DILI_ETIKETI, TURKCE_SECENEGI, TURKCE_ALTYAZI_SECENEGI, BILMIYORUM_SECENEGI, DENETLENIYOR_METNI, EKLE_IZLE_METNI, VIDEO_EKLE_ACIKLAMASI, OYNATMA_LISTESI_ETIKETI, videoListedenCikarEtiketi } from "@/lib/mode";
 import { norm } from "./search";
 
 const PROVIDERS: Record<Provider, string> = { youtube: "YouTube", dailymotion: "Dailymotion", archive: "Archive.org", vimeo: "Vimeo" };
@@ -232,13 +232,13 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
               <p className="mt-0.5 text-[13px] text-white/80">{playing.channel} · {labelOf(playing.classId)} · {LANGS[playing.lang]}</p>
               {playing.provider === "archive" && dubbing !== keyOf(playing) && (
                 <button type="button" className="mt-2 btn bg-needle! hover:bg-[#b92f0f]!" onClick={() => setDubbing(keyOf(playing))}>
-                  <Icon name="vol" size={14} /> Türkçe ses ve altyazıyla izle
+                  <Icon name="vol" size={14} /> {TURKCE_SES_ALTYAZIYLA_IZLE_METNI}
                 </button>
               )}
               {playing.provider === "youtube" && playing.lang !== "tr" && <p className="mt-1 max-w-[70ch] text-[13px] text-white/80">Türkçe altyazı: oynatıcıda dişli simgesi › Altyazılar › Otomatik çevir › Türkçe. Kanal Türkçe ses eklediyse aynı menüde “Ses parçası” görünür.</p>}
             </div>
             <a className="btn bg-white/10! hover:bg-white/20!" href={pageUrl(playing)} target="_blank" rel="noreferrer">{PROVIDERS[playing.provider]}’da aç <Icon name="link" size={14} /></a>
-            <button type="button" className="btn bg-white/10! hover:bg-white/20!" onClick={() => setPlaying(null)}>Kapat</button>
+            <button type="button" className="btn bg-white/10! hover:bg-white/20!" onClick={() => setPlaying(null)}>{KAPAT_METNI}</button>
           </div>
         </section>
       )}
@@ -249,39 +249,39 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
           <input type="search" className="field pl-9!" value={text} onChange={(e) => setText(e.target.value)} placeholder={BELGESEL_ARA_YER_TUTUCU} aria-label={BELGESEL_ARA_ETIKETI} />
         </form>
         <select className="field w-auto!" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)} aria-label={DIL_ETIKETI}>
-          <option value="">Bütün diller</option><option value="tr">Türkçe ses ya da altyazı</option><option value="en">İngilizce</option>
+          <option value="">{BUTUN_DILLER_SECENEGI}</option><option value="tr">{TURKCE_SES_ALTYAZI_SECENEGI}</option><option value="en">{INGILIZCE_SECENEGI}</option>
         </select>
         <select className="field w-auto!" value={provider} onChange={(e) => setProvider(e.target.value as Provider | "")} aria-label={VIDEO_KAYNAGI_ETIKETI}>
-          <option value="">Bütün kaynaklar</option>
+          <option value="">{BUTUN_KAYNAKLAR_SECENEGI}</option>
           {(Object.keys(PROVIDERS) as Provider[]).map((p) => <option key={p} value={p}>{PROVIDERS[p]}</option>)}
         </select>
-        <button type="button" className="btn bg-needle! hover:bg-[#b92f0f]!" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>Bağlantıyla ekle</button>
+        <button type="button" className="btn bg-needle! hover:bg-[#b92f0f]!" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>{BAGLANTIYLA_EKLE_METNI}</button>
       </div>
 
       {adding && <AddVideo classId={classId || sp?.data?.classId || ""} onAdded={(v) => { setAll((l) => [...(l ?? []).filter((x) => keyOf(x) !== keyOf(v) || !x.own), v]); setAdding(false); play(v); os.say(`“${labelOf(v.classId)}” sınıfına eklendi.`); }} />}
 
       <nav aria-label={CANLI_SINIFLARI_ETIKETI} className="flex gap-1.5 overflow-x-auto pb-1 @3xl:flex-wrap">
-        <button type="button" aria-pressed={!classId && !query} className={chip(!classId && !query)} onClick={() => openClass("")}>Bütün sınıflar <span className="font-normal opacity-75">{shown.length}</span></button>
+        <button type="button" aria-pressed={!classId && !query} className={chip(!classId && !query)} onClick={() => openClass("")}>{BUTUN_SINIFLAR_METNI} <span className="font-normal opacity-75">{shown.length}</span></button>
         {groups.map((g) => (
           <button key={g.id} type="button" aria-pressed={classId === g.id && !query} className={chip(classId === g.id && !query)} onClick={() => openClass(g.id)}>{g.label} <span className="font-normal opacity-75">{g.list.length}</span></button>
         ))}
       </nav>
 
-      {error && <div className="grid justify-items-start gap-2"><p role="alert">{error}</p><button type="button" className="btn bg-white! text-ink!" onClick={() => { setError(null); setRetry((n) => n + 1); }}>Yeniden dene</button></div>}
-      {!all && !error && <p role="status" className="text-white/80">Belgeseller yükleniyor…</p>}
+      {error && <div className="grid justify-items-start gap-2"><p role="alert">{error}</p><button type="button" className="btn bg-white! text-ink!" onClick={() => { setError(null); setRetry((n) => n + 1); }}>{YENIDEN_DENE_METNI}</button></div>}
+      {!all && !error && <p role="status" className="text-white/80">{BELGESELLER_YUKLENIYOR_METNI}</p>}
 
       {query && !term && (
         <section aria-live="polite">
           <h2 className="text-[22px] font-bold">{sp?.data?.title ?? target.label ?? "Bu canlı"} belgeselleri</h2>
-          {!sp && <p role="status" className="mt-2 text-white/80">Video arşivlerinde aranıyor…</p>}
+          {!sp && <p role="status" className="mt-2 text-white/80">{VIDEO_ARSIVLERINDE_ARANIYOR_METNI}</p>}
           {sp?.error && <p role="alert" className="mt-2">{sp.error}</p>}
           {sp?.data && (
             <>
-              {sp.data.matches.filter(keep).length ? <ul className={`mt-3 ${grid}`}>{cards(sp.data.matches.filter(keep))}</ul> : <p className="mt-2 max-w-[65ch]">Adı geçen bir belgesel bulunamadı. Aşağıda akrabalarının ve sınıfının belgeselleri var; YouTube’da bulduğunuz bir videoyu da “Bağlantıyla ekle” ile buraya alabilirsiniz.</p>}
+              {sp.data.matches.filter(keep).length ? <ul className={`mt-3 ${grid}`}>{cards(sp.data.matches.filter(keep))}</ul> : <p className="mt-2 max-w-[65ch]">{AKRABA_BELGESELLER_NOTU}</p>}
               <Outside query={`${sp.data.title} belgeseli`} sources={sp.data.sources} />
               {sp.data.kin.filter(keep).length > 0 && (
                 <>
-                  <h2 className="mt-8 text-[22px] font-bold">Yakın akrabaları</h2>
+                  <h2 className="mt-8 text-[22px] font-bold">{YAKIN_AKRABALARI_BASLIGI}</h2>
                   <ul className={`mt-3 ${grid}`}>{cards(sp.data.kin.filter(keep))}</ul>
                 </>
               )}
@@ -297,7 +297,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
           {!term && !classId && sonIzlenenler.length > 0 && (
             <section aria-label={SON_IZLEDIKLERIN_ETIKETI}>
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-[19px] font-bold">Son izlediklerin</h2>
+                <h2 className="text-[19px] font-bold">{SON_IZLEDIKLERIN_ETIKETI}</h2>
               </div>
               <ul className={`mt-2 flex snap-x gap-3 overflow-x-auto pb-2 *:w-[190px] *:shrink-0 *:snap-start @3xl:*:w-[230px]`}>{cards(sonIzlenenler, true)}</ul>
             </section>
@@ -306,7 +306,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
             <section>
               <h2 className="text-[22px] font-bold">{labelOf(classId)}</h2>
               <ul className={`mt-3 ${grid}`}>{cards(groups.find((g) => g.id === classId)!.list)}</ul>
-              {!groups.find((g) => g.id === classId)!.list.length && <p className="text-white/85">Bu süzgeçlerle video yok.</p>}
+              {!groups.find((g) => g.id === classId)!.list.length && <p className="text-white/85">{SUZGECLE_VIDEO_YOK_METNI}</p>}
             </section>
           ) : (
             groups.filter((g) => g.list.length).map((g) => (
@@ -323,11 +323,11 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
           {term.length >= 2 && (
             <section aria-live="polite" className="border-t border-white/15 pt-4">
               <h2 className="text-[19px] font-bold">Video arşivlerinde “{text.trim()}”</h2>
-              {!liveNow ? <button type="button" className="btn mt-2 bg-white! text-ink!" onClick={() => void searchArchives()}>Arşivlerde canlı ara</button>
-                : liveNow.busy ? <p role="status" className="mt-2 text-white/80">Aranıyor…</p>
+              {!liveNow ? <button type="button" className="btn mt-2 bg-white! text-ink!" onClick={() => void searchArchives()}>{ARSIVLERDE_CANLI_ARA_METNI}</button>
+                : liveNow.busy ? <p role="status" className="mt-2 text-white/80">{ARANIYOR_METNI}</p>
                 : <>
                     {liveNow.error && <p role="alert" className="mt-2">{liveNow.error}</p>}
-                    {fresh.length ? <ul className={`mt-3 ${grid}`}>{cards(fresh)}</ul> : !liveNow.error && <p className="mt-2">Yeni bir belgesel bulunamadı.</p>}
+                    {fresh.length ? <ul className={`mt-3 ${grid}`}>{cards(fresh)}</ul> : !liveNow.error && <p className="mt-2">{YENI_BELGESEL_BULUNAMADI_METNI}</p>}
                     <Outside query={`${text.trim()} belgeseli`} sources={liveNow.sources} />
                   </>}
             </section>
@@ -345,10 +345,10 @@ function Outside({ query, sources }: { query: string; sources: SourceState[] }) 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-white/8 p-3 text-[13px]">
       <p className="min-w-0 flex-1 basis-64">
-        {noKey ? "YouTube’un tamamında arama burada kapalı. YouTube’da arayıp beğendiğiniz videonun bağlantısını ekleyin; burada oynar." : "Aradığınızı bulamadınız mı? YouTube’da daha fazlası olabilir."}
+        {noKey ? YOUTUBE_ARAMA_KAPALI_METNI : YOUTUBE_DAHA_FAZLASI_METNI}
         {down.length > 0 && ` ${down.join(" ve ")} şu anda yanıt vermedi.`}
       </p>
-      <a className="btn bg-white/10! hover:bg-white/20!" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`} target="_blank" rel="noreferrer">YouTube’da ara <Icon name="link" size={14} /></a>
+      <a className="btn bg-white/10! hover:bg-white/20!" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`} target="_blank" rel="noreferrer">{YOUTUBE_DA_ARA_METNI} <Icon name="link" size={14} /></a>
     </div>
   );
 }
@@ -367,8 +367,8 @@ function Card({ v, on, onPlay, onRemove, ilerlemeYuzdesiGoster = false }: { v: L
             <img src={v.thumb} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
           )}
           <span className="absolute inset-0 grid place-items-center"><span className="grid size-11 place-items-center rounded-full bg-black/65 group-hover:bg-needle"><Icon name="play" size={18} fill /></span></span>
-          {(v.duration || v.kind === "playlist") && <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">{v.kind === "playlist" ? "Oynatma listesi" : length(v.duration!)}</span>}
-          {izlendiMi(v.provider, v.id) && <span className="absolute left-1.5 top-1.5 rounded bg-[#1d7a4d] px-1.5 py-0.5 text-[11px] font-semibold text-white">İzlendi</span>}
+          {(v.duration || v.kind === "playlist") && <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">{v.kind === "playlist" ? OYNATMA_LISTESI_ETIKETI : length(v.duration!)}</span>}
+          {izlendiMi(v.provider, v.id) && <span className="absolute left-1.5 top-1.5 rounded bg-[#1d7a4d] px-1.5 py-0.5 text-[11px] font-semibold text-white">{IZLENDI_ROZETI_METNI}</span>}
           {iler && <span className="absolute inset-x-0 bottom-0 h-1 bg-white/35"><span className="block h-full bg-[#e5484d]" style={{ width: `${yuzde}%` }} /></span>}
         </span>
         <span className="mt-2 line-clamp-2 block text-[14px] font-semibold leading-snug group-hover:underline">{v.title}</span>
@@ -376,7 +376,7 @@ function Card({ v, on, onPlay, onRemove, ilerlemeYuzdesiGoster = false }: { v: L
         <span className="mt-0.5 block truncate text-[12px] text-white/75">{v.channel}</span>
         <span className="block truncate text-[12px] text-white/75">{v.channel.startsWith(PROVIDERS[v.provider]) ? "" : `${PROVIDERS[v.provider]} · `}{LANGS[v.lang]}</span>
       </button>
-      {onRemove && <button type="button" onClick={onRemove} aria-label={`${v.title} videosunu listeden çıkar`} className="absolute right-1 top-1 grid size-8 place-items-center rounded-full bg-black/75 hover:bg-needle"><Icon name="close" size={14} /></button>}
+      {onRemove && <button type="button" onClick={onRemove} aria-label={videoListedenCikarEtiketi(v.title)} className="absolute right-1 top-1 grid size-8 place-items-center rounded-full bg-black/75 hover:bg-needle"><Icon name="close" size={14} /></button>}
     </li>
   );
 }
@@ -404,14 +404,14 @@ function AddVideo({ classId, onAdded }: { classId: string; onAdded: (v: LibraryV
       }}
     >
       <label className="grid gap-1 text-[13px] font-semibold">{VIDEO_BAGLANTISI_ETIKETI}<input className="field" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder={VIDEO_BAGLANTISI_YER_TUTUCU} /></label>
-      <label className="grid gap-1 text-[13px] font-semibold">Sınıfı
-        <select className="field" required value={cls} onChange={(e) => setCls(e.target.value)}><option value="">Seçin</option>{DOC_CLASSES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
+      <label className="grid gap-1 text-[13px] font-semibold">{SINIFI_ETIKETI}
+        <select className="field" required value={cls} onChange={(e) => setCls(e.target.value)}><option value="">{SECIN_SECENEGI}</option>{DOC_CLASSES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
       </label>
-      <label className="grid gap-1 text-[13px] font-semibold">Dili
-        <select className="field" value={lang} onChange={(e) => setLang(e.target.value)}><option value="tr">Türkçe</option><option value="tr-alt">Türkçe altyazı</option><option value="en">İngilizce</option><option value="bilinmiyor">Bilmiyorum</option></select>
+      <label className="grid gap-1 text-[13px] font-semibold">{DILI_ETIKETI}
+        <select className="field" value={lang} onChange={(e) => setLang(e.target.value)}><option value="tr">{TURKCE_SECENEGI}</option><option value="tr-alt">{TURKCE_ALTYAZI_SECENEGI}</option><option value="en">{INGILIZCE_SECENEGI}</option><option value="bilinmiyor">{BILMIYORUM_SECENEGI}</option></select>
       </label>
-      <button className="btn bg-white! text-ink!" disabled={busy}>{busy ? "Denetleniyor…" : "Ekle ve izle"}</button>
-      <p className="text-[12px] text-white/80 @2xl:col-span-4">YouTube videosu ya da oynatma listesi, Dailymotion, Vimeo ve Archive.org bağlantıları çalışır. Eklediğiniz video yalnızca bu tarayıcıda görünür.</p>
+      <button className="btn bg-white! text-ink!" disabled={busy}>{busy ? DENETLENIYOR_METNI : EKLE_IZLE_METNI}</button>
+      <p className="text-[12px] text-white/80 @2xl:col-span-4">{VIDEO_EKLE_ACIKLAMASI}</p>
       {err && <p role="alert" className="rounded-md bg-[#fbdcd3] px-3 py-2 text-[13px] text-ink @2xl:col-span-4">{err}</p>}
     </form>
   );
