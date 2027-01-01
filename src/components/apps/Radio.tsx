@@ -6,7 +6,7 @@ import { playOrganism, stop, sweep, useAudio, waveform } from "@/lib/audio";
 import { audibleShift } from "@/lib/synth";
 import { Icon } from "../bits";
 import { useOs } from "../os/context";
-import { FREKANS_KADRANI_ETIKETI, UYKU_ZAMANLAYICISI_ETIKETI } from "@/lib/mode";
+import { FREKANS_KADRANI_ETIKETI, RADYO_HZ_YER_TUTUCU, UYKU_ZAMANLAYICISI_ETIKETI } from "@/lib/mode";
 import { Near } from "./Near";
 
 const MARKS = [10, 100, 1000, 10000, 100000, 1000000];
@@ -71,7 +71,7 @@ export function Radio() {
       >
         <label className="flex items-center gap-2 text-[13px] font-semibold">
           İstediğiniz frekans
-          <input className="field w-36!" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder="432" />
+          <input className="field w-36!" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder={RADYO_HZ_YER_TUTUCU} />
           Hz
         </label>
         <button className="btn bg-white! text-ink!">Dinle</button>

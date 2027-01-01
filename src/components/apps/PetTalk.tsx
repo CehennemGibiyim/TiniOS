@@ -9,7 +9,7 @@ import { fmt } from "@/lib/freq";
 import { renderSynth } from "@/lib/synth";
 import { Icon, Loading, Seg } from "../bits";
 import { useOs } from "../os/context";
-import { HEDEF_HAYVAN_ETIKETI } from "@/lib/mode";
+import { HEDEF_HAYVAN_ETIKETI, NIYET_YER_TUTUCU } from "@/lib/mode";
 
 type Mod = "cevir" | "dinle" | "alistirma";
 const PUAN_KEY = "tinios-dil-puan";
@@ -229,7 +229,7 @@ export function PetTalk() {
             </label>
             <label className="block">
               <span className="mb-1 block text-[13px] font-semibold">Ne söylemek istiyorsunuz? (yalnızca notunuz için)</span>
-              <input className="field" value={niyet} onChange={(e) => setNiyet(e.target.value)} placeholder="Örn. Mama zamanı, hadi gel…" />
+              <input className="field" value={niyet} onChange={(e) => setNiyet(e.target.value)} placeholder={NIYET_YER_TUTUCU} />
             </label>
           </div>
           <p className="max-w-[68ch] text-[13px] text-soft">{hedef.aciklama}</p>

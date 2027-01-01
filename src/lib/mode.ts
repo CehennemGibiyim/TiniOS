@@ -515,3 +515,9 @@ export const KAYNAK_BAGLANTISI_ETIKETI = "Kaynak bağlantısı";
 export const KAYNAK_BAGLANTISI_YER_TUTUCU = "https://";
 export const EKLENIYOR_METNI = "Ekleniyor…";
 export const ARSIVE_EKLE_METNI = "Arşive ekle";
+
+export const RADYO_HZ_YER_TUTUCU = "432";
+export const YASAM_AGACI_ARA_YER_TUTUCU = "Karınca, sarıçam, Ursus…";
+export const VIDEO_BAGLANTISI_ETIKETI = "Video bağlantısı";
+export const VIDEO_BAGLANTISI_YER_TUTUCU = "https://www.youtube.com/watch?v=…";
+export const NIYET_YER_TUTUCU = "Örn. Mama zamanı, hadi gel…";

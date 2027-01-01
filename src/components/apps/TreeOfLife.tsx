@@ -5,7 +5,7 @@ import type { Branch, TaxonLite } from "@/lib/types";
 import { count, fmt, RANKS, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Thumb } from "../bits";
 import { useOs } from "../os/context";
-import { BU_DALDAN_FREKANSI_ISLENENLER_BASLIGI, DAL_YOLU_ETIKETI } from "@/lib/mode";
+import { BU_DALDAN_FREKANSI_ISLENENLER_BASLIGI, DAL_YOLU_ETIKETI, YASAM_AGACI_ARA_YER_TUTUCU } from "@/lib/mode";
 import { Results } from "./search";
 import { Members, membersOf } from "./Members";
 import lineages from "@/data/lineage.json";
@@ -59,7 +59,7 @@ export function TreeOfLife() {
         <label className="relative block w-full @2xl:w-80">
           <span className="sr-only">Bütün canlılarda ara</span>
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-soft"><Icon name="search" size={16} /></span>
-          <input className="field pl-9!" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Karınca, sarıçam, Ursus…" />
+          <input className="field pl-9!" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={YASAM_AGACI_ARA_YER_TUTUCU} />
         </label>
       </header>
 
