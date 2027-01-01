@@ -470,3 +470,6 @@ export const OLCUMU_SIL_ETIKETI = "Ölçümü sil";
 export const NOTU_SIL_ETIKETI = "Notu sil";
 export const YENI_NOT_ETIKETI = "Yeni not";
 export const YENI_NOT_YER_TUTUCU = "Dinlerken ne fark ettiniz?";
+
+export const UYKU_ZAMANLAYICISI_ETIKETI = "Uyku zamanlayıcısı";
+export const FREKANS_KADRANI_ETIKETI = "Frekans kadranı";

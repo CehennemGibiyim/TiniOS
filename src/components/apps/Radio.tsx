@@ -6,6 +6,7 @@ import { playOrganism, stop, sweep, useAudio, waveform } from "@/lib/audio";
 import { audibleShift } from "@/lib/synth";
 import { Icon } from "../bits";
 import { useOs } from "../os/context";
+import { FREKANS_KADRANI_ETIKETI, UYKU_ZAMANLAYICISI_ETIKETI } from "@/lib/mode";
 import { Near } from "./Near";
 
 const MARKS = [10, 100, 1000, 10000, 100000, 1000000];
@@ -80,7 +81,7 @@ export function Radio() {
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
         <label className="flex items-center gap-2 font-semibold">
           Uyku zamanlayıcısı
-          <select className="field w-auto py-1" value={uyku} onChange={(e) => setUyku(Number(e.target.value))} aria-label="Uyku zamanlayıcısı">
+          <select className="field w-auto py-1" value={uyku} onChange={(e) => setUyku(Number(e.target.value))} aria-label={UYKU_ZAMANLAYICISI_ETIKETI}>
             <option value={0}>Kapalı</option>
             <option value={5}>5 dk</option>
             <option value={10}>10 dk</option>
@@ -164,7 +165,7 @@ function Dial({ organisms, hz, onSweep, onPick }: { organisms: Organism[]; hz: n
   };
   return (
     <div
-      ref={bar} role="slider" tabIndex={0} aria-label="Frekans kadranı" aria-valuemin={F_MIN} aria-valuemax={F_MAX} aria-valuenow={Math.round(hz)} aria-valuetext={fmt(hz)} onKeyDown={key}
+      ref={bar} role="slider" tabIndex={0} aria-label={FREKANS_KADRANI_ETIKETI} aria-valuemin={F_MIN} aria-valuemax={F_MAX} aria-valuenow={Math.round(hz)} aria-valuetext={fmt(hz)} onKeyDown={key}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         drag.current = { x: e.clientX, moved: false };
