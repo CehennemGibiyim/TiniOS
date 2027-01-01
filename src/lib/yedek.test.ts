@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { YEREL_VERI_BAZLARI, yerelHesapYaz } from "./mode";
-import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, ICERIGI_GOSTER_METNI, KAPSAM_ANLADIM_METNI, VAZGEC_METNI, YEDEK_BILGI_ID, YEDEK_DOKUM_UYARI_ID, YEDEK_DOSYASI_SEC_ETIKETI, YEDEK_HATA_ID, YEDEK_KAPSAM_UYARI_ID, YEDEK_OKUNAMADI_METNI, YEDEK_YUKLENDI_METNI, YEDEGI_INDIR_METNI, YEDEKTEN_YUKLE_METNI, YUKLEME_ONIZLEME_BASLIGI, ayarDokumBasligi, ayarSatirMetinleri, bolumEtiketi, yedekOzetiSatiri, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type Yedek, type YedekOzeti } from "./yedek";
+import { DOKUM_UYARI, KAPSAM_ONAY_ISTE, KAPSAM_YAZILACAK, ICERIGI_GOSTER_METNI, KAPSAM_ANLADIM_METNI, VAZGEC_METNI, YEDEK_BILGI_ID, YEDEK_DOKUM_UYARI_ID, YEDEK_DOSYASI_SEC_ETIKETI, YEDEK_HATA_ID, YEDEK_KAPSAM_UYARI_ID, YEDEK_BOLUM_ACIKLAMASI, YEDEK_OKUNAMADI_METNI, YEDEK_YUKLENDI_METNI, YEDEGI_INDIR_METNI, YEDEKTEN_YUKLE_METNI, YUKLEME_ONIZLEME_BASLIGI, ayarDokumBasligi, ayarSatirMetinleri, bolumEtiketi, yedekOzetiSatiri, dokumUyariParagrafi, kapsamUyariMetni, tarihMetni, yuklemeDugmeBasligi, yuklemeDugmeMetni, yuklemeOnizlemeSatiri, yedekMetni, yedekOnizleme, yedekOzetMetni, yedekOzeti, yedekTopla, yedekYukle, type Yedek, type YedekOzeti } from "./yedek";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -343,6 +343,8 @@ describe("yedek araç sabitleri", () => {
     expect(VAZGEC_METNI).toBe("Vazgeç");
     expect(YEDEK_YUKLENDI_METNI).toBe("Yedek yüklendi; sayfa yenileniyor…");
     expect(YEDEK_OKUNAMADI_METNI).toBe("Yedek dosyası okunamadı (geçerli bir JSON değil).");
+    expect(YEDEK_BOLUM_ACIKLAMASI).toContain("yalnızca bu tarayıcıda saklanır");
+    expect(YEDEK_BOLUM_ACIKLAMASI).toContain("yedeğe girmez");
     expect(YUKLEME_ONIZLEME_BASLIGI).toBe("Yükleme önizlemesi:");
     expect(KAPSAM_ANLADIM_METNI).toBe("Farklı kapsama ait olduğunu anladım");
   });

@@ -1,6 +1,6 @@
 import { AVCI_PUAN_KEY } from "./avci";
 import { DINLEME_KEY } from "./dinleme";
-import { DOKUM_ACIK_KEY, YEREL_VERI_BAZLARI, yerelAnahtar, yerelKapsam, yerelOku } from "./mode";
+import { DOKUM_ACIK_KEY, TEMA_ACIK_ETIKETI, TEMA_KOYU_ETIKETI, YEREL_VERI_BAZLARI, yerelAnahtar, yerelKapsam, yerelOku } from "./mode";
 
 /**
  * Yerel verinin yedeğini alma / geri yükleme.
@@ -307,7 +307,7 @@ export function ayarSatirMetinleri(ayarAlanlari: string[], ayarDegerleri: Record
     const deger = ayarDegerleri[a];
     if (typeof deger === "boolean" && ACIK_KAPALI_ALANLAR.has(a)) return `${etiket}: ${deger ? "açık" : "kapalı"}`;
     if (a === "wallpaper" && typeof deger === "string") return `${etiket}: ${duvarEtiketleri[deger] ?? deger}`;
-    if (a === "tema" && typeof deger === "string") return `${etiket}: ${deger === "acik" ? "Açık" : deger === "koyu" ? "Koyu" : deger}`;
+    if (a === "tema" && typeof deger === "string") return `${etiket}: ${deger === "acik" ? TEMA_ACIK_ETIKETI : deger === "koyu" ? TEMA_KOYU_ETIKETI : deger}`;
     return etiket;
   });
 }
@@ -340,3 +340,6 @@ export function yedekOzetiSatiri(ozet: YedekOzeti): string {
 
 /** Yedek dosyası çözümlenemezse gösterilecek ileti. */
 export const YEDEK_OKUNAMADI_METNI = "Yedek dosyası okunamadı (geçerli bir JSON değil).";
+
+/** Veri yedeği bölümünün açıklama paragrafı (tek kaynaktan). */
+export const YEDEK_BOLUM_ACIKLAMASI = "Notlarınız, favorileriniz, ölçümleriniz, Atlas kayıtlarınız ve ayarlarınız (tema, duvar kâğıdı, hazır bant tercihi gibi) yalnızca bu tarayıcıda saklanır. Yedeği indirip saklayın; başka tarayıcıya ya da cihaza yükleyerek taşıyabilirsiniz. Şifreniz ve hesap bilgileriniz yedeğe girmez.";

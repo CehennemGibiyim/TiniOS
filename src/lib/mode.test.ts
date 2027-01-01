@@ -6,6 +6,7 @@ AYAR_BASLIK_ARSIV, AYAR_BASLIK_DUVAR, AYAR_BASLIK_HATIRLATMA, AYAR_BASLIK_HESAP,
 HAZIR_BANT_TOGGLE_ACIKLAMASI, SES_DUZEYI_METNI, TOGGLE_ACILIS_ACIKLAMASI, TOGGLE_ACILIS_ETIKETI, TOGGLE_HAREKET_ACIKLAMASI, TOGGLE_HAREKET_ETIKETI, TOGGLE_KISA_SESLI_ONAY_ACIKLAMASI, TOGGLE_KISA_SESLI_ONAY_ETIKETI, TOGGLE_SESLI_ONAY_ACIKLAMASI, TOGGLE_SESLI_ONAY_ETIKETI,
 ADINIZ_IPUCU_METNI, ADINIZ_METNI, EPOSTA_ETIKETI, EPOSTA_IPUCU_METNI, HARITA_IPUCU_YAYIN_GECIKMESI_MS, MISAFIR_ADI, MISAFIR_GEZ_METNI, SIFREMI_UNUTTUM_METNI, YA_DA_METNI,
 GIRIS_ALT_METNI, STATIK_NOT_METNI,
+BILDIRIM_DESTEKSIZ_METNI, BILDIRIM_IZIN_RED_METNI, DOKUM_HATIRLA_ACIKLAMASI, DOKUM_HATIRLA_ETIKETI, HATIRLATMA_ACIKLAMASI, HATIRLATMA_ACIK_METNI, HER_GUN_HATIRLAT_METNI, KENDI_SPEKTRUMUM_METNI, TEMA_ACIK_ETIKETI, TEMA_ACIKLAMASI, TEMA_KOYU_ETIKETI, VERI_KAYNAKLARI_METNI,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -166,5 +167,23 @@ describe("giriş alt metinleri", () => {
   it("alt bilgi ve statik sürüm notu sabittir", () => {
     expect(GIRIS_ALT_METNI).toBe("Hesabınızla notlarınız, favorileriniz ve ölçümleriniz kullandığınız cihaza bağlı kalmaz. Misafir olarak biriktirdikleriniz, giriş yaptığınızda hesabınıza taşınır.");
     expect(STATIK_NOT_METNI).toBe("Bu, GitHub Pages statik sürümüdür: sunucu olmadığından hesap yalnızca bu tarayıcıda saklanır ve verileriniz cihazınızda kalır.");
+  });
+});
+
+describe("bölüm açıklama metinleri", () => {
+  it("tema, hatırlatma, duvar ve veri kaynakları metinleri sabittir", () => {
+    expect(TEMA_ACIK_ETIKETI).toBe("Açık");
+    expect(TEMA_KOYU_ETIKETI).toBe("Koyu");
+    expect(TEMA_ACIKLAMASI).toBe("Pencere ve panellerin aydınlığı. Masaüstü kabuğu her temada koyu kalır; Belgesel ve Radyo kendi koyu tasarımlarını korur.");
+    expect(HATIRLATMA_ACIKLAMASI).toBe("Açarsanız, her gün bir kez günün canlısı için bildirim alırsınız. Bildirim yalnızca TınıOS açıkken gelir; dokununca canlı dosyası açılır ve sesi çalar.");
+    expect(HATIRLATMA_ACIK_METNI).toBe("Hatırlatma açık — kapatmak için dokunun");
+    expect(HER_GUN_HATIRLAT_METNI).toBe("Her gün hatırlat");
+    expect(BILDIRIM_DESTEKSIZ_METNI).toBe("Bu tarayıcı sistem bildirimlerini desteklemiyor.");
+    expect(BILDIRIM_IZIN_RED_METNI).toBe("Bildirim izni tarayıcıda reddedilmiş; hatırlatma için adres çubuğundaki kilit simgesinden izin vermeniz gerekir.");
+    expect(KENDI_SPEKTRUMUM_METNI).toBe("Kendi spektrumum");
+    expect(DOKUM_HATIRLA_ETIKETI).toBe("Döküm seçimini cihazda hatırla");
+    expect(DOKUM_HATIRLA_ACIKLAMASI).toBe("Açıkken ayar dökümünün açık/kapalı seçimi bu cihazda saklanır; kapalıyken seçim yalnızca oturumda hatırlanır.");
+    expect(VERI_KAYNAKLARI_METNI).toContain("GBIF ve iNaturalist");
+    expect(VERI_KAYNAKLARI_METNI).toContain("Web Speech API");
   });
 });
