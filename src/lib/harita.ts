@@ -392,3 +392,8 @@ export function sinirMetni(kenar: "lo" | "hi"): string {
 
 /** Çip değişim duyurusunun kısa gecikmesi; basılı tutma sırasında canlı bölgeyi boğmaz. */
 export const ARALIK_DUYURU_GECIKMESI_MS = 350;
+
+/** Nokta seçimi duyurusu (canlı bölge): nokta etiketi + nokta. */
+export function noktaSecimDuyurusu(ad: string, ozet: string, disarida: boolean): string {
+  return `${noktaEtiketi(ad, ozet, disarida)}.`;
+}
