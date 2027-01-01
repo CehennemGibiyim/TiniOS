@@ -7,6 +7,7 @@ import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { yakinCanlilar } from "@/lib/yakin";
 import { Icon, Thumb } from "../bits";
 import { useOs } from "../os/context";
+import { NOTU_SIL_ETIKETI, YENI_NOT_ETIKETI, YENI_NOT_YER_TUTUCU } from "@/lib/mode";
 
 export function FavButton({ fav }: { fav: Favorite }) {
   const os = useOs();
@@ -39,7 +40,7 @@ export function NoteItem({ n }: { n: Note }) {
         <p className="whitespace-pre-wrap break-words">{n.body}</p>
         <p className="mt-0.5 text-[12px] text-soft">{when(n.createdAt)}</p>
       </div>
-      <button type="button" aria-label="Notu sil" onClick={() => os.deleteNote(n.id)} className="grid size-9 shrink-0 place-items-center rounded text-soft hover:bg-wash hover:text-ink">
+      <button type="button" aria-label={NOTU_SIL_ETIKETI} onClick={() => os.deleteNote(n.id)} className="grid size-9 shrink-0 place-items-center rounded text-soft hover:bg-wash hover:text-ink">
         <Icon name="close" size={16} />
       </button>
     </li>
@@ -70,7 +71,7 @@ export function Notes({ refKey, label }: { refKey: string; label: string }) {
           setBusy(false);
         }}
       >
-        <textarea className="field min-h-20" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} placeholder="Dinlerken ne fark ettiniz?" aria-label="Yeni not" />
+        <textarea className="field min-h-20" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} placeholder={YENI_NOT_YER_TUTUCU} aria-label={YENI_NOT_ETIKETI} />
         {err && <p role="alert" className="text-[13px] text-[#8b2209]">{err}</p>}
         <button className="btn" disabled={busy || !text.trim()}>{busy ? "Kaydediliyor…" : "Notu kaydet"}</button>
       </form>

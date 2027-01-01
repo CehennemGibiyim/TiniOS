@@ -461,3 +461,12 @@ export const ETKILENEN_CANLI_ARA_YER_TUTUCU = "Canlı ara";
 export const CANLI_ARA_ETIKETI = "Canlı ara";
 export const BASLAT_ARA_YER_TUTUCU = "Her canlıyı arayın: karınca, çınar, yunus…";
 export const MENUYU_KAPAT_ETIKETI = "Menüyü kapat";
+
+export const DINLE_ETIKETI = "Dinle";
+export const SES_INDIR_BASLIK_METNI = "Ses dosyasını cihazınıza indirin";
+export const KLASORLER_ETIKETI = "Klasörler";
+export const OLCUMU_SIL_ETIKETI = "Ölçümü sil";
+
+export const NOTU_SIL_ETIKETI = "Notu sil";
+export const YENI_NOT_ETIKETI = "Yeni not";
+export const YENI_NOT_YER_TUTUCU = "Dinlerken ne fark ettiniz?";

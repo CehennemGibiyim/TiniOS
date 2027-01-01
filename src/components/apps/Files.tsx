@@ -13,7 +13,7 @@ function olcumCsv(liste: readonly Measurement[]): string {
 import { fmt, short, ZONES, zoneOf } from "@/lib/freq";
 import { playTone } from "@/lib/audio";
 import { cubukYukseklikleri } from "@/lib/cizim";
-import { ozelDuvarYaz } from "@/lib/mode";
+import { KLASORLER_ETIKETI, OLCUMU_SIL_ETIKETI, ozelDuvarYaz } from "@/lib/mode";
 import { Icon, Thumb } from "../bits";
 import { selectionOf, useOs } from "../os/context";
 import { NoteItem, when } from "./parts";
@@ -61,7 +61,7 @@ export function Files() {
 
   return (
     <div className="flex min-h-full flex-col @xl:flex-row">
-      <nav aria-label="Klasörler" className="flex shrink-0 gap-1 overflow-x-auto border-b border-line bg-wash p-2 @xl:w-44 @xl:flex-col @xl:border-b-0 @xl:border-r">
+      <nav aria-label={KLASORLER_ETIKETI} className="flex shrink-0 gap-1 overflow-x-auto border-b border-line bg-wash p-2 @xl:w-44 @xl:flex-col @xl:border-b-0 @xl:border-r">
         {folders.map(([id, label, n]) => (
           <button key={id} type="button" aria-current={folder === id || undefined} onClick={() => setFolder(id)} className={`flex shrink-0 items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-[14px] font-semibold ${folder === id ? "bg-pane shadow-sm" : "hover:bg-wash"}`}>
             {label}<span className="text-[12px] tabular-nums text-soft">{n}</span>
@@ -127,7 +127,7 @@ export function Files() {
                   <button type="button" className="btn btn-line" onClick={() => playTone(m.peak, `olcum:${m.id}`, m.label)}>Tonu çal</button>
                   <button type="button" className="btn btn-line" onClick={() => duvarYap(m)}>Duvar yap</button>
                   {m.ref && <button type="button" className="btn btn-line" onClick={() => openRef(m.ref!, m.label)}>Aç</button>}
-                  <button type="button" aria-label="Ölçümü sil" onClick={() => os.deleteMeasurement(m.id)} className="grid size-9 place-items-center rounded text-soft hover:bg-wash"><Icon name="close" size={16} /></button>
+                  <button type="button" aria-label={OLCUMU_SIL_ETIKETI} onClick={() => os.deleteMeasurement(m.id)} className="grid size-9 place-items-center rounded text-soft hover:bg-wash"><Icon name="close" size={16} /></button>
                 </li>
               ))}
             </ul>
