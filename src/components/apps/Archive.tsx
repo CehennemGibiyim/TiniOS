@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Organism } from "@/lib/types";
 import { F_MAX, F_MIN, fmt, short, toHz, toPos, ZONES, zoneOf, type Zone } from "@/lib/freq";
-import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, CANLI_EKLE_METNI, SUZGEC_TEMIZLE_METNI, ARALIK_DUYURU_GECIKMESI_MS, OZET_ROZET_SURESI_MS, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, CETVEL_ISARETLERI, bosListeMetni, dinlemeSayacMetni, satirAcEtiketi, hazirDugmeStili, sesEtiketi, BANT_SECIM_ETIKETI, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, noktaSecimDuyurusu, noktaSinifi, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HARITA_SURUKLE_IPUCU_METNI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, sinirMetni, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
+import { HAZIR_ARALIKLAR, aralikAyni, aralikBasligi, aralikSecildiMetni, aralikTemizlendiMetni, CANLI_EKLE_METNI, SUZGEC_TEMIZLE_METNI, ARALIK_DUYURU_GECIKMESI_MS, ayarTekrarCarpani, ayarTekrarGecikmesi, OZET_ROZET_SURESI_MS, ARA_ETIKETI, BAGLANTI_KOPYALA_METNI, CETVEL_ISARETLERI, bosListeMetni, dinlemeSayacMetni, satirAcEtiketi, hazirDugmeStili, sesEtiketi, BANT_SECIM_ETIKETI, GRUP_ETIKETI, GRUP_TUM_METNI, SIRALAMA_ETIKETI, SIRALAMA_SECENEKLERI, noktaBasligi, noktaEtiketi, noktaSecimDuyurusu, noktaSinifi, BANT_SECIM_TUM_METNI, HARITA_DUGME_METNI, HARITA_GRUP_ETIKETI, HARITA_SURUKLE_IPUCU_METNI, HAZIRDA_BANDI_SEC_METNI, YALNIZCA_FAVORILER_METNI, bantIzgarasiBasligi, bantIzgarasiEtiketi, bantSecimMetni, HARITADA_GOSTER_ETIKETI, HARITADA_GOSTER_METNI, OZET_KAPAT_BASLIGI, OZET_KAPAT_ETIKETI, SURUKLEME_IPUCU_KAPAT_BASLIGI, SURUKLEME_IPUCU_KAPAT_ETIKETI, aralikOrani, ayarDugmeEtiketi, ayarDugmeMetni, bantAralikAdi, bantIpucuMetni, hzIpucuMetni, sinirGirdiEtiketi, sinirMetni, cipBasligi, cipEtiketi, cipMetni, hazirDugmeBasligi, hazirDugmeEtiketi, ozetRozetMetni, aralikAyristir, aralikDegeri, aralikIci, aralikKenari, aralikMetni, aralikOlcekle, aralikSayiMetni, aralikSayisi, bantSayisi, haritaKonumlari, hazirAralik, hazirAralikAnahtari } from "@/lib/harita";
 import { GROUPS } from "@/lib/groups";
 import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { Icon, Thumb } from "../bits";
@@ -369,14 +369,14 @@ export function Archive() {
     let adim = 0;
     const dongu = () => {
       const simdiki = aralikRef.current;
-      const sonraki = uygula(simdiki, Math.min(4, 1 + adim * 0.5));
+      const sonraki = uygula(simdiki, ayarTekrarCarpani(adim));
       if (!sonraki || !simdiki || (sonraki[0] === simdiki[0] && sonraki[1] === simdiki[1])) {
         ayarDurdur();
         return;
       }
       setAralik(sonraki);
       adim++;
-      kayit.zaman = setTimeout(dongu, Math.max(45, 150 * Math.pow(0.85, adim)));
+      kayit.zaman = setTimeout(dongu, ayarTekrarGecikmesi(adim));
     };
     kayit.zaman = setTimeout(dongu, 350);
     tekrarRef.current = kayit;

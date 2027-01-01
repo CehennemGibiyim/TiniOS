@@ -383,3 +383,6 @@ export const MISAFIR_GEZ_METNI = "Misafir olarak gez";
 export const YA_DA_METNI = "ya da";
 export const MISAFIR_ADI = "Misafir";
 export const HARITA_IPUCU_YAYIN_GECIKMESI_MS = 250;
+
+export const GIRIS_ALT_METNI = "Hesabınızla notlarınız, favorileriniz ve ölçümleriniz kullandığınız cihaza bağlı kalmaz. Misafir olarak biriktirdikleriniz, giriş yaptığınızda hesabınıza taşınır.";
+export const STATIK_NOT_METNI = "Bu, GitHub Pages statik sürümüdür: sunucu olmadığından hesap yalnızca bu tarayıcıda saklanır ve verileriniz cihazınızda kalır.";
