@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { useOs } from "../os/context";
+import { BAGLANTI_KOPYALANAMADI_METNI, KAPAT_METNI, KOD_URETILIYOR_METNI, KOPYALANDI_METNI, paylasimKoduEtiketi, QR_ACIKLAMASI, QR_ILE_PAYLAS_METNI, qrKoduEtiketi } from "@/lib/mode";
+import { BAGLANTI_KOPYALA_METNI } from "@/lib/harita";
 
 /**
  * Canlı dosyasını QR kodla paylaşma: kod tarayıcıdan üretilir, hiçbir veri
@@ -34,14 +36,14 @@ export function PaylasQR({ url, baslik }: { url: string; baslik: string }) {
       setKopyalandi(true);
       setTimeout(() => setKopyalandi(false), 2000);
     } catch {
-      os.say("Bağlantı kopyalanamadı; adresi elle kopyalayın.");
+      os.say(BAGLANTI_KOPYALANAMADI_METNI);
     }
   };
 
   return (
     <>
       <button type="button" className="btn btn-line shrink-0" onClick={() => setAcik(true)} aria-haspopup="dialog">
-        QR ile paylaş
+        {QR_ILE_PAYLAS_METNI}
       </button>
       {acik && (
         <div
@@ -51,16 +53,19 @@ export function PaylasQR({ url, baslik }: { url: string; baslik: string }) {
             if (e.target === e.currentTarget) setAcik(false);
           }}
         >
-          <div role="dialog" aria-modal="true" aria-label={`${baslik} paylaşım kodu`} className="w-[min(340px,94vw)] rounded-3xl bg-pane p-5 text-center text-ink shadow-2xl">
+          <div role="dialog" aria-modal="true" aria-label={paylasimKoduEtiketi(baslik)} className="w-[min(340px,94vw)] rounded-3xl bg-pane p-5 text-center text-ink shadow-2xl">
             <p className="text-[17px] font-bold">{baslik}</p>
-            <p className="mt-1 text-[13px] text-soft">Telefon kamerasıyla okutun; aynı canlı dosyası açılır.</p>
+            <p className="mt-1 text-[13px] text-soft">{QR_ACIKLAMASI}</p>
             <div className="mx-auto mt-3 grid size-64 place-items-center rounded-2xl bg-white p-2 ring-1 ring-line">
-              {qr ? <img src={qr} alt={`${baslik} bağlantısının QR kodu`} width={248} height={248} /> : <span className="text-[13px] text-soft">Kod üretiliyor…</span>}
+              {qr ? (
+                // eslint-disable-next-line @next/next/no-img-element -- QR data URL tarayicidan uretilir
+                <img src={qr} alt={qrKoduEtiketi(baslik)} width={248} height={248} />
+              ) : <span className="text-[13px] text-soft">{KOD_URETILIYOR_METNI}</span>}
             </div>
             <p className="mt-3 break-all text-[12px] text-soft">{url}</p>
             <div className="mt-3 flex justify-center gap-2">
-              <button type="button" className="btn" onClick={() => void kopyala()}>{kopyalandi ? "Kopyalandı" : "Bağlantıyı kopyala"}</button>
-              <button type="button" className="btn btn-line" onClick={() => setAcik(false)}>Kapat</button>
+              <button type="button" className="btn" onClick={() => void kopyala()}>{kopyalandi ? KOPYALANDI_METNI : BAGLANTI_KOPYALA_METNI}</button>
+              <button type="button" className="btn btn-line" onClick={() => setAcik(false)}>{KAPAT_METNI}</button>
             </div>
           </div>
         </div>

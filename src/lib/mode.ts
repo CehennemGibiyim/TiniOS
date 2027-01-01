@@ -554,3 +554,11 @@ export const EKLE_IZLE_METNI = "Ekle ve izle";
 export const VIDEO_EKLE_ACIKLAMASI = "YouTube videosu ya da oynatma listesi, Dailymotion, Vimeo ve Archive.org bağlantıları çalışır. Eklediğiniz video yalnızca bu tarayıcıda görünür.";
 export const OYNATMA_LISTESI_ETIKETI = "Oynatma listesi";
 export const videoListedenCikarEtiketi = (başlık: string) => `${başlık} videosunu listeden çıkar`;
+
+export const QR_ILE_PAYLAS_METNI = "QR ile paylaş";
+export const QR_ACIKLAMASI = "Telefon kamerasıyla okutun; aynı canlı dosyası açılır.";
+export const KOD_URETILIYOR_METNI = "Kod üretiliyor…";
+export const KOPYALANDI_METNI = "Kopyalandı";
+export const BAGLANTI_KOPYALANAMADI_METNI = "Bağlantı kopyalanamadı; adresi elle kopyalayın.";
+export const paylasimKoduEtiketi = (başlık: string) => `${başlık} paylaşım kodu`;
+export const qrKoduEtiketi = (başlık: string) => `${başlık} bağlantısının QR kodu`;

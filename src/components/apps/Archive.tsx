@@ -196,6 +196,8 @@ export function Archive() {
   const sirali = sort === "frekans" ? list : [...list].sort((a, b) =>
     sort === "isim" ? a.name.localeCompare(b.name, "tr") : dinlemeSayisi(b.slug) - dinlemeSayisi(a.slug) || a.peak - b.peak,
   );
+  // au.key kasitli tetikleyici: ses degistiginde sayaclar guncellenir (memo icinde kullanilmaz).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const dinlemeler = useMemo(() => dinlemeSayaclari(), [au.key]);
   // Masaüstündeki "Haritada göster" isteği: render aşamasında state'leri hizala
   // (effect içinde setState lint kuralına takılmaz, VideoLibrary deseniyle aynı).
