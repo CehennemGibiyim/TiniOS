@@ -298,7 +298,7 @@ export function Settings() {
   );
   return (
     <div className="grid content-start gap-7 p-4 @md:p-6">
-      <section aria-label="Hesap">
+      <section aria-label={AYAR_BASLIK_HESAP}>
         <h2 className="text-[17px] font-bold">{AYAR_BASLIK_HESAP}</h2>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[17px] font-bold text-white" aria-hidden="true">
@@ -324,7 +324,7 @@ export function Settings() {
         {STATIK && !os.account.guest && <YerelSifreDegistir />}
       </section>
       {STATIK && (
-        <section aria-label="Veri yedeği">
+        <section aria-label={AYAR_BASLIK_VERI_YEDEGI}>
           <h2 className="text-[17px] font-bold">{AYAR_BASLIK_VERI_YEDEGI}</h2>
           <p className="mt-1 max-w-[68ch] text-[14px] text-soft">
             {YEDEK_BOLUM_ACIKLAMASI}

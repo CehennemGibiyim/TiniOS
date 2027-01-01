@@ -17,6 +17,7 @@ ETKILENEN_CANLI_ARA_ETIKETI, ETKILENEN_CANLI_ARA_YER_TUTUCU, ETKI_TURU_ETIKETI, 
 BASLAT_ARA_YER_TUTUCU, CANLI_ARA_ETIKETI, MENUYU_KAPAT_ETIKETI,
 DINLE_ETIKETI, KLASORLER_ETIKETI, OLCUMU_SIL_ETIKETI, SES_INDIR_BASLIK_METNI,
 NOTU_SIL_ETIKETI, YENI_NOT_ETIKETI, YENI_NOT_YER_TUTUCU,
+FREKANS_KADRANI_ETIKETI, UYKU_ZAMANLAYICISI_ETIKETI,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -301,5 +302,14 @@ describe("not bölümü etiketleri", () => {
     expect(NOTU_SIL_ETIKETI).toBe("Notu sil");
     expect(YENI_NOT_ETIKETI).toBe("Yeni not");
     expect(YENI_NOT_YER_TUTUCU).toBe("Dinlerken ne fark ettiniz?");
+  });
+});
+
+describe("Radyo etiketleri", () => {
+  it("uyku zamanlayıcısı ve frekans kadranı etiketleri sabittir", () => {
+    expect(UYKU_ZAMANLAYICISI_ETIKETI).toBe("Uyku zamanlayıcısı");
+    expect(FREKANS_KADRANI_ETIKETI).toBe("Frekans kadranı");
+    expect(AYAR_BASLIK_HESAP).toBe("Hesap");
+    expect(AYAR_BASLIK_VERI_YEDEGI).toBe("Veri yedeği");
   });
 });
