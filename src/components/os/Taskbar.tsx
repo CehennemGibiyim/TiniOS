@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { setVolume, stop, useAudio } from "@/lib/audio";
 import { komutAyrıştır } from "@/lib/komut";
 import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, haftaninEnCokIzleneni, sonDinlemeSluglari } from "@/lib/olay";
-import { ANA_EKRAN_ETIKETI, BASLAT_ETIKETI, BASLAT_MENUSU_ETIKETI, CIKIS_YAP_METNI, GIRIS_YAP_KAYIT_METNI, GOREV_CUBUGU_ETIKETI, HESAP_AYARLARI_METNI, KAYIT_CALIYOR_METNI, RADYODA_AC_BASLIGI, SAAT_AYARLAR_ETIKETI, SES_DUZEYI_METNI, SESI_DURDUR_ETIKETI, SESLI_KOMUT_DINLENIYOR_ETIKETI, SESLI_KOMUT_ETIKETI, SESLI_KOMUT_IPUCU_METNI, YUKLENIYOR_METNI, canliSayisiMetni, yolda } from "@/lib/mode";
+import { ANA_EKRAN_ETIKETI, BASLAT_ETIKETI, BASLAT_MENUSU_ETIKETI, CIKIS_YAP_METNI, GIRIS_YAP_KAYIT_METNI, GOREV_CUBUGU_ETIKETI, HESAP_AYARLARI_METNI, HESAP_MENUSU_ETIKETI, KAYIT_CALIYOR_METNI, RADYODA_AC_BASLIGI, SAAT_AYARLAR_ETIKETI, SES_DUZEYI_METNI, SESI_DURDUR_ETIKETI, SESLI_KOMUT_DINLENIYOR_ETIKETI, SESLI_KOMUT_ETIKETI, SESLI_KOMUT_IPUCU_METNI, YUKLENIYOR_METNI, canliSayisiMetni, yolda } from "@/lib/mode";
 import { ARA_ETIKETI, ARA_IPUCU_METNI } from "@/lib/harita";
 import { fmt } from "@/lib/freq";
 import { Icon } from "../bits";
@@ -78,7 +78,7 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
             <span className="hidden max-w-28 truncate text-[13px] font-semibold sm:block">{os.account.name}</span>
           </button>
           {hesapAc && (
-            <div className="absolute bottom-[54px] right-0 w-64 rounded-xl bg-[#0b1a12] p-3 shadow-[0_16px_48px_rgb(0_0_0/0.5)] ring-1 ring-white/15" role="menu" aria-label="Hesap menüsü">
+            <div className="absolute bottom-[54px] right-0 w-64 rounded-xl bg-[#0b1a12] p-3 shadow-[0_16px_48px_rgb(0_0_0/0.5)] ring-1 ring-white/15" role="menu" aria-label={HESAP_MENUSU_ETIKETI}>
               <p className="truncate text-[15px] font-bold">{os.account.name}</p>
               <p className="mb-2 truncate text-[12px] text-white/70">
                 {os.account.guest ? "Misafir oturumu — verileriniz yalnızca bu tarayıcıda saklanır." : os.account.email}

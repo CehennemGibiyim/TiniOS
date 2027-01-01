@@ -5,6 +5,7 @@ import type { Organism, TaxonLite } from "@/lib/types";
 import { fmt, RANKS, short, ZONES, zoneOf } from "@/lib/freq";
 import { Loading, Thumb } from "../bits";
 import { useOs } from "../os/context";
+import { FREKANS_ATLASI_OLCUMU_BASLIGI } from "@/lib/mode";
 
 export const norm = (s: string) => s.toLocaleLowerCase("tr");
 
@@ -77,7 +78,7 @@ export function Results({ q, onPicked }: { q: string; onPicked?: () => void }) {
                   <Thumb src={t.thumb} name={t.name ?? t.latin} size={40} />
                   <span className="min-w-0 flex-1"><span className="block truncate font-semibold leading-tight">{t.name ?? t.latin}</span><i className="block truncate text-[12px] text-soft">{t.latin}</i></span>
                   {t.hz ? (
-                    <span className="whitespace-nowrap text-[13px] font-semibold tabular-nums" style={{ color: ZONES[zoneOf(t.hz)].color }} title="Frekans Atlası ölçümü">{fmt(t.hz)}</span>
+                    <span className="whitespace-nowrap text-[13px] font-semibold tabular-nums" style={{ color: ZONES[zoneOf(t.hz)].color }} title={FREKANS_ATLASI_OLCUMU_BASLIGI}>{fmt(t.hz)}</span>
                   ) : (
                     <span className="whitespace-nowrap text-[12px] text-soft">{RANKS[t.rank] ?? ""}</span>
                   )}

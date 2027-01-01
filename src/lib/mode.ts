@@ -479,3 +479,8 @@ export const HEDEF_HAYVAN_ETIKETI = "Hedef hayvan";
 export const DAL_YOLU_ETIKETI = "Dal yolu";
 export const EKRAN_KORUYUCUDAN_CIK_ETIKETI = "Ekran koruyucudan çık";
 export const KOMUT_ETIKETI = "Komut";
+
+export const HESAP_MENUSU_ETIKETI = "Hesap menüsü";
+
+export const BU_DALDAN_FREKANSI_ISLENENLER_BASLIGI = "Bu daldan frekansı işlenenler";
+export const FREKANS_ATLASI_OLCUMU_BASLIGI = "Frekans Atlası ölçümü";

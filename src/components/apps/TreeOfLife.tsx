@@ -5,7 +5,7 @@ import type { Branch, TaxonLite } from "@/lib/types";
 import { count, fmt, RANKS, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Thumb } from "../bits";
 import { useOs } from "../os/context";
-import { DAL_YOLU_ETIKETI } from "@/lib/mode";
+import { BU_DALDAN_FREKANSI_ISLENENLER_BASLIGI, DAL_YOLU_ETIKETI } from "@/lib/mode";
 import { Results } from "./search";
 import { Members, membersOf } from "./Members";
 import lineages from "@/data/lineage.json";
@@ -126,7 +126,7 @@ export function TreeOfLife() {
                 </div>
               </section>
 
-              {membersOf(os.organisms, b.node.latin, lineages).length > 0 && <Members title="Bu daldan frekansı işlenenler" list={membersOf(os.organisms, b.node.latin, lineages)} />}
+              {membersOf(os.organisms, b.node.latin, lineages).length > 0 && <Members title={BU_DALDAN_FREKANSI_ISLENENLER_BASLIGI} list={membersOf(os.organisms, b.node.latin, lineages)} />}
 
               {b.children.length > 0 && (
                 <section>
