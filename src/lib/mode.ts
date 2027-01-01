@@ -360,3 +360,15 @@ export const AYAR_BASLIK_SES_GORUNUM = "Ses ve görünüm";
 export const AYAR_BASLIK_VERI_KAYNAKLARI = "Veri kaynakları";
 export const ACIK_OTURUMLAR_METNI = "Açık oturumlar";
 export const OTURUMLAR_YUKLENIYOR_METNI = "Oturumlar yükleniyor…";
+
+/** Ayar anahtarlarının etiket ve açıklama metinleri (tek kaynaktan). */
+export const SES_DUZEYI_METNI = "Ses düzeyi";
+export const HAZIR_BANT_TOGGLE_ACIKLAMASI = "Arşiv'de hazır aralık (İnsan kulağı vb.) seçince uyumlu bant süzgecini de uygular. Tercih bu cihazda saklanır; paylaşılan bağlantıdaki değer oturumluk olarak önceliklidir.";
+export const TOGGLE_ACILIS_ETIKETI = "Açılış ekranı";
+export const TOGGLE_ACILIS_ACIKLAMASI = "Her yeni oturumda TınıOS başlangıç ekranı gösterilir.";
+export const TOGGLE_HAREKET_ETIKETI = "Hareketi azalt";
+export const TOGGLE_HAREKET_ACIKLAMASI = "Portre titreşimi ve pencere animasyonları durur.";
+export const TOGGLE_SESLI_ONAY_ETIKETI = "Geçici işaretlerde sesli onay";
+export const TOGGLE_SESLI_ONAY_ACIKLAMASI = "Sürükleme özeti, odak halkası veya satır vurgusu Esc ile (özet ayrıca × ile) kapatılınca kısa bir onay okunur. Kendiliğinden kapanışta ses çıkmaz; tercih bu cihazda saklanır.";
+export const TOGGLE_KISA_SESLI_ONAY_ETIKETI = "Kısa sesli onay";
+export const TOGGLE_KISA_SESLI_ONAY_ACIKLAMASI = "Açıksa onaylar duruma özel metin yerine yalnızca “Tamam.” okunur.";
