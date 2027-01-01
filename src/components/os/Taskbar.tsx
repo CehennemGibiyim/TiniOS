@@ -3,7 +3,8 @@ import { useRef, useState } from "react";
 import { setVolume, stop, useAudio } from "@/lib/audio";
 import { komutAyrıştır } from "@/lib/komut";
 import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, haftaninEnCokIzleneni, sonDinlemeSluglari } from "@/lib/olay";
-import { CIKIS_YAP_METNI, GIRIS_YAP_KAYIT_METNI, HESAP_AYARLARI_METNI, yolda } from "@/lib/mode";
+import { ANA_EKRAN_ETIKETI, BASLAT_ETIKETI, BASLAT_MENUSU_ETIKETI, CIKIS_YAP_METNI, GIRIS_YAP_KAYIT_METNI, GOREV_CUBUGU_ETIKETI, HESAP_AYARLARI_METNI, KAYIT_CALIYOR_METNI, RADYODA_AC_BASLIGI, SAAT_AYARLAR_ETIKETI, SES_DUZEYI_METNI, SESI_DURDUR_ETIKETI, SESLI_KOMUT_DINLENIYOR_ETIKETI, SESLI_KOMUT_ETIKETI, SESLI_KOMUT_IPUCU_METNI, YUKLENIYOR_METNI, canliSayisiMetni, yolda } from "@/lib/mode";
+import { ARA_ETIKETI, ARA_IPUCU_METNI } from "@/lib/harita";
 import { fmt } from "@/lib/freq";
 import { Icon } from "../bits";
 import { AppIcon, APPS, PINNED } from "./apps";
@@ -23,20 +24,20 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
 
   return (
     <footer className="relative z-[70] flex h-[60px] shrink-0 items-center gap-1 bg-[#0b1a12]/95 px-2 text-white lg:h-14">
-      <button type="button" onClick={onStart} aria-expanded={startOpen} aria-label="Başlat" className={`${btn} lg:hidden ${startOpen ? "bg-white/20" : ""}`}><Icon name="search" size={20} /></button>
-      <button type="button" onClick={onHome} aria-label="Ana ekran" className={`${btn} lg:hidden`}><Icon name="home" size={22} /></button>
+      <button type="button" onClick={onStart} aria-expanded={startOpen} aria-label={BASLAT_ETIKETI} className={`${btn} lg:hidden ${startOpen ? "bg-white/20" : ""}`}><Icon name="search" size={20} /></button>
+      <button type="button" onClick={onHome} aria-label={ANA_EKRAN_ETIKETI} className={`${btn} lg:hidden`}><Icon name="home" size={22} /></button>
 
       <div className="hidden w-[250px] min-w-0 items-center lg:flex">
         {au.key && <NowPlaying />}
       </div>
 
-      <nav aria-label="Görev çubuğu" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] lg:justify-center">
-        <button type="button" onClick={onStart} aria-expanded={startOpen} aria-label="Başlat menüsü" className={`hidden h-11 shrink-0 items-center gap-2 rounded-lg px-3 font-bold hover:bg-white/15 lg:flex ${startOpen ? "bg-white/20" : "bg-white/10"}`}>
+      <nav aria-label={GOREV_CUBUGU_ETIKETI} className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] lg:justify-center">
+        <button type="button" onClick={onStart} aria-expanded={startOpen} aria-label={BASLAT_MENUSU_ETIKETI} className={`hidden h-11 shrink-0 items-center gap-2 rounded-lg px-3 font-bold hover:bg-white/15 lg:flex ${startOpen ? "bg-white/20" : "bg-white/10"}`}>
           <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2fa36b" /><path d="M4 16c2-9 4-9 6 0s3.500 9 5 0 2.500-9 3.700 0 2 9 3 0 1.500-7 2.300 0 1.500 4 4 0" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" /></svg>
           <span style={{ fontStretch: "118%" }}>TınıOS</span>
         </button>
-        <button type="button" onClick={onStart} className="hidden h-10 w-32 shrink-0 items-center gap-2 rounded-full bg-white/10 px-3 text-[13px] text-white/80 hover:bg-white/20 xl:flex" aria-label="Canlı ara" title="Canlı ara (Ctrl+K)">
-          <Icon name="search" size={15} /> Canlı ara
+        <button type="button" onClick={onStart} className="hidden h-10 w-32 shrink-0 items-center gap-2 rounded-full bg-white/10 px-3 text-[13px] text-white/80 hover:bg-white/20 xl:flex" aria-label={ARA_ETIKETI} title={ARA_IPUCU_METNI}>
+          <Icon name="search" size={15} /> {ARA_ETIKETI}
         </button>
         {icons.map((id) => {
           const open = running.includes(id);
@@ -51,14 +52,14 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
 
       <div className="flex shrink-0 items-center justify-end gap-1 lg:w-[250px]">
         {au.key && (
-          <button type="button" onClick={stop} aria-label="Sesi durdur" className="grid size-10 place-items-center rounded-full bg-needle lg:hidden"><Icon name="stop" size={15} fill /></button>
+          <button type="button" onClick={stop} aria-label={SESI_DURDUR_ETIKETI} className="grid size-10 place-items-center rounded-full bg-needle lg:hidden"><Icon name="stop" size={15} fill /></button>
         )}
         <SesliKomut />
         <div className="relative">
-          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={volume} aria-label="Ses düzeyi" className={btn}><Icon name="vol" size={20} /></button>
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={volume} aria-label={SES_DUZEYI_METNI} className={btn}><Icon name="vol" size={20} /></button>
           {volume && (
             <div className="absolute bottom-[54px] right-0 flex w-52 items-center gap-2 rounded-xl bg-[#0b1a12] p-3 shadow-xl ring-1 ring-white/15">
-              <input type="range" min={0} max={1} step={0.01} value={au.volume} onChange={(e) => setVolume(+e.target.value)} aria-label="Ses düzeyi" className="min-w-0 flex-1" />
+              <input type="range" min={0} max={1} step={0.01} value={au.volume} onChange={(e) => setVolume(+e.target.value)} aria-label={SES_DUZEYI_METNI} className="min-w-0 flex-1" />
               <span className="w-9 text-right text-[12px] tabular-nums">%{Math.round(au.volume * 100)}</span>
             </div>
           )}
@@ -102,9 +103,9 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
             </div>
           )}
         </div>
-        <button type="button" onClick={() => os.open("ayarlar")} className="rounded-lg px-2 py-1 text-right leading-tight hover:bg-white/15" aria-label="Saat ve ayarlar">
+        <button type="button" onClick={() => os.open("ayarlar")} className="rounded-lg px-2 py-1 text-right leading-tight hover:bg-white/15" aria-label={SAAT_AYARLAR_ETIKETI}>
           <span className="block text-[13px] font-semibold tabular-nums">{clock.time || "--:--"}</span>
-          <span className="hidden text-[11px] text-white/75 lg:block">{os.organisms.length} canlı işlendi</span>
+          <span className="hidden text-[11px] text-white/75 lg:block">{canliSayisiMetni(os.organisms.length)}</span>
         </button>
       </div>
     </footer>
@@ -116,10 +117,10 @@ function NowPlaying() {
   const au = useAudio();
   return (
     <div className="flex min-w-0 items-center gap-2 rounded-lg bg-white/10 py-1 pl-1 pr-3">
-      <button type="button" onClick={stop} aria-label="Sesi durdur" className="grid size-9 shrink-0 place-items-center rounded-full bg-needle"><Icon name="stop" size={14} fill /></button>
-      <button type="button" onClick={() => os.open("radyo")} className="min-w-0 text-left" title="Radyoda aç">
+      <button type="button" onClick={stop} aria-label={SESI_DURDUR_ETIKETI} className="grid size-9 shrink-0 place-items-center rounded-full bg-needle"><Icon name="stop" size={14} fill /></button>
+      <button type="button" onClick={() => os.open("radyo")} className="min-w-0 text-left" title={RADYODA_AC_BASLIGI}>
         <span className="block truncate text-[12px] text-white/80">{au.label}</span>
-        <span className="block text-[14px] font-bold leading-tight tabular-nums">{au.hz ? fmt(au.hz) : au.loading ? "Yükleniyor" : "Kayıt çalıyor"}</span>
+        <span className="block text-[14px] font-bold leading-tight tabular-nums">{au.hz ? fmt(au.hz) : au.loading ? YUKLENIYOR_METNI : KAYIT_CALIYOR_METNI}</span>
       </button>
     </div>
   );
@@ -245,8 +246,8 @@ function SesliKomut() {
       type="button"
       onClick={baslat}
       aria-pressed={dinliyor}
-      aria-label={dinliyor ? "Dinleniyor; durdurmak için dokunun" : "Sesli komut"}
-      title="Sesli komut: “Tini, mavi balinayı aç” gibi söyleyin"
+      aria-label={dinliyor ? SESLI_KOMUT_DINLENIYOR_ETIKETI : SESLI_KOMUT_ETIKETI}
+      title={SESLI_KOMUT_IPUCU_METNI}
       className={`grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/15 ${dinliyor ? "animate-pulse bg-needle hover:bg-needle" : ""}`}
     >
       <Icon name="mic" size={20} fill={dinliyor} />
