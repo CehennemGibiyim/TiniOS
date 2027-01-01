@@ -1,4 +1,5 @@
 "use client";
+import { EKRAN_KORUYUCUDAN_CIK_ETIKETI } from "@/lib/mode";
 import { useEffect, useState } from "react";
 import { short, stretch, ZONES, zoneOf } from "@/lib/freq";
 import { Portrait } from "../viz/Portrait";
@@ -20,7 +21,7 @@ export function Screensaver({ onExit }: { onExit: () => void }) {
   if (!o) return null;
   const z = ZONES[zoneOf(o.peak)];
   return (
-    <button type="button" onClick={onExit} aria-label="Ekran koruyucudan çık" className="fixed inset-0 z-[90] grid grid-rows-[1fr_auto] gap-4 bg-ink p-4 text-left text-white lg:p-10">
+    <button type="button" onClick={onExit} aria-label={EKRAN_KORUYUCUDAN_CIK_ETIKETI} className="fixed inset-0 z-[90] grid grid-rows-[1fr_auto] gap-4 bg-ink p-4 text-left text-white lg:p-10">
       <span className="mx-auto block aspect-[4/3] max-h-full min-h-0 w-full max-w-[min(100%,calc((100dvh-220px)*4/3))] self-center overflow-hidden rounded-2xl" style={{ background: z.tint }}>
         <Portrait id={o.slug} image={o.image} hz={o.peak} on={false} label={o.name} />
       </span>

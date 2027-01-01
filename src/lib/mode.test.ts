@@ -18,6 +18,7 @@ BASLAT_ARA_YER_TUTUCU, CANLI_ARA_ETIKETI, MENUYU_KAPAT_ETIKETI,
 DINLE_ETIKETI, KLASORLER_ETIKETI, OLCUMU_SIL_ETIKETI, SES_INDIR_BASLIK_METNI,
 NOTU_SIL_ETIKETI, YENI_NOT_ETIKETI, YENI_NOT_YER_TUTUCU,
 FREKANS_KADRANI_ETIKETI, UYKU_ZAMANLAYICISI_ETIKETI,
+DAL_YOLU_ETIKETI, EKRAN_KORUYUCUDAN_CIK_ETIKETI, HEDEF_HAYVAN_ETIKETI, ISLENECEK_GRUP_ETIKETI, KOMUT_ETIKETI,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -311,5 +312,15 @@ describe("Radyo etiketleri", () => {
     expect(FREKANS_KADRANI_ETIKETI).toBe("Frekans kadranı");
     expect(AYAR_BASLIK_HESAP).toBe("Hesap");
     expect(AYAR_BASLIK_VERI_YEDEGI).toBe("Veri yedeği");
+  });
+});
+
+describe("son bileşen etiketleri", () => {
+  it("Atlas, PetTalk, Yaşam Ağacı, ekran koruyucu ve uçbirim etiketleri sabittir", () => {
+    expect(ISLENECEK_GRUP_ETIKETI).toBe("İşlenecek grup");
+    expect(HEDEF_HAYVAN_ETIKETI).toBe("Hedef hayvan");
+    expect(DAL_YOLU_ETIKETI).toBe("Dal yolu");
+    expect(EKRAN_KORUYUCUDAN_CIK_ETIKETI).toBe("Ekran koruyucudan çık");
+    expect(KOMUT_ETIKETI).toBe("Komut");
   });
 });

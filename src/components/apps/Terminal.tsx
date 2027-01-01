@@ -5,6 +5,7 @@ import type { Selection, Stats, TaxonLite } from "@/lib/types";
 import { count, fmt, short, zoneOf } from "@/lib/freq";
 import { playOrganism, stop, sweep } from "@/lib/audio";
 import { useOs, type AppId } from "../os/context";
+import { KOMUT_ETIKETI } from "@/lib/mode";
 import { matchOrganisms, norm } from "./search";
 
 const HELP = `ara <ad>      bütün canlılarda ara      (ara karınca)
@@ -136,7 +137,7 @@ export function Terminal() {
       >
         <span aria-hidden="true">›</span>
         <input
-          ref={input} value={cmd} onChange={(e) => setCmd(e.target.value)} aria-label="Komut" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+          ref={input} value={cmd} onChange={(e) => setCmd(e.target.value)} aria-label={KOMUT_ETIKETI} autoCapitalize="off" autoCorrect="off" spellCheck={false}
           className="min-w-0 flex-1 bg-transparent text-[16px] text-white caret-[#86dcb0] outline-none lg:text-[13px]"
           onKeyDown={(e) => {
             if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;

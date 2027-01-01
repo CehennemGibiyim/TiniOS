@@ -473,3 +473,9 @@ export const YENI_NOT_YER_TUTUCU = "Dinlerken ne fark ettiniz?";
 
 export const UYKU_ZAMANLAYICISI_ETIKETI = "Uyku zamanlayıcısı";
 export const FREKANS_KADRANI_ETIKETI = "Frekans kadranı";
+
+export const ISLENECEK_GRUP_ETIKETI = "İşlenecek grup";
+export const HEDEF_HAYVAN_ETIKETI = "Hedef hayvan";
+export const DAL_YOLU_ETIKETI = "Dal yolu";
+export const EKRAN_KORUYUCUDAN_CIK_ETIKETI = "Ekran koruyucudan çık";
+export const KOMUT_ETIKETI = "Komut";

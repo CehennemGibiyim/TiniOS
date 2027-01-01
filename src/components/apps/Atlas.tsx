@@ -5,7 +5,7 @@ import { playBuffer, loadUrl, stop, useAudio } from "@/lib/audio";
 import { count, fmt, toHz, toPos, ZONES, zoneOf } from "@/lib/freq";
 import { ATLAS_GROUPS } from "@/lib/groups";
 import { proxied } from "@/lib/media-hosts";
-import { STATIK } from "@/lib/mode";
+import { ISLENECEK_GRUP_ETIKETI, STATIK } from "@/lib/mode";
 import { Icon, Loading, Thumb } from "../bits";
 import { useOs } from "../os/context";
 
@@ -102,7 +102,7 @@ export function Atlas() {
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
-        <select className="field w-auto!" value={group} disabled={!!run} onChange={(e) => setGroup(Number(e.target.value))} aria-label="İşlenecek grup">
+        <select className="field w-auto!" value={group} disabled={!!run} onChange={(e) => setGroup(Number(e.target.value))} aria-label={ISLENECEK_GRUP_ETIKETI}>
           {ATLAS_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
         </select>
         {run ? (
