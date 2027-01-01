@@ -4,7 +4,7 @@ import type { Affected, Organism } from "@/lib/types";
 import { count, short, ZONES, zoneOf } from "@/lib/freq";
 import { EFFECT, Evidence, Loading, Seg, Thumb } from "../bits";
 import { useOs } from "../os/context";
-import { ETKILENEN_CANLI_ARA_ETIKETI, ETKILENEN_CANLI_ARA_YER_TUTUCU, ETKI_TURU_ETIKETI, ETKI_YOLU_ETIKETI } from "@/lib/mode";
+import { ARASTIRMA_PANELI_BASLIGI, GORUNUM_ETIKETI, VERI_HARITASI_SECENEGI, DIGER_CANLILARA_SECENEGI, TUM_ETKI_YOLLARI_SECENEGI, DOGRUDAN_DINLEYEREK_SECENEGI, DOLAYLI_SECENEGI, UYARI_SECENEGI, BILIMSEL_SECENEGI, YOK_SECENEGI, TUM_ETKILER_SECENEGI, YARAR_GORENLER_SECENEGI, ZARAR_GORENLER_SECENEGI, TEPKI_VERENLER_SECENEGI, KANIT_NOTU, KANIT_DUZEYLERI_METNI, ETKI_BULUNAMADI_METNI, VERI_HARITASI_ACIKLAMASI, KURESEL_SAYILAR_YUKLENIYOR_METNI, ALEM_ETIKETI, TUR_ADI_ETIKETI, SESLI_TUR_ETIKETI, HER_1000_TURDEN_DINLENEN_ETIKETI, ARSIVDE_ETIKETI, ACILABILEN_TUR_ADI_ETIKETI, GBIF_OMURGA_ETIKETI, SES_KAYDI_OLAN_TUR_ETIKETI, INATURALIST_ETIKETI, ATLASTA_OLCULEN_TUR_ETIKETI, KAYITLARDAN_OTOMATIK_OLCUM_ETIKETI, KAYNAKLARIYLA_ISLENEN_ETIKETI, TINIos_ARSIVI_ETIKETI, CUBUK_NOTU_ILK, TARIH_ALINDI_NOTU, HENUZ_ADI_KONMAMIS_ILK, MIKROP_NOT_ORAT, TAHMIN_NOT_SON, BOSLUGU_KAPAT_METNI, YASAM_AGACINI_GEZ_METNI, KENDINIZ_DINLEYIN_METNI, ETKILENEN_CANLI_ARA_ETIKETI, ETKILENEN_CANLI_ARA_YER_TUTUCU, ETKI_TURU_ETIKETI, ETKI_YOLU_ETIKETI, INSANA_FAYDASI_ETIKETI, YENIDEN_DENE_METNI } from "@/lib/mode";
 import { norm } from "./search";
 
 const kingdomOf = (o: Organism) => {
@@ -33,18 +33,18 @@ export function Research() {
 
   return (
     <div className="p-4 @3xl:p-6">
-      <h2 className="text-[26px] font-bold leading-tight">Araştırma Paneli</h2>
+      <h2 className="text-[26px] font-bold leading-tight">{ARASTIRMA_PANELI_BASLIGI}</h2>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Seg label="Görünüm" value={tab} onChange={setTab} options={[{ id: "veri", label: "Veri haritası" }, { id: "insan", label: "İnsana faydası" }, { id: "canli", label: "Diğer canlılara" }]} />
+        <Seg label={GORUNUM_ETIKETI} value={tab} onChange={setTab} options={[{ id: "veri", label: VERI_HARITASI_SECENEGI }, { id: "insan", label: INSANA_FAYDASI_ETIKETI }, { id: "canli", label: DIGER_CANLILARA_SECENEGI }]} />
         {tab === "insan" && (
           <select className="field w-auto!" value={path} onChange={(e) => setPath(e.target.value)} aria-label={ETKI_YOLU_ETIKETI}>
-            <option value="">Tüm etki yolları</option><option value="doğrudan">Doğrudan (dinleyerek)</option><option value="dolaylı">Dolaylı (ekosistem, besin)</option><option value="uyarı">Uyarı</option><option value="bilimsel">Bilimsel</option><option value="yok">Yok</option>
+            <option value="">{TUM_ETKI_YOLLARI_SECENEGI}</option><option value="doğrudan">{DOGRUDAN_DINLEYEREK_SECENEGI}</option><option value="dolaylı">{DOLAYLI_SECENEGI}</option><option value="uyarı">{UYARI_SECENEGI}</option><option value="bilimsel">{BILIMSEL_SECENEGI}</option><option value="yok">{YOK_SECENEGI}</option>
           </select>
         )}
         {tab === "canli" && (
           <>
             <select className="field w-auto!" value={effect} onChange={(e) => setEffect(e.target.value as Affected["effect"] | "")} aria-label={ETKI_TURU_ETIKETI}>
-              <option value="">Tüm etkiler</option><option value="fayda">Yarar görenler</option><option value="zarar">Zarar görenler</option><option value="bilgi">Tepki verenler</option>
+              <option value="">{TUM_ETKILER_SECENEGI}</option><option value="fayda">{YARAR_GORENLER_SECENEGI}</option><option value="zarar">{ZARAR_GORENLER_SECENEGI}</option><option value="bilgi">{TEPKI_VERENLER_SECENEGI}</option>
             </select>
             <input type="search" className="field w-52!" value={q} onChange={(e) => setQ(e.target.value)} placeholder={ETKILENEN_CANLI_ARA_YER_TUTUCU} aria-label={ETKILENEN_CANLI_ARA_ETIKETI} />
           </>
@@ -55,7 +55,7 @@ export function Research() {
 
       {tab === "insan" && (
         <>
-          <p className="mt-3 text-[14px]">Kanıt gücüne göre sıralı. Hiçbir ses tedavi olarak önerilmiyor. <button type="button" className="link" onClick={() => os.open("yontem")}>Kanıt düzeyleri</button></p>
+          <p className="mt-3 text-[14px]">{KANIT_NOTU} <button type="button" className="link" onClick={() => os.open("yontem")}>{KANIT_DUZEYLERI_METNI}</button></p>
           <ul className="mt-3 divide-y divide-line border-t border-line">
             {human.map((o) => (
               <li key={o.id}>
@@ -82,7 +82,7 @@ export function Research() {
               </li>
             ))}
           </ul>
-        ) : <p className="mt-6">Bu aramaya uyan bir etki yok.</p>)}
+        ) : <p className="mt-6">{ETKI_BULUNAMADI_METNI}</p>)}
     </div>
   );
 }
@@ -93,15 +93,15 @@ function DataMap() {
   const mine = os.organisms.filter((o) => !o.own);
   return (
     <div className="mt-4 grid gap-5">
-      <p className="max-w-[68ch]">“Bütün canlılar” ne demek? Adı konmuş tür sayısı milyonlarla ölçülüyor; frekansı bilinenler bunun çok küçük bir parçası. Harita bu boşluğu gösteriyor.</p>
+      <p className="max-w-[68ch]">{VERI_HARITASI_ACIKLAMASI}</p>
       {!s ? (
         os.statsError ? (
-          <div className="grid justify-items-start gap-2"><p role="alert">{os.statsError}</p><button type="button" className="btn" onClick={os.loadStats}>Yeniden dene</button></div>
-        ) : <Loading text="Küresel sayılar toplanıyor…" />
+          <div className="grid justify-items-start gap-2"><p role="alert">{os.statsError}</p><button type="button" className="btn" onClick={os.loadStats}>{YENIDEN_DENE_METNI}</button></div>
+        ) : <Loading text={KURESEL_SAYILAR_YUKLENIYOR_METNI} />
       ) : (
         <>
           <dl className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-4">
-            {([["Açılabilen tür adı", s.known, "GBIF omurga taksonomisi"], ["Ses kaydı olan tür", s.recorded, "iNaturalist"], ["Atlasta ölçülen tür", s.measured ?? 0, "Kayıtlardan otomatik ölçüm"], ["Kaynaklarıyla işlenen", mine.length, "TınıOS arşivi"]] as const).map(([label, n, src]) => (
+            {([[ACILABILEN_TUR_ADI_ETIKETI, s.known, GBIF_OMURGA_ETIKETI], [SES_KAYDI_OLAN_TUR_ETIKETI, s.recorded, INATURALIST_ETIKETI], [ATLASTA_OLCULEN_TUR_ETIKETI, s.measured ?? 0, KAYITLARDAN_OTOMATIK_OLCUM_ETIKETI], [KAYNAKLARIYLA_ISLENEN_ETIKETI, mine.length, TINIos_ARSIVI_ETIKETI]] as const).map(([label, n, src]) => (
               <div key={label} className="rounded-xl bg-ink p-4 text-white">
                 <dt className="text-[13px] text-white/85">{label}</dt>
                 <dd className="text-[30px] font-bold leading-tight tabular-nums">{count(n)}</dd>
@@ -112,7 +112,7 @@ function DataMap() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-[14px]">
               <thead className="text-[12px] text-soft">
-                <tr><th className="py-2 font-semibold">Âlem</th><th className="py-2 text-right font-semibold">Tür adı</th><th className="py-2 text-right font-semibold">Sesli tür</th><th className="py-2 pl-4 font-semibold">Her 1.000 türden dinlenen</th><th className="py-2 text-right font-semibold">Arşivde</th></tr>
+                <tr><th className="py-2 font-semibold">{ALEM_ETIKETI}</th><th className="py-2 text-right font-semibold">{TUR_ADI_ETIKETI}</th><th className="py-2 text-right font-semibold">{SESLI_TUR_ETIKETI}</th><th className="py-2 pl-4 font-semibold">{HER_1000_TURDEN_DINLENEN_ETIKETI}</th><th className="py-2 text-right font-semibold">{ARSIVDE_ETIKETI}</th></tr>
               </thead>
               <tbody className="divide-y divide-line border-y border-line">
                 {s.kingdoms.map((k) => {
@@ -135,14 +135,14 @@ function DataMap() {
               </tbody>
             </table>
           </div>
-          <p className="text-[12px] text-soft">Çubuk 1.000’de 10’da dolar. Sayılar {new Date(s.at).toLocaleDateString("tr-TR")} tarihinde alındı. Bitki ve mantar gözlemlerindeki kayıtlar çoğunlukla ortam sesidir.</p>
+          <p className="text-[12px] text-soft">{CUBUK_NOTU_ILK} {new Date(s.at).toLocaleDateString("tr-TR")} {TARIH_ALINDI_NOTU}</p>
         </>
       )}
-      <p className="max-w-[68ch] text-[14px]">Henüz adı konmamış canlılar daha da fazla: yaklaşık 8,7 milyon ökaryot türü olduğu ({link("10.1371/journal.pbio.1001127", "Mora 2011")}), mikrop türlerinin ise 1 trilyonu bulabileceği ({link("10.1073/pnas.1521291113", "Locey ve Lennon 2016")}) tahmin ediliyor. Evrende yaşam olduğunu bildiğimiz tek yer Dünya.</p>
+      <p className="max-w-[68ch] text-[14px]">{HENUZ_ADI_KONMAMIS_ILK}{link("10.1371/journal.pbio.1001127", "Mora 2011")}{MIKROP_NOT_ORAT}{link("10.1073/pnas.1521291113", "Locey ve Lennon 2016")}{TAHMIN_NOT_SON}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn" onClick={() => os.open("atlas")}>Boşluğu kapat: Frekans Atlası</button>
-        <button type="button" className="btn btn-line" onClick={() => os.open("agac")}>Yaşam Ağacı’nda gez</button>
-        <button type="button" className="btn btn-line" onClick={() => os.open("istasyon")}>Kendiniz dinleyin ve ölçün</button>
+        <button type="button" className="btn" onClick={() => os.open("atlas")}>{BOSLUGU_KAPAT_METNI}</button>
+        <button type="button" className="btn btn-line" onClick={() => os.open("agac")}>{YASAM_AGACINI_GEZ_METNI}</button>
+        <button type="button" className="btn btn-line" onClick={() => os.open("istasyon")}>{KENDINIZ_DINLEYIN_METNI}</button>
       </div>
     </div>
   );
