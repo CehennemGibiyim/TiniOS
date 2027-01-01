@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { measure, type Measure } from "@/lib/analyse";
 import { spektrumNoktalari } from "@/lib/cizim";
 import { olayKaydet } from "@/lib/olay";
-import { ozelDuvarYaz, taslakCanliYaz } from "@/lib/mode";
+import { CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, OLCUM_ADI_YER_TUTUCU, ozelDuvarYaz, SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI, taslakCanliYaz } from "@/lib/mode";
 import { decode, playBuffer, stop, useAudio } from "@/lib/audio";
 import { fmt, hzParts, stretch, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Seg } from "../bits";
@@ -151,7 +151,7 @@ export function Station() {
       {mode === "mikrofon" ? (
         <section className="grid gap-3">
           <div className="relative overflow-hidden rounded-lg bg-ink">
-            <canvas ref={canvas} width={720} height={220} className="block h-56 w-full" aria-label="Canlı spektrogram" role="img" />
+            <canvas ref={canvas} width={720} height={220} className="block h-56 w-full" aria-label={CANLI_SPEKTROGRAM_ETIKETI} role="img" />
             <span className="absolute left-2 top-1.5 text-[11px] text-white/80">{fmt(Math.round(live.sr / 2))}</span>
             <span className="absolute bottom-1.5 left-2 text-[11px] text-white/80">{fmt(LO)}</span>
             {mic !== "acik" && <p className="absolute inset-0 grid place-items-center px-6 text-center text-[14px] text-white">{mic === "aciliyor" ? "Mikrofon izni bekleniyor…" : "Dinlemeyi başlatınca ses burada akar."}</p>}
@@ -227,7 +227,7 @@ export function Station() {
           </div>
           {result && (
             <div className="flex flex-wrap gap-2">
-              <input className="field min-w-0 flex-1 basis-48" value={label} maxLength={120} onChange={(e) => setLabel(e.target.value)} placeholder="Neyi dinlediniz? (bahçedeki serçe)" aria-label="Ölçümün adı" />
+              <input className="field min-w-0 flex-1 basis-48" value={label} maxLength={120} onChange={(e) => setLabel(e.target.value)} placeholder={OLCUM_ADI_YER_TUTUCU} aria-label={OLCUM_ADI_ETIKETI} />
               <button type="button" className="btn" onClick={() => void save()}>Ölçümü kaydet</button>
               <button type="button" className="btn btn-line" onClick={() => { taslakCanliYaz({ min: result.low, peak: result.peak, max: result.high, label }); os.open("ekle"); os.say("Ölçüm değerleri Canlı Ekle formuna aktarıldı; adını ve grubunu doldurmanız yeterli."); }}>Canlı olarak ekle</button>
             </div>
@@ -262,7 +262,7 @@ function Karsilastirma({ suanki, olcumler, secili, onSec }: { suanki: number[]; 
     <div>
       <h3 className="mb-1 text-[15px] font-bold">Kaydedilmiş ölçümle karşılaştır</h3>
       <p className="mb-2 text-[12px] text-soft">İki eğri de kendi zirvesine ölçeklenir; şekillerin benzemesi aynı ses düzenine işaret eder. Noktalar zirve frekansını gösterir.</p>
-      <select className="field" value={secili} onChange={(e) => onSec(e.target.value)} aria-label="Karşılaştırılacak kayıtlı ölçüm">
+      <select className="field" value={secili} onChange={(e) => onSec(e.target.value)} aria-label={KARSILASTIRILACAK_OLCUM_ETIKETI}>
         <option value="">Ölçüm seçin…</option>
         {olcumler.map((m) => (
           <option key={m.id} value={m.id}>{m.label} — {fmt(m.peak)}</option>
@@ -270,7 +270,7 @@ function Karsilastirma({ suanki, olcumler, secili, onSec }: { suanki: number[]; 
       </select>
       {kayit && eski && (
         <>
-          <svg viewBox="0 0 560 140" className="mt-2 w-full rounded-lg bg-white/70 ring-1 ring-line" role="img" aria-label="Spektrum şekli karşılaştırması">
+          <svg viewBox="0 0 560 140" className="mt-2 w-full rounded-lg bg-white/70 ring-1 ring-line" role="img" aria-label={SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI}>
             <polyline points={eski.noktalar} fill="none" stroke="#4a5f54" strokeWidth={2} strokeDasharray="5 3" />
             <polyline points={cur.noktalar} fill="none" stroke="#d93a16" strokeWidth={2} />
             <circle cx={eski.zirveX} cy={4} r={3.5} fill="#4a5f54" />
