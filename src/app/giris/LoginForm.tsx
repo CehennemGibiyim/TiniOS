@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { GIRIS_BASLIK_METNI, GIRIS_BEKLE_METNI, GIRIS_GRUP_ETIKETI, GIRIS_ISTEK_ALINAMADI_METNI, GIRIS_YAPILAMADI_METNI, GIRIS_YAP_METNI, GIRISE_DON_METNI, GIZLE_METNI, GOSTER_METNI, HESABIMI_OLUSTUR_METNI, KAYIT_OL_METNI, KAYIT_IPUCU_METNI, MISAFIR_GIRIS_ACILAMADI_METNI, SIFRE_UYUSMUYOR_METNI, SIFRE_METNI, SIFREMI_SIFIRLA_METNI, SIFRENIZ_IPUCU_METNI, SIFRE_IPUCU_METNI, SIFRE_SIFIRLANAMADI_METNI, SIFRE_SIFIRLANDI_METNI, SIFRE_SIFIRLAMA_BASLIK_METNI, SIFRE_TEKRAR_IPUCU_METNI, SIFIRLAMA_EPOSTA_METNI, SIFIRLAMA_GONDER_METNI, SUNUCU_ULASILAMADI_METNI, STATIK, YENI_SIFRE_BASLIK_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, yolda, yerelGiris, yerelHesapYaz, yerelKayitOl, yerelMisafirVerisiniTasi } from "@/lib/mode";
+import { ADINIZ_IPUCU_METNI, ADINIZ_METNI, EPOSTA_ETIKETI, EPOSTA_IPUCU_METNI, MISAFIR_ADI, MISAFIR_GEZ_METNI, SIFREMI_UNUTTUM_METNI, YA_DA_METNI, GIRIS_BASLIK_METNI, GIRIS_BEKLE_METNI, GIRIS_GRUP_ETIKETI, GIRIS_ISTEK_ALINAMADI_METNI, GIRIS_YAPILAMADI_METNI, GIRIS_YAP_METNI, GIRISE_DON_METNI, GIZLE_METNI, GOSTER_METNI, HESABIMI_OLUSTUR_METNI, KAYIT_OL_METNI, KAYIT_IPUCU_METNI, MISAFIR_GIRIS_ACILAMADI_METNI, SIFRE_UYUSMUYOR_METNI, SIFRE_METNI, SIFREMI_SIFIRLA_METNI, SIFRENIZ_IPUCU_METNI, SIFRE_IPUCU_METNI, SIFRE_SIFIRLANAMADI_METNI, SIFRE_SIFIRLANDI_METNI, SIFRE_SIFIRLAMA_BASLIK_METNI, SIFRE_TEKRAR_IPUCU_METNI, SIFIRLAMA_EPOSTA_METNI, SIFIRLAMA_GONDER_METNI, SUNUCU_ULASILAMADI_METNI, STATIK, YENI_SIFRE_BASLIK_METNI, YENI_SIFRE_METNI, YENI_SIFRE_TEKRAR_METNI, yolda, yerelGiris, yerelHesapYaz, yerelKayitOl, yerelMisafirVerisiniTasi } from "@/lib/mode";
 
 type Mode = "giris" | "kayit" | "unuttum" | "sifirla";
 
@@ -103,7 +103,7 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
     setError(null);
     try {
       if (STATIK) {
-        yerelHesapYaz({ name: "Misafir", email: "", guest: true });
+        yerelHesapYaz({ name: MISAFIR_ADI, email: "", guest: true });
       } else {
         const r = await fetch(yolda("/api/auth/misafir"), { method: "POST", credentials: "same-origin" });
         if (!r.ok) throw new Error("guest");
@@ -161,14 +161,14 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
       <form onSubmit={submit} className="mt-5 grid gap-4" noValidate={false}>
         {mode === "kayit" && (
           <div>
-            <label htmlFor="ad" className="mb-1 block text-[13px] font-semibold">Adınız</label>
-            <input id="ad" name="name" autoComplete="name" required minLength={2} maxLength={80} className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="ör. Elif Deniz" />
+            <label htmlFor="ad" className="mb-1 block text-[13px] font-semibold">{ADINIZ_METNI}</label>
+            <input id="ad" name="name" autoComplete="name" required minLength={2} maxLength={80} className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder={ADINIZ_IPUCU_METNI} />
           </div>
         )}
         {(mode === "giris" || mode === "kayit" || mode === "unuttum") && (
           <div>
-            <label htmlFor="eposta" className="mb-1 block text-[13px] font-semibold">E-posta</label>
-            <input id="eposta" name="email" type="email" autoComplete="email" required className="field" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ornek@eposta.com" />
+            <label htmlFor="eposta" className="mb-1 block text-[13px] font-semibold">{EPOSTA_ETIKETI}</label>
+            <input id="eposta" name="email" type="email" autoComplete="email" required className="field" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={EPOSTA_IPUCU_METNI} />
           </div>
         )}
         {(mode === "giris" || mode === "kayit" || mode === "sifirla") &&
@@ -178,7 +178,7 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
 
         {mode === "giris" && !STATIK && (
           <div className="text-right">
-            <button type="button" className="link text-[13px] font-semibold" onClick={() => modaGit("unuttum")}>Şifremi unuttum</button>
+            <button type="button" className="link text-[13px] font-semibold" onClick={() => modaGit("unuttum")}>{SIFREMI_UNUTTUM_METNI}</button>
           </div>
         )}
 
@@ -196,10 +196,10 @@ export function LoginForm({ next, resetToken }: { next: string; resetToken?: str
       {(mode === "giris" || mode === "kayit") && (
         <>
           <div className="my-4 flex items-center gap-3 text-[12px] font-semibold text-soft" aria-hidden="true">
-            <span className="h-px flex-1 bg-line" /> ya da <span className="h-px flex-1 bg-line" />
+            <span className="h-px flex-1 bg-line" /> {YA_DA_METNI} <span className="h-px flex-1 bg-line" />
           </div>
           <button type="button" onClick={guest} disabled={busy} className="btn btn-line w-full py-3 text-[15px]">
-            Misafir olarak gez
+            {MISAFIR_GEZ_METNI}
           </button>
         </>
       )}

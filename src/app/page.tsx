@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { OS } from "@/components/os/OS";
-import { STATIK, yolda, yerelHesap } from "@/lib/mode";
+import { MISAFIR_ADI, STATIK, yolda, yerelHesap } from "@/lib/mode";
 import { cekirdekCanlilar } from "@/lib/localApi";
 import type { Account, Selection } from "@/lib/types";
 
@@ -65,7 +65,7 @@ function Icerik() {
         if (!r.ok) return giriseGit();
         const d = (await r.json().catch(() => ({}))) as { user?: { name: string; email: string } | null; guest?: boolean };
         if (d.user) setAccount({ name: d.user.name, email: d.user.email, guest: false });
-        else if (d.guest) setAccount({ name: "Misafir", email: "", guest: true });
+        else if (d.guest) setAccount({ name: MISAFIR_ADI, email: "", guest: true });
         else giriseGit();
       })
       .catch(() => {
