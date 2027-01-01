@@ -16,6 +16,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 ### Ses
 - İnsan kulağı 20 Hz – 20 kHz aralığındadır. Bu aralığın altı (infrases) ve üstü (ultrases) için perde düşürülerek/kaldırılarak önizleme yapılır.
 - Üç ses kaynağı: **gerçek alan kaydı**, **bilgisayar modeli** ve **saf ton**. Bir canlının sesi yoksa uydurma kayıt üretilmez.
+- Görev çubuğundaki canlı sayısı, saat ayarları ve sesli komut etiketleri tek kaynaktan beslenir.
 - Frekans Radyosu 7 Hz – 1,3 MHz arasında serbest dolaşım; Dinleme İstasyonu mikrofonla veya ses dosyasıyla ölçüm yapar.
 - **Frekans Avcısı** uygulaması (masaüstü simgesi): sesi dinleyip hangi canlı olduğunu görseller arasından ya da hangi frekans bölgesinde (infrases/duyulabilir/ultrases) olduğunu tahmin etme oyunu ve iki sesi yarıştıran Düello kipi (hangisi daha pes?); doğru/yanlış, seri ve en iyi seri puanı bu cihazda saklanır.
 - **Keşif yolu**: masaüstündeki görev kartı, dinleme/favori/not/ölçüm ve oyun ilerlemenizden türetilen sıralı görevleri gösterir (ilk dinleme, ilk ölçüm, ilk Atlas ölçümü, üç bölgeyi de duyma, 15 farklı canlı...).
