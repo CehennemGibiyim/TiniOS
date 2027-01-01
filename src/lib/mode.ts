@@ -457,3 +457,7 @@ export const ETKI_YOLU_ETIKETI = "Etki yolu";
 export const ETKI_TURU_ETIKETI = "Etki türü";
 export const ETKILENEN_CANLI_ARA_ETIKETI = "Etkilenen canlı ara";
 export const ETKILENEN_CANLI_ARA_YER_TUTUCU = "Canlı ara";
+
+export const CANLI_ARA_ETIKETI = "Canlı ara";
+export const BASLAT_ARA_YER_TUTUCU = "Her canlıyı arayın: karınca, çınar, yunus…";
+export const MENUYU_KAPAT_ETIKETI = "Menüyü kapat";

@@ -14,6 +14,7 @@ BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI, FREKANS_ETIKETI, GOZLEM_KAYDINI_AC_ETIKE
 CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, OLCUM_ADI_YER_TUTUCU, SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI,
 BILESENLER_ETIKETI, BOLGE_DAGILIMI_ETIKETI, KESIF_YOLU_ILERLEMESI_ETIKETI, MASAUSTU_UYGULAMALARI_ETIKETI,
 ETKILENEN_CANLI_ARA_ETIKETI, ETKILENEN_CANLI_ARA_YER_TUTUCU, ETKI_TURU_ETIKETI, ETKI_YOLU_ETIKETI,
+BASLAT_ARA_YER_TUTUCU, CANLI_ARA_ETIKETI, MENUYU_KAPAT_ETIKETI,
 } from "./mode";
 
 describe("safeNext", () => {
@@ -273,5 +274,13 @@ describe("etki araştırması etiketleri", () => {
     expect(ETKI_TURU_ETIKETI).toBe("Etki türü");
     expect(ETKILENEN_CANLI_ARA_ETIKETI).toBe("Etkilenen canlı ara");
     expect(ETKILENEN_CANLI_ARA_YER_TUTUCU).toBe("Canlı ara");
+  });
+});
+
+describe("Başlat menüsü etiketleri", () => {
+  it("canlı ara etiketi ve yer tutucusu ile kapat etiketi sabittir", () => {
+    expect(CANLI_ARA_ETIKETI).toBe("Canlı ara");
+    expect(BASLAT_ARA_YER_TUTUCU).toBe("Her canlıyı arayın: karınca, çınar, yunus…");
+    expect(MENUYU_KAPAT_ETIKETI).toBe("Menüyü kapat");
   });
 });
