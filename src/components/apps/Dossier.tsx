@@ -13,7 +13,7 @@ import { Icon, Loading, Seg } from "../bits";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { refOf, useOs } from "../os/context";
-import { SES_KAYDI_YOK_NOTU, BITKI_MANTAR_NOTU, DUNYADAN_KAYITLAR_BASLIGI, FOTO_LISANS_NOTU, FOTOGRAF_ETIKETI, FOTOGRAF_IKI_NOKTA_ETIKETI, FREKANS_PORTRESI_NOTU, FREKANS_PORTRESI_SECENEGI, GORUNUM_ETIKETI, KORUMA_DURUMU_ETIKETI, PORTRE_NOTR_NOTU, gozlemMetni, YASAM_AGACINA_DON_METNI, ARSIVDE_ISLENDI_ETIKETI, ARSIV_DOSYASINI_AC_METNI, KAYIT_COZULEMEDI_METNI, KAYITTA_SES_YOK_METNI, ULTRASONIK_KAYIT_NOTU, BASKIN_FREKANS_ETIKETI, EN_GUCLU_FREKANS_ETIKETI, ARASINDA_DOLASIYOR_ETIKETI, SES_ARKA_PLAN_NOTU, OLCUMU_KAYDET_METNI, TEK_FREKANSI_YOK_METNI, OLCULUYOR_METNI, FREKANS_VERISI_YOK_METNI, GRUP_NOTU_METNI, GUVENILIR_OLCUM_YOK_METNI, ISTASYONU_AC_METNI, AKRABALARINDAN_BILINENLER_BASLIGI, AKRABA_BULGULAR_NOTU, INSAN_FAYDA_YOK_NOTU, ANSIKLOPEDI_OZETI_BASLIGI, VIKIPEDI_DE_OKU_METNI, KAYIT_INDIRILIYOR_METNI, TUR_METNI, BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI, FREKANS_ETIKETI, GOZLEM_KAYDINI_AC_ETIKETI, INSANA_FAYDASI_ETIKETI, KAYITLAR_ETIKETI, SECILI_KAYDIN_ANALIZI_ETIKETI, SINIFLANDIRMA_ETIKETI, YENIDEN_DENE_METNI, yolda } from "@/lib/mode";
+import { ARSIV_ISLENMIS_DEGER_ETIKETI, FREKANS_ATLASI_OLCUMU_BASLIGI, KAYIT_OLCUM_NOTU, KAYITTAN_OTOMATIK_OLCUM_ETIKETI, tekKayitOlcuMetni, SES_KAYDI_YOK_NOTU, BITKI_MANTAR_NOTU, DUNYADAN_KAYITLAR_BASLIGI, FOTO_LISANS_NOTU, FOTOGRAF_ETIKETI, FOTOGRAF_IKI_NOKTA_ETIKETI, FREKANS_PORTRESI_NOTU, FREKANS_PORTRESI_SECENEGI, GORUNUM_ETIKETI, KORUMA_DURUMU_ETIKETI, PORTRE_NOTR_NOTU, gozlemMetni, YASAM_AGACINA_DON_METNI, ARSIVDE_ISLENDI_ETIKETI, ARSIV_DOSYASINI_AC_METNI, KAYIT_COZULEMEDI_METNI, KAYITTA_SES_YOK_METNI, ULTRASONIK_KAYIT_NOTU, BASKIN_FREKANS_ETIKETI, EN_GUCLU_FREKANS_ETIKETI, ARASINDA_DOLASIYOR_ETIKETI, SES_ARKA_PLAN_NOTU, OLCUMU_KAYDET_METNI, TEK_FREKANSI_YOK_METNI, OLCULUYOR_METNI, FREKANS_VERISI_YOK_METNI, GRUP_NOTU_METNI, GUVENILIR_OLCUM_YOK_METNI, ISTASYONU_AC_METNI, AKRABALARINDAN_BILINENLER_BASLIGI, AKRABA_BULGULAR_NOTU, INSAN_FAYDA_YOK_NOTU, ANSIKLOPEDI_OZETI_BASLIGI, VIKIPEDI_DE_OKU_METNI, KAYIT_INDIRILIYOR_METNI, TUR_METNI, BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI, FREKANS_ETIKETI, GOZLEM_KAYDINI_AC_ETIKETI, INSANA_FAYDASI_ETIKETI, KAYITLAR_ETIKETI, SECILI_KAYDIN_ANALIZI_ETIKETI, SINIFLANDIRMA_ETIKETI, YENIDEN_DENE_METNI, yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
 import { FavButton, Literature, Notes, RangeBar, YakinCanlilar } from "./parts";
 import { Members, membersOf } from "./Members";
@@ -238,15 +238,15 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
       <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-8">
         <section aria-label={FREKANS_ETIKETI}>
           {curated ? (
-            <Headline value={curated.peak} label="Arşivde işlenmiş değer" note={curated.basis} />
+            <Headline value={curated.peak} label={ARSIV_ISLENMIS_DEGER_ETIKETI} note={curated.basis} />
           ) : d.atlas ? (
             <>
-              <Headline value={d.atlas.peak} label="Frekans Atlası ölçümü" note={`Tek bir kayıttan otomatik ölçüldü (${d.atlas.credit}, ${d.atlas.license}). Başka bir canlı karışmış olabilir; yayımlanmış tür değeri değildir.`} />
+              <Headline value={d.atlas.peak} label={FREKANS_ATLASI_OLCUMU_BASLIGI} note={tekKayitOlcuMetni(d.atlas.credit, d.atlas.license)} />
               <div className="mt-4"><RangeBar min={d.atlas.low} max={d.atlas.high} color={z!.color} /></div>
             </>
           ) : fromRecording ? (
             <>
-              <Headline value={fromRecording.peak} label="Kayıttan otomatik ölçüm" note="Kayıtta uğultudan ayrışan baskın ses. Başka bir canlı karışmış olabilir; yayımlanmış tür değeri değildir." />
+              <Headline value={fromRecording.peak} label={KAYITTAN_OTOMATIK_OLCUM_ETIKETI} note={KAYIT_OLCUM_NOTU} />
               <div className="mt-4"><RangeBar min={fromRecording.low} max={fromRecording.high} color={z!.color} /></div>
             </>
           ) : relative ? (
