@@ -10,7 +10,7 @@ import { useOs } from "../os/context";
 import { norm } from "./search";
 import { dinlemeSayaclari, dinlemeSayisi } from "@/lib/dinleme";
 import { speakTurkish } from "@/lib/narration";
-import { HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY } from "@/lib/mode";
+import { HARITA_BAGLANTISI_KOPYALANDI_METNI, HARITA_IPUCU_SIFIRLA_EVENT, HARITA_SURUKLE_IPUCU_KEY } from "@/lib/mode";
 
 function urlAraligi(): [number, number] | null {
   try {
@@ -320,7 +320,7 @@ export function Archive() {
     const url = `${window.location.origin}${window.location.pathname}${qs ? `?${qs}` : ""}`;
     try {
       await navigator.clipboard.writeText(url);
-      os.say("Harita bağlantısı kopyalandı.");
+      os.say(HARITA_BAGLANTISI_KOPYALANDI_METNI);
     } catch {
       os.say(url);
     }

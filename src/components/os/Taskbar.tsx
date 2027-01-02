@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { setVolume, stop, useAudio } from "@/lib/audio";
 import { komutAyrıştır } from "@/lib/komut";
 import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, haftaninEnCokIzleneni, sonDinlemeSluglari } from "@/lib/olay";
-import { ANA_EKRAN_ETIKETI, BASLAT_ETIKETI, BASLAT_MENUSU_ETIKETI, CIKIS_YAP_METNI, GIRIS_YAP_KAYIT_METNI, GOREV_CUBUGU_ETIKETI, HESAP_AYARLARI_METNI, HESAP_MENUSU_ETIKETI, OS_ADI, KAYIT_CALIYOR_METNI, RADYODA_AC_BASLIGI, SAAT_AYARLAR_ETIKETI, SES_DUZEYI_METNI, SESI_DURDUR_ETIKETI, SESLI_KOMUT_DINLENIYOR_ETIKETI, SESLI_KOMUT_ETIKETI, SESLI_KOMUT_IPUCU_METNI, YUKLENIYOR_METNI, canliSayisiMetni, yolda } from "@/lib/mode";
+import { aciliyorDuyurusu, anlasilamadiDuyurusu, belgeselAciliyorDuyurusu, BUGUNUN_CANLISI_BULUNAMADI_METNI, bugununCanlisiDuyurusu, rastgeleSecimDuyurusu, SES_DURDURULDU_METNI, SON_DINLEME_YOK_METNI, yenidenCaliniyorDuyurusu, ANA_EKRAN_ETIKETI, BASLAT_ETIKETI, BASLAT_MENUSU_ETIKETI, CIKIS_YAP_METNI, GIRIS_YAP_KAYIT_METNI, GOREV_CUBUGU_ETIKETI, HESAP_AYARLARI_METNI, HESAP_MENUSU_ETIKETI, OS_ADI, KAYIT_CALIYOR_METNI, RADYODA_AC_BASLIGI, SAAT_AYARLAR_ETIKETI, SES_DUZEYI_METNI, SESI_DURDUR_ETIKETI, SESLI_KOMUT_DINLENIYOR_ETIKETI, SESLI_KOMUT_ETIKETI, SESLI_KOMUT_IPUCU_METNI, YUKLENIYOR_METNI, canliSayisiMetni, yolda } from "@/lib/mode";
 import { ARA_ETIKETI, ARA_IPUCU_METNI } from "@/lib/harita";
 import { fmt } from "@/lib/freq";
 import { Icon } from "../bits";
@@ -170,29 +170,29 @@ function SesliKomut() {
       const k = komutAyrıştır(metin, os.organisms);
       if (k.tur === "canli") {
         os.show({ kind: "arsiv", slug: k.slug }, { sound: true });
-        os.say(`“${metin}” — ${k.ad} açılıyor.`);
+        os.say(aciliyorDuyurusu(metin, k.ad));
       } else if (k.tur === "uygulama" && k.id in APPS) {
         os.open(k.id as AppId);
-        os.say(`“${metin}” — ${k.ad} açılıyor.`);
+        os.say(aciliyorDuyurusu(metin, k.ad));
       } else if (k.tur === "son-dinleme") {
         const slug = sonDinlemeSluglari()[0];
         const o = slug ? os.organisms.find((x) => x.slug === slug) : undefined;
         if (o) {
           os.show({ kind: "arsiv", slug: o.slug }, { sound: true });
-          os.say(`“${metin}” — ${o.name} yeniden çalınıyor.`);
-        } else os.say("Henüz dinlediğiniz bir canlı yok; son dinleme bulunamadı.");
+          os.say(yenidenCaliniyorDuyurusu(metin, o.name));
+        } else os.say(SON_DINLEME_YOK_METNI);
       } else if (k.tur === "rastgele") {
         const o = os.organisms[Math.floor(Math.random() * os.organisms.length)];
         if (o) {
           os.show({ kind: "arsiv", slug: o.slug }, { sound: true });
-          os.say(`“${metin}” — Rastgele seçim: ${o.name}.`);
+          os.say(rastgeleSecimDuyurusu(metin, o.name));
         }
       } else if (k.tur === "bugunun-canlisi") {
         const o = os.todaySlug ? os.organisms.find((x) => x.slug === os.todaySlug) : undefined;
         if (o) {
           os.show({ kind: "arsiv", slug: o.slug }, { sound: true });
-          os.say(`“${metin}” — Bugünün canlısı: ${o.name}.`);
-        } else os.say("Bugünün canlısı bulunamadı.");
+          os.say(bugununCanlisiDuyurusu(metin, o.name));
+        } else os.say(BUGUNUN_CANLISI_BULUNAMADI_METNI);
       } else if (k.tur === "haftalik-ozet") {
         void (async () => {
           const enCok = haftaninEnCokDinleneni();
@@ -221,12 +221,12 @@ function SesliKomut() {
         })();
       } else if (k.tur === "belgesel") {
         os.open("belgesel");
-        os.say(`“${metin}” — Belgesel açılıyor.`);
+        os.say(belgeselAciliyorDuyurusu(metin));
       } else if (k.tur === "durdur") {
         stop();
-        os.say("Ses durduruldu.");
+        os.say(SES_DURDURULDU_METNI);
       } else {
-        os.say(`“${metin}” anlaşılamadı. Bir canlı adı ya da uygulama söyleyin.`);
+        os.say(anlasilamadiDuyurusu(metin));
       }
     };
     t.onerror = (e) => {
