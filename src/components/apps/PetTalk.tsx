@@ -9,7 +9,7 @@ import { fmt } from "@/lib/freq";
 import { renderSynth } from "@/lib/synth";
 import { Icon, Loading, Seg } from "../bits";
 import { useOs } from "../os/context";
-import { HANGI_HAYVANA_SESLENIYORSUNUZ_METNI, NE_SOYLEMEK_ISTIYORSUNUZ_METNI, KAYDI_BITIR_METNI, KONUSMANIZI_KAYDEDIN_METNI, DINLENIYOR_PERDE_ETIKETI, KAYDIN_ORTANCA_PERDESI_ETIKETI, BANDINA_ORANI_METNI, NOTUNUZ_ETIKETI, NIYET_NOTU_DEVAMI, DINLEMEYI_BITIR_METNI, HAYVANI_DINLE_METNI, DOSYA_OLCMEK_ISTASYON_METNI, OLCUM_BASKIN_PERDE_ETIKETI, IPUCU_ETIKETI, PUANINIZ_ETIKETI, DOGRU_METNI, ILK_SORUYU_BASLAT_METNI, SESI_YENIDEN_DINLE_METNI, YENI_SORU_METNI, SIRA_SENDE_ETIKETI, TAKLIT_CUMLESI, TAKLIDIMI_OLC_METNI, SIZIN_ORTANCA_PERDENIZ_ETIKETI, HEDEF_ETIKETI, PERDE_NEREDEYSE_AYNI_METNI, PERDE_YAKIN_METNI, PERDE_UZAK_METNI, HEDEF_HAYVAN_ETIKETI, NIYET_YER_TUTUCU, taklitPuanEtiketi } from "@/lib/mode";
+import { BASKIN_PERDE_PARENTEZ_ETIKETI, DARBE_ETIKETI, DOGRU_UNLEM_METNI, EGITSEL_CIKARIMLAR_METNI, HAYVAN_DILI_ACIKLAMA_ILK, HAYVAN_DILI_ACIKLAMA_ORTA, HAYVAN_DILI_ACIKLAMA_SON, HAYVANLAR_KELIMELER_METNI, HAYVAN_DILI_BASLIGI, HAYVAN_DINLENIYOR_METNI, KALIP_UYGUNLUGU_ETIKETI, PERDE_YONU_ETIKETI, SES_YOK_METNI, SESLI_ORAN_ETIKETI, SN_ETIKETI, SU_AN_ETIKETI, SURE_ETIKETI, yanitMetni, HANGI_HAYVANA_SESLENIYORSUNUZ_METNI, NE_SOYLEMEK_ISTIYORSUNUZ_METNI, KAYDI_BITIR_METNI, KONUSMANIZI_KAYDEDIN_METNI, DINLENIYOR_PERDE_ETIKETI, KAYDIN_ORTANCA_PERDESI_ETIKETI, BANDINA_ORANI_METNI, NOTUNUZ_ETIKETI, NIYET_NOTU_DEVAMI, DINLEMEYI_BITIR_METNI, HAYVANI_DINLE_METNI, DOSYA_OLCMEK_ISTASYON_METNI, OLCUM_BASKIN_PERDE_ETIKETI, IPUCU_ETIKETI, PUANINIZ_ETIKETI, DOGRU_METNI, ILK_SORUYU_BASLAT_METNI, SESI_YENIDEN_DINLE_METNI, YENI_SORU_METNI, SIRA_SENDE_ETIKETI, TAKLIT_CUMLESI, TAKLIDIMI_OLC_METNI, SIZIN_ORTANCA_PERDENIZ_ETIKETI, HEDEF_ETIKETI, PERDE_NEREDEYSE_AYNI_METNI, PERDE_YAKIN_METNI, PERDE_UZAK_METNI, HEDEF_HAYVAN_ETIKETI, NIYET_YER_TUTUCU, taklitPuanEtiketi } from "@/lib/mode";
 
 type Mod = "cevir" | "dinle" | "alistirma";
 const PUAN_KEY = "tinios-dil-puan";
@@ -202,11 +202,11 @@ export function PetTalk() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 @3xl:p-6">
       <header>
-        <h2 className="text-[28px] font-bold leading-tight" style={{ fontStretch: "115%" }}>Hayvan Dili</h2>
+        <h2 className="text-[28px] font-bold leading-tight" style={{ fontStretch: "115%" }}>{HAYVAN_DILI_BASLIGI}</h2>
         <p className="mt-1 max-w-[68ch] text-[14px]">
-          Konuşmanızı bir hayvanın frekans aralığına taşıyın, hayvanınızın sesini dinleyip olası anlamını yorumsal olarak öğrenin.
-          Buradaki yorumlar perde ve ritim kalıplarına dayanan <b>eğitsel çıkarımlardır</b>; gerçek bir çeviri ya da veteriner tanısı değildir.
-          Hayvanlar kelimelerinizi anlamaz — perde hareketiniz ve sesinizin duygusu onlara ulaşır.
+          {HAYVAN_DILI_ACIKLAMA_ILK}
+          {HAYVAN_DILI_ACIKLAMA_ORTA} <b>{EGITSEL_CIKARIMLAR_METNI}</b>{HAYVAN_DILI_ACIKLAMA_SON}
+          {HAYVANLAR_KELIMELER_METNI}
         </p>
       </header>
 
@@ -290,21 +290,21 @@ export function PetTalk() {
             )}
             <button type="button" className="btn btn-line" onClick={() => os.open("istasyon")}>{DOSYA_OLCMEK_ISTASYON_METNI}</button>
             <span className="text-[13px] text-soft tabular-nums" aria-live="polite">
-              {kayit === "kaydediliyor" ? <>Şu an: {canli.hz ? fmt(canli.hz) : "ses yok"}</> : null}
+              {kayit === "kaydediliyor" ? <>{SU_AN_ETIKETI} {canli.hz ? fmt(canli.hz) : SES_YOK_METNI}</> : null}
             </span>
           </div>
-          {kayit === "kaydediliyor" && <Loading text="Hayvan dinleniyor…" />}
+          {kayit === "kaydediliyor" && <Loading text={HAYVAN_DINLENIYOR_METNI} />}
           {ozet && (
             <>
               <p className="text-[13px] text-soft">
-                {OLCUM_BASKIN_PERDE_ETIKETI} <b className="text-ink">{ozet.baskinHz ? fmt(ozet.baskinHz) : "—"}</b> · süre {ozet.sureSn.toFixed(1)} sn · darbe {ozet.darbeSayisi} · perde yönü {ozet.yon} · sesli oran %{Math.round(ozet.aktifOran * 100)}
+                {OLCUM_BASKIN_PERDE_ETIKETI} <b className="text-ink">{ozet.baskinHz ? fmt(ozet.baskinHz) : "—"}</b> {SURE_ETIKETI} {ozet.sureSn.toFixed(1)} {SN_ETIKETI} {DARBE_ETIKETI} {ozet.darbeSayisi} {PERDE_YONU_ETIKETI} {ozet.yon} {SESLI_ORAN_ETIKETI}{Math.round(ozet.aktifOran * 100)}
               </p>
               <ul className="grid gap-2">
                 {yorumlar.map((y) => (
                   <li key={y.etiket} className="rounded-xl bg-wash p-3">
                     <p className="flex flex-wrap items-baseline gap-x-2">
                       <b>{y.etiket}</b>
-                      <span className="text-[12px] font-semibold text-soft">kalıp uygunluğu ~%{y.olasilik}</span>
+                      <span className="text-[12px] font-semibold text-soft">{KALIP_UYGUNLUGU_ETIKETI}{y.olasilik}</span>
                     </p>
                     <p className="mt-1 max-w-[68ch] text-[13px]">{y.aciklama}</p>
                     <p className="mt-1 text-[12px] text-soft"><b>{IPUCU_ETIKETI}</b> {y.ipucu}</p>
@@ -346,7 +346,7 @@ export function PetTalk() {
               </ul>
               {secim && (
                 <div className="rounded-xl bg-wash p-3">
-                  <p className="font-semibold">{secim === soru.id ? "Doğru!" : `Yanıt ${soru.hayvan} olacaktı.`} <span className="font-normal text-soft">(baskın perde ~{fmt(soru.peak)})</span></p>
+                  <p className="font-semibold">{secim === soru.id ? DOGRU_UNLEM_METNI : yanitMetni(soru.hayvan)} <span className="font-normal text-soft">{BASKIN_PERDE_PARENTEZ_ETIKETI}{fmt(soru.peak)})</span></p>
                   <p className="mt-1 max-w-[68ch] text-[13px]">{soru.aciklama}</p>
                 </div>
               )}
@@ -356,7 +356,7 @@ export function PetTalk() {
                   <button type="button" className="btn btn-line" disabled={kayit === "kaydediliyor"} onClick={() => void kaydet(3, (f) => { setEchoHz(cerceveleriOzetle(f).baskinHz); })}>
                     <Icon name="play" size={14} fill /> {TAKLIDIMI_OLC_METNI}
                   </button>
-                  {kayit === "kaydediliyor" && <span className="text-[13px] text-soft tabular-nums">Şu an: {canli.hz ? fmt(canli.hz) : "ses yok"}</span>}
+                  {kayit === "kaydediliyor" && <span className="text-[13px] text-soft tabular-nums">{SU_AN_ETIKETI} {canli.hz ? fmt(canli.hz) : SES_YOK_METNI}</span>}
                 </div>
                 {echoHz !== null && (
                   <p className="text-[14px]">

@@ -7,7 +7,7 @@ import type { DocTarget, LibraryVideo, Provider, SourceState, SpeciesVideos, Vid
 import { Icon } from "../bits";
 import { DubPlayer } from "./DubPlayer";
 import { useOs } from "../os/context";
-import { BELGESEL_ARA_ETIKETI, BELGESEL_ARA_YER_TUTUCU, CANLI_SINIFLARI_ETIKETI, DIL_ETIKETI, OYINATICI_ETIKETI, SON_IZLEDIKLERIN_ETIKETI, VIDEO_BAGLANTISI_ETIKETI, VIDEO_BAGLANTISI_YER_TUTUCU, VIDEO_KAYNAGI_ETIKETI, TURKCE_SES_ALTYAZIYLA_IZLE_METNI, KAPAT_METNI, BUTUN_DILLER_SECENEGI, TURKCE_SES_ALTYAZI_SECENEGI, INGILIZCE_SECENEGI, BUTUN_KAYNAKLAR_SECENEGI, BAGLANTIYLA_EKLE_METNI, BUTUN_SINIFLAR_METNI, YENIDEN_DENE_METNI, BELGESELLER_YUKLENIYOR_METNI, VIDEO_ARSIVLERINDE_ARANIYOR_METNI, AKRABA_BELGESELLER_NOTU, YAKIN_AKRABALARI_BASLIGI, SUZGECLE_VIDEO_YOK_METNI, ARSIVLERDE_CANLI_ARA_METNI, ARANIYOR_METNI, YENI_BELGESEL_BULUNAMADI_METNI, YOUTUBE_ARAMA_KAPALI_METNI, YOUTUBE_DAHA_FAZLASI_METNI, YOUTUBE_DA_ARA_METNI, IZLENDI_ROZETI_METNI, SINIFI_ETIKETI, SECIN_SECENEGI, DILI_ETIKETI, TURKCE_SECENEGI, TURKCE_ALTYAZI_SECENEGI, BILMIYORUM_SECENEGI, DENETLENIYOR_METNI, EKLE_IZLE_METNI, VIDEO_EKLE_ACIKLAMASI, OYNATMA_LISTESI_ETIKETI, videoListedenCikarEtiketi } from "@/lib/mode";
+import { katalogdaYokMetni, SINIFINDAN_ETIKETI, tumuMetni, videoArsivindeBasligi, BELGESEL_ARA_ETIKETI, BELGESEL_ARA_YER_TUTUCU, CANLI_SINIFLARI_ETIKETI, DIL_ETIKETI, OYINATICI_ETIKETI, SON_IZLEDIKLERIN_ETIKETI, VIDEO_BAGLANTISI_ETIKETI, VIDEO_BAGLANTISI_YER_TUTUCU, VIDEO_KAYNAGI_ETIKETI, TURKCE_SES_ALTYAZIYLA_IZLE_METNI, KAPAT_METNI, BUTUN_DILLER_SECENEGI, TURKCE_SES_ALTYAZI_SECENEGI, INGILIZCE_SECENEGI, BUTUN_KAYNAKLAR_SECENEGI, BAGLANTIYLA_EKLE_METNI, BUTUN_SINIFLAR_METNI, YENIDEN_DENE_METNI, BELGESELLER_YUKLENIYOR_METNI, VIDEO_ARSIVLERINDE_ARANIYOR_METNI, AKRABA_BELGESELLER_NOTU, YAKIN_AKRABALARI_BASLIGI, SUZGECLE_VIDEO_YOK_METNI, ARSIVLERDE_CANLI_ARA_METNI, ARANIYOR_METNI, YENI_BELGESEL_BULUNAMADI_METNI, YOUTUBE_ARAMA_KAPALI_METNI, YOUTUBE_DAHA_FAZLASI_METNI, YOUTUBE_DA_ARA_METNI, IZLENDI_ROZETI_METNI, SINIFI_ETIKETI, SECIN_SECENEGI, DILI_ETIKETI, TURKCE_SECENEGI, TURKCE_ALTYAZI_SECENEGI, BILMIYORUM_SECENEGI, DENETLENIYOR_METNI, EKLE_IZLE_METNI, VIDEO_EKLE_ACIKLAMASI, OYNATMA_LISTESI_ETIKETI, videoListedenCikarEtiketi } from "@/lib/mode";
 import { norm } from "./search";
 
 const PROVIDERS: Record<Provider, string> = { youtube: "YouTube", dailymotion: "Dailymotion", archive: "Archive.org", vimeo: "Vimeo" };
@@ -285,7 +285,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
                   <ul className={`mt-3 ${grid}`}>{cards(sp.data.kin.filter(keep))}</ul>
                 </>
               )}
-              <h2 className="mt-8 text-[22px] font-bold">Sınıfından: {labelOf(sp.data.classId)}</h2>
+              <h2 className="mt-8 text-[22px] font-bold">{SINIFINDAN_ETIKETI} {labelOf(sp.data.classId)}</h2>
               <ul className={`mt-3 ${grid}`}>{cards(shown.filter((v) => v.classId === sp.data!.classId && ![...sp.data!.matches, ...sp.data!.kin].some((m) => keyOf(m) === keyOf(v))))}</ul>
             </>
           )}
@@ -313,16 +313,16 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
               <section key={g.id} aria-label={g.label}>
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 className="text-[19px] font-bold">{g.label}</h2>
-                  <button type="button" className="whitespace-nowrap text-[13px] font-semibold underline underline-offset-4" onClick={() => openClass(g.id)}>Tümü ({g.list.length})</button>
+                  <button type="button" className="whitespace-nowrap text-[13px] font-semibold underline underline-offset-4" onClick={() => openClass(g.id)}>{tumuMetni(g.list.length)}</button>
                 </div>
                 <ul className="mt-2 flex snap-x gap-3 overflow-x-auto pb-2 *:w-[190px] *:shrink-0 *:snap-start @3xl:*:w-[230px]">{cards(g.list.slice(0, 12))}</ul>
               </section>
             ))
           )}
-          {term && !shown.length && <p>“{text.trim()}” katalogda yok.</p>}
+          {term && !shown.length && <p>{katalogdaYokMetni(text.trim())}</p>}
           {term.length >= 2 && (
             <section aria-live="polite" className="border-t border-white/15 pt-4">
-              <h2 className="text-[19px] font-bold">Video arşivlerinde “{text.trim()}”</h2>
+              <h2 className="text-[19px] font-bold">{videoArsivindeBasligi(text.trim())}</h2>
               {!liveNow ? <button type="button" className="btn mt-2 bg-white! text-ink!" onClick={() => void searchArchives()}>{ARSIVLERDE_CANLI_ARA_METNI}</button>
                 : liveNow.busy ? <p role="status" className="mt-2 text-white/80">{ARANIYOR_METNI}</p>
                 : <>

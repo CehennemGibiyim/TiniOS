@@ -5,7 +5,7 @@ import type { Organism, TaxonLite } from "@/lib/types";
 import { fmt, RANKS, short, ZONES, zoneOf } from "@/lib/freq";
 import { Loading, Thumb } from "../bits";
 import { useOs } from "../os/context";
-import { FREKANS_ATLASI_OLCUMU_BASLIGI } from "@/lib/mode";
+import { adiylaBulunamadiMetni, DUNYADAKI_BUTUN_BASLIGI, EN_AZ_IKI_HARF_METNI, FREKANSI_ISLENMIS_BASLIGI, FREKANS_ATLASI_OLCUMU_BASLIGI, KURESEL_TARAMA_METNI } from "@/lib/mode";
 
 export const norm = (s: string) => s.toLocaleLowerCase("tr");
 
@@ -48,7 +48,7 @@ export function Results({ q, onPicked }: { q: string; onPicked?: () => void }) {
     <div className="grid gap-4">
       {local.length > 0 && (
         <section>
-          <h3 className="px-1.5 text-[13px] font-bold">Frekansı işlenmiş canlılar</h3>
+          <h3 className="px-1.5 text-[13px] font-bold">{FREKANSI_ISLENMIS_BASLIGI}</h3>
           <ul>
             {local.map((o) => (
               <li key={o.id}>
@@ -63,11 +63,11 @@ export function Results({ q, onPicked }: { q: string; onPicked?: () => void }) {
         </section>
       )}
       <section aria-live="polite">
-        <h3 className="px-1.5 text-[13px] font-bold">Dünyadaki bütün canlılarda</h3>
+        <h3 className="px-1.5 text-[13px] font-bold">{DUNYADAKI_BUTUN_BASLIGI}</h3>
         {q.trim().length < 2 ? (
-          <p className="px-1.5 text-[13px] text-soft">En az iki harf yazın.</p>
+          <p className="px-1.5 text-[13px] text-soft">{EN_AZ_IKI_HARF_METNI}</p>
         ) : world.busy ? (
-          <div className="p-1.5"><Loading text="Küresel veri tabanları taranıyor…" /></div>
+          <div className="p-1.5"><Loading text={KURESEL_TARAMA_METNI} /></div>
         ) : world.error ? (
           <p className="px-1.5 text-[13px] text-[#8b2209]">{world.error}</p>
         ) : world.items.length ? (
@@ -87,7 +87,7 @@ export function Results({ q, onPicked }: { q: string; onPicked?: () => void }) {
             ))}
           </ul>
         ) : (
-          <p className="px-1.5 text-[13px]">“{q.trim()}” adıyla bir canlı bulunamadı. Latince adını da deneyin.</p>
+          <p className="px-1.5 text-[13px]">{adiylaBulunamadiMetni(q.trim())}</p>
         )}
       </section>
     </div>

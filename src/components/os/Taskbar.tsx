@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { setVolume, stop, useAudio } from "@/lib/audio";
 import { komutAyrıştır } from "@/lib/komut";
 import { haftalikBildirimMetni, haftalikOzet, haftaninEnCokDinleneni, haftaninEnCokIzleneni, sonDinlemeSluglari } from "@/lib/olay";
-import { ANA_EKRAN_ETIKETI, BASLAT_ETIKETI, BASLAT_MENUSU_ETIKETI, CIKIS_YAP_METNI, GIRIS_YAP_KAYIT_METNI, GOREV_CUBUGU_ETIKETI, HESAP_AYARLARI_METNI, HESAP_MENUSU_ETIKETI, KAYIT_CALIYOR_METNI, RADYODA_AC_BASLIGI, SAAT_AYARLAR_ETIKETI, SES_DUZEYI_METNI, SESI_DURDUR_ETIKETI, SESLI_KOMUT_DINLENIYOR_ETIKETI, SESLI_KOMUT_ETIKETI, SESLI_KOMUT_IPUCU_METNI, YUKLENIYOR_METNI, canliSayisiMetni, yolda } from "@/lib/mode";
+import { ANA_EKRAN_ETIKETI, BASLAT_ETIKETI, BASLAT_MENUSU_ETIKETI, CIKIS_YAP_METNI, GIRIS_YAP_KAYIT_METNI, GOREV_CUBUGU_ETIKETI, HESAP_AYARLARI_METNI, HESAP_MENUSU_ETIKETI, OS_ADI, KAYIT_CALIYOR_METNI, RADYODA_AC_BASLIGI, SAAT_AYARLAR_ETIKETI, SES_DUZEYI_METNI, SESI_DURDUR_ETIKETI, SESLI_KOMUT_DINLENIYOR_ETIKETI, SESLI_KOMUT_ETIKETI, SESLI_KOMUT_IPUCU_METNI, YUKLENIYOR_METNI, canliSayisiMetni, yolda } from "@/lib/mode";
 import { ARA_ETIKETI, ARA_IPUCU_METNI } from "@/lib/harita";
 import { fmt } from "@/lib/freq";
 import { Icon } from "../bits";
@@ -34,7 +34,7 @@ export function Taskbar({ running, focused, startOpen, onStart, onHome, onApp }:
       <nav aria-label={GOREV_CUBUGU_ETIKETI} className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] lg:justify-center">
         <button type="button" onClick={onStart} aria-expanded={startOpen} aria-label={BASLAT_MENUSU_ETIKETI} className={`hidden h-11 shrink-0 items-center gap-2 rounded-lg px-3 font-bold hover:bg-white/15 lg:flex ${startOpen ? "bg-white/20" : "bg-white/10"}`}>
           <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2fa36b" /><path d="M4 16c2-9 4-9 6 0s3.500 9 5 0 2.500-9 3.700 0 2 9 3 0 1.500-7 2.300 0 1.500 4 4 0" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" /></svg>
-          <span style={{ fontStretch: "118%" }}>TınıOS</span>
+          <span style={{ fontStretch: "118%" }}>{OS_ADI}</span>
         </button>
         <button type="button" onClick={onStart} className="hidden h-10 w-32 shrink-0 items-center gap-2 rounded-full bg-white/10 px-3 text-[13px] text-white/80 hover:bg-white/20 xl:flex" aria-label={ARA_ETIKETI} title={ARA_IPUCU_METNI}>
           <Icon name="search" size={15} /> {ARA_ETIKETI}

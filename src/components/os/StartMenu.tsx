@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { BASLAT_ARA_YER_TUTUCU, BASLAT_MENUSU_ETIKETI, CANLI_ARA_ETIKETI, CIKIS_YAP_METNI, GIRIS_YAP_METNI, MENUYU_KAPAT_ETIKETI, yolda } from "@/lib/mode";
+import { BASLAT_ARA_YER_TUTUCU, BASLAT_MENUSU_ETIKETI, CANLI_ARA_ETIKETI, CIKIS_YAP_METNI, EKRAN_KORUYUCU_METNI, GIRIS_YAP_METNI, MENUYU_KAPAT_ETIKETI, SON_KULLANILANLAR_BASLIGI, YENIDEN_BASLAT_METNI, yolda } from "@/lib/mode";
 import { Results } from "../apps/search";
 import { Icon, Thumb } from "../bits";
 import { AppIcon, APPS, DESKTOP } from "./apps";
@@ -27,7 +27,7 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
           <div className="grid gap-5">
             {sonUygulamalar().filter((id) => id in APPS).length > 0 && (
               <section>
-                <h3 className="text-[13px] font-bold">Son kullanılanlar</h3>
+                <h3 className="text-[13px] font-bold">{SON_KULLANILANLAR_BASLIGI}</h3>
                 <ul className="mt-1 flex flex-wrap gap-2">
                   {sonUygulamalar()
                     .filter((id) => id in APPS)
@@ -84,8 +84,8 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
             <button type="button" className="btn btn-line ml-1" onClick={() => void os.logout()}>{CIKIS_YAP_METNI}</button>
           )}
         </span>
-        <button type="button" className="btn btn-line" onClick={() => { onClose(); os.screensaver(); }}><Icon name="screen" size={16} />Ekran koruyucu</button>
-        <button type="button" className="btn btn-line" onClick={() => { onClose(); os.reboot(); }}><Icon name="power" size={16} />Yeniden başlat</button>
+        <button type="button" className="btn btn-line" onClick={() => { onClose(); os.screensaver(); }}><Icon name="screen" size={16} />{EKRAN_KORUYUCU_METNI}</button>
+        <button type="button" className="btn btn-line" onClick={() => { onClose(); os.reboot(); }}><Icon name="power" size={16} />{YENIDEN_BASLAT_METNI}</button>
       </div>
     </div>
   );
