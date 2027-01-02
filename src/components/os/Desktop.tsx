@@ -5,12 +5,12 @@ import { count, short, ZONES, zoneOf } from "@/lib/freq";
 import { useResolvedImage } from "@/lib/medya-remote";
 import type { Organism } from "@/lib/types";
 import { Icon, Thumb } from "../bits";
-import { KESIF_YOLUN_BASLIGI, SIRADAKI_ETIKETI, YOL_TAMAMLANDI_METNI, TAMAMLANANLAR_ETIKETI, DINLEME_PROFILIN_BASLIGI, HENUZ_DINLEME_YOK_METNI, BASKIN_BOLGENIZ_ETIKETI, SON_7_GUN_BASLIGI, HENUZ_HAREKET_YOK_METNI, EN_COK_DINLEDIGINIZ_ETIKETI, DINLEME_KATEGORI_ETIKETI, BELGESEL_KATEGORI_ETIKETI, OLCUM_KATEGORI_ETIKETI, YENI_CANLI_KATEGORI_ETIKETI, KARSILASTIRMA_KATEGORI_ETIKETI, SON_DINLEDIKLERIN_BASLIGI, BUGUNUN_CANLISI_BASLIGI, ACILABILEN_CANLI_TUR_ADI_ETIKETI, ALINAMADI_METNI, AGACTAN_KARINCAYA_METNI, dinlemeSayisiMetni, gorevSayisiEtiketi, hareketSayisiMetni, kezSayisiMetni, sesiniCalEtiketi, tanesininSesKaydiVarMetni, SESI_DURDUR_ETIKETI, BILESENLER_ETIKETI, BOLGE_DAGILIMI_ETIKETI, KESIF_YOLU_ILERLEMESI_ETIKETI, MASAUSTU_UYGULAMALARI_ETIKETI, yolda } from "@/lib/mode";
+import { GUNLUK_HEDEF_ETIKETI, GUNLUK_HEDEF_ILERLEMESI_ETIKETI, gunlukHedefDurumu, gunlukHedefOrani, KESIF_YOLUN_BASLIGI, SIRADAKI_ETIKETI, YOL_TAMAMLANDI_METNI, TAMAMLANANLAR_ETIKETI, DINLEME_PROFILIN_BASLIGI, HENUZ_DINLEME_YOK_METNI, BASKIN_BOLGENIZ_ETIKETI, SON_7_GUN_BASLIGI, HENUZ_HAREKET_YOK_METNI, EN_COK_DINLEDIGINIZ_ETIKETI, DINLEME_KATEGORI_ETIKETI, BELGESEL_KATEGORI_ETIKETI, OLCUM_KATEGORI_ETIKETI, YENI_CANLI_KATEGORI_ETIKETI, KARSILASTIRMA_KATEGORI_ETIKETI, SON_DINLEDIKLERIN_BASLIGI, BUGUNUN_CANLISI_BASLIGI, ACILABILEN_CANLI_TUR_ADI_ETIKETI, ALINAMADI_METNI, AGACTAN_KARINCAYA_METNI, dinlemeSayisiMetni, gorevSayisiEtiketi, hareketSayisiMetni, kezSayisiMetni, sesiniCalEtiketi, tanesininSesKaydiVarMetni, SESI_DURDUR_ETIKETI, BILESENLER_ETIKETI, BOLGE_DAGILIMI_ETIKETI, KESIF_YOLU_ILERLEMESI_ETIKETI, MASAUSTU_UYGULAMALARI_ETIKETI, yolda } from "@/lib/mode";
 import { HARITADA_GOSTER_METNI, canliHaritaEtiketi } from "@/lib/harita";
 import { AppIcon, APPS, DESKTOP } from "./apps";
 import { useOs } from "./context";
 import { dinlemeSayaclari } from "@/lib/dinleme";
-import { haftalikOzet, haftaninEnCokDinleneni, sonDinlemeSluglari } from "@/lib/olay";
+import { bugunkuDinlemeSayisi, haftalikOzet, haftaninEnCokDinleneni, sonDinlemeSluglari } from "@/lib/olay";
 import { dinlemeProfili } from "@/lib/profil";
 import { GOREVLER, gorevDurumu, sonrakiGorev, yolSnapshot } from "@/lib/yol";
 
@@ -53,6 +53,24 @@ function KesifYoluKarti() {
         <p className="mt-2 text-[13px] leading-snug text-white/85">{YOL_TAMAMLANDI_METNI}</p>
       )}
       {bitti.length > 0 && <p className="mt-1.5 text-[12px] leading-snug text-white/65">{TAMAMLANANLAR_ETIKETI} {bitti.join(" · ")}</p>}
+    </div>
+  );
+}
+
+
+/** Günlük dinleme hedefi: bugünün dinleme sayısı hedefe karşı ilerleme çubuğunda. */
+function GunlukHedefKarti() {
+  const os = useOs();
+  const hedef = os.settings.gunlukHedef;
+  if (!hedef) return null;
+  const bugun = bugunkuDinlemeSayisi();
+  return (
+    <div className="rounded-2xl bg-[#0b1a12]/75 p-4 text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md">
+      <p className="text-[12px] text-white/80">{GUNLUK_HEDEF_ETIKETI}</p>
+      <p className="mt-0.5 text-[18px] font-bold leading-tight">{gunlukHedefDurumu(bugun, hedef)}</p>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuenow={bugun} aria-valuemin={0} aria-valuemax={hedef} aria-label={GUNLUK_HEDEF_ILERLEMESI_ETIKETI}>
+        <div className="h-full rounded-full bg-[#86dcb0] transition-[width]" style={{ width: `${Math.round(gunlukHedefOrani(bugun, hedef) * 100)}%` }} />
+      </div>
     </div>
   );
 }
@@ -249,6 +267,7 @@ export function Desktop({ todaySlug, onContext }: { todaySlug: string; onContext
         )}
         <KesifYoluKarti />
         <DinlemeProfiliKarti />
+        <GunlukHedefKarti />
         <HaftalikOzetKarti />
         <SonDinlediklerimKarti />
         <button type="button" onClick={() => os.open("agac")} className={`${glass} p-4 text-left hover:bg-[#0b1a12]/90`}>

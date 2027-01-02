@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { yerelHesapYaz } from "./mode";
 import { dinlemeKaydet } from "./dinleme";
-import { haftaninEnCokDinleneni, haftaninEnCokIzleneni, haftalikBildirimMetni, haftalikOzet, olayKaydet, olaySayisi, sonDinlemeSluglari } from "./olay";
+import { bugunkuDinlemeSayisi, gununBaslangici, haftaninEnCokDinleneni, haftaninEnCokIzleneni, haftalikBildirimMetni, haftalikOzet, olayKaydet, olaySayisi, sonDinlemeSluglari } from "./olay";
 import { izlemeKaydet } from "./izleme";
 
 const store = new Map<string, string>();
@@ -131,5 +131,28 @@ describe("haftaninEnCokIzleneni", () => {
 
   it("izleme yoksa null döner", () => {
     expect(haftaninEnCokIzleneni()).toBeNull();
+  });
+});
+
+describe("bugünkü dinleme sayısı", () => {
+  it("yerel gece yarısını verir", () => {
+    const simdi = new Date(2026, 5, 15, 14, 30).getTime();
+    expect(gununBaslangici(simdi)).toBe(new Date(2026, 5, 15).getTime());
+  });
+
+  it("yalnızca bugünün dinleme olaylarını sayar", () => {
+    const simdi = new Date(2026, 5, 15, 14, 30).getTime();
+    const bas = gununBaslangici(simdi);
+    expect(
+      bugunkuDinlemeSayisi(simdi, [
+        { ts: bas, tur: "dinleme", ref: "a" },
+        { ts: bas + 1000, tur: "dinleme", ref: "b" },
+        { ts: bas - 1, tur: "dinleme", ref: "a" },
+        { ts: bas + 2000, tur: "belgesel", ref: "v" },
+        { ts: simdi + 5000, tur: "dinleme", ref: "c" },
+        { ts: simdi, tur: "dinleme", ref: "d" },
+      ]),
+    ).toBe(3);
+    expect(bugunkuDinlemeSayisi(simdi, [])).toBe(0);
   });
 });

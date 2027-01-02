@@ -124,3 +124,16 @@ export function haftaninEnCokIzleneni(simdi: number = Date.now(), liste: readonl
   }
   return enIyi ? { anahtar: enIyi.anahtar, adet: enIyi.adet } : null;
 }
+
+/** Yerel günün başlangıcı (gece yarısı). */
+export function gununBaslangici(simdi: number = Date.now()): number {
+  const d = new Date(simdi);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+/** Bugün (yerel gün) yapılan dinleme olaylarının sayısı. */
+export function bugunkuDinlemeSayisi(simdi: number = Date.now(), liste: readonly Olay[] = oku()): number {
+  const baslangic = gununBaslangici(simdi);
+  return liste.filter((o) => o.tur === "dinleme" && o.ts >= baslangic && o.ts <= simdi).length;
+}
