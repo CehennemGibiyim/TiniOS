@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { measure, type Measure } from "@/lib/analyse";
 import { spektrumNoktalari } from "@/lib/cizim";
 import { olayKaydet } from "@/lib/olay";
-import { DUVAR_KAGIDI_SPEKTRUM_OLDU_METNI, ISTASYON_ACIKLAMA_METNI, ISTASYON_DOSYA_NOTU, KARSILASTIRMA_NOTU, DUYAMAZ_NOTU, DUVAR_KAYDEDILEMEDI_METNI, ISTASYON_NOT_ILK, MIKROFON_HATA_METNI, ISTASYON_BASLIGI, SPEKTRUMU_INDIR_METNI, DUVAR_KAGIDI_YAP_METNI, SES_DOSYASI_SECIN_METNI, DOSYADA_SES_YOK_METNI, CANLI_OLARAK_EKLE_METNI, OLCUM_AKTARILDI_METNI, AYNI_FREKANS_BASLIGI, AYNI_FREKANS_NOTU, KAYDEDILMIS_OLCUM_BASLIGI, OLCUM_SECIN_SECENEGI, KIRMIZI_BU_OLCUM_ETIKETI, KESIKLI_GRI_ETIKETI, CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, OLCUM_ADI_YER_TUTUCU, OLCUMU_KAYDET_METNI, ozelDuvarYaz, SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI, taslakCanliYaz } from "@/lib/mode";
+import { COZUMLENIYOR_METNI, KAYNAK_ETIKETI, MIKROFON_SECENEGI, SES_DOSYASI_SECENEGI, DUVAR_KAGIDI_SPEKTRUM_OLDU_METNI, ISTASYON_ACIKLAMA_METNI, ISTASYON_DOSYA_NOTU, KARSILASTIRMA_NOTU, DUYAMAZ_NOTU, DUVAR_KAYDEDILEMEDI_METNI, ISTASYON_NOT_ILK, MIKROFON_HATA_METNI, ISTASYON_BASLIGI, SPEKTRUMU_INDIR_METNI, DUVAR_KAGIDI_YAP_METNI, SES_DOSYASI_SECIN_METNI, DOSYADA_SES_YOK_METNI, CANLI_OLARAK_EKLE_METNI, OLCUM_AKTARILDI_METNI, AYNI_FREKANS_BASLIGI, AYNI_FREKANS_NOTU, KAYDEDILMIS_OLCUM_BASLIGI, OLCUM_SECIN_SECENEGI, KIRMIZI_BU_OLCUM_ETIKETI, KESIKLI_GRI_ETIKETI, CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, OLCUM_ADI_YER_TUTUCU, OLCUMU_KAYDET_METNI, ozelDuvarYaz, SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI, taslakCanliYaz } from "@/lib/mode";
 import { decode, playBuffer, stop, useAudio } from "@/lib/audio";
 import { fmt, hzParts, stretch, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Seg } from "../bits";
@@ -146,7 +146,7 @@ export function Station() {
         <h2 className="text-[26px] font-bold leading-tight">{ISTASYON_BASLIGI}</h2>
         <p className="mt-1 max-w-[65ch] text-[14px]">{ISTASYON_ACIKLAMA_METNI}</p>
       </header>
-      <Seg label="Kaynak" value={mode} onChange={(m) => { setMode(m); if (m === "dosya") { shut(); setMic("kapali"); } }} options={[{ id: "mikrofon", label: "Mikrofon" }, { id: "dosya", label: "Ses dosyası" }]} />
+      <Seg label={KAYNAK_ETIKETI} value={mode} onChange={(m) => { setMode(m); if (m === "dosya") { shut(); setMic("kapali"); } }} options={[{ id: "mikrofon", label: MIKROFON_SECENEGI }, { id: "dosya", label: SES_DOSYASI_SECENEGI }]} />
 
       {mode === "mikrofon" ? (
         <section className="grid gap-3">
@@ -205,7 +205,7 @@ export function Station() {
             <input className="field" type="file" accept="audio/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) void analyseFile(f); }} />
             <span className="text-[12px] text-soft">{ISTASYON_DOSYA_NOTU}</span>
           </label>
-          {file?.busy && <Loading text="Çözümleniyor…" />}
+          {file?.busy && <Loading text={COZUMLENIYOR_METNI} />}
           {file?.error && <p role="alert" className="text-[14px] text-needle">{file.error}</p>}
           {file?.buffer && (
             <>

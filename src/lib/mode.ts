@@ -923,3 +923,14 @@ export const rastgeleSecimDuyurusu = (ses: string, ad: string) => `“${ses}” 
 export const bugununCanlisiDuyurusu = (ses: string, ad: string) => `“${ses}” — Bugünün canlısı: ${ad}.`;
 export const belgeselAciliyorDuyurusu = (ses: string) => `“${ses}” — Belgesel açılıyor.`;
 export const anlasilamadiDuyurusu = (ses: string) => `“${ses}” anlaşılamadı. Bir canlı adı ya da uygulama söyleyin.`;
+
+export const ARSIV_ISLENMIS_DEGER_ETIKETI = "Arşivde işlenmiş değer";
+export const KAYIT_OLCUM_NOTU = "Kayıtta uğultudan ayrışan baskın ses. Başka bir canlı karışmış olabilir; yayımlanmış tür değeri değildir.";
+export const KAYNAK_ETIKETI = "Kaynak";
+export const MIKROFON_SECENEGI = "Mikrofon";
+export const SES_DOSYASI_SECENEGI = "Ses dosyası";
+export const COZUMLENIYOR_METNI = "Çözümleniyor…";
+export const DAL_YUKLENIYOR_METNI = "Dal yükleniyor…";
+export const BOLUM_ETIKETI = "Bölüm";
+export const SESINIZ_KAYDEDILIYOR_METNI = "Sesiniz kaydediliyor…";
+export const tekKayitOlcuMetni = (credit: string, license: string) => `Tek bir kayıttan otomatik ölçüldü (${credit}, ${license}). Başka bir canlı karışmış olabilir; yayımlanmış tür değeri değildir.`;

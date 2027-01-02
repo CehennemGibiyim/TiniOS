@@ -5,7 +5,7 @@ import type { Branch, TaxonLite } from "@/lib/types";
 import { count, fmt, RANKS, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Thumb } from "../bits";
 import { useOs } from "../os/context";
-import { YASAM_AGACI_BASLIGI, ADI_KONMUS_ILK, TUR_ACILABILIR_NOTU, TANESININ_SES_KAYDI_NOTU, AGAC_ACIKLAMASI, BUTUN_CANLILARDA_ARA_ETIKETI, TUM_YASAM_METNI, BELGESELLERI_IZLE_METNI, FREKANS_DOSYASINI_AC_METNI, ALT_DALLAR_BASLIGI, BU_DALDA_DINLENEBILENLER_BASLIGI, FREKANS_YAZANLAR_NOTU, enCokGozlenenMetni, kayitEtiketi, YENIDEN_DENE_METNI, BU_DALDAN_FREKANSI_ISLENENLER_BASLIGI, DAL_YOLU_ETIKETI, YASAM_AGACI_ARA_YER_TUTUCU } from "@/lib/mode";
+import { DAL_YUKLENIYOR_METNI, YASAM_AGACI_BASLIGI, ADI_KONMUS_ILK, TUR_ACILABILIR_NOTU, TANESININ_SES_KAYDI_NOTU, AGAC_ACIKLAMASI, BUTUN_CANLILARDA_ARA_ETIKETI, TUM_YASAM_METNI, BELGESELLERI_IZLE_METNI, FREKANS_DOSYASINI_AC_METNI, ALT_DALLAR_BASLIGI, BU_DALDA_DINLENEBILENLER_BASLIGI, FREKANS_YAZANLAR_NOTU, enCokGozlenenMetni, kayitEtiketi, YENIDEN_DENE_METNI, BU_DALDAN_FREKANSI_ISLENENLER_BASLIGI, DAL_YOLU_ETIKETI, YASAM_AGACI_ARA_YER_TUTUCU } from "@/lib/mode";
 import { Results } from "./search";
 import { Members, membersOf } from "./Members";
 import lineages from "@/data/lineage.json";
@@ -78,7 +78,7 @@ export function TreeOfLife() {
               ))}
           </nav>
 
-          {!cur && <Loading text="Dal yükleniyor…" />}
+          {!cur && <Loading text={DAL_YUKLENIYOR_METNI} />}
           {cur?.error && (
             <div className="grid justify-items-start gap-2">
               <p role="alert">{cur.error}</p>
