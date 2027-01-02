@@ -879,3 +879,28 @@ export const videoArsivindeBasligi = (sorgu: string) => `Video arşivlerinde “
 export const adiylaBulunamadiMetni = (sorgu: string) => `“${sorgu}” adıyla bir canlı bulunamadı. Latince adını da deneyin.`;
 export const KALAN_ETIKETI = "Kalan:";
 export const CEVRESINDE_YASAYANLAR_METNI = "çevresinde yaşayanlar";
+
+export const SES_KAYDI_YOK_NOTU = "Bu canlı için açık lisanslı ses kaydı bulunamadı. Dinleme İstasyonu ile siz kaydedip ölçebilirsiniz.";
+export const TURKCE_SES_MOTORU_YOK_NOTU = "Bu tarayıcıda Türkçe ses motoru yok. Altyazı Türkçe gösteriliyor; ses için Windows’ta “Türkçe (Türkiye)” konuşma sesi ekleyin ya da Chrome/Edge kullanın.";
+export const DINLE_METNI = "Dinle";
+export const HESABINIZ_NOTU = "Notlarınız, favorileriniz ve ölçümleriniz hesabınızla birlikte saklanır; başka cihazdan da giriş yapabilirsiniz.";
+export const ISTASYON_ACIKLAMA_METNI = "Yanınızdaki canlıyı mikrofonla dinleyin ya da bir ses dosyası açın; frekansını ölçüp defterinize kaydedin.";
+export const ISTASYON_DOSYA_NOTU = "Dosya yüklenmez, tarayıcınızda çözümlenir. Ultrases kayıtları tarayıcı tarafından 44,1 kHz’e indirildiği için 22 kHz üstü görünmez.";
+export const KARSILASTIRMA_NOTU = "İki eğri de kendi zirvesine ölçeklenir; şekillerin benzemesi aynı ses düzenine işaret eder. Noktalar zirve frekansını gösterir.";
+export const VIDEO_HAK_NOTU = "Videolar kendi platformlarının oynatıcısında oynar; hakları yükleyenlerine aittir ve sahibi kaldırırsa oynamaz. Dailymotion ve YouTube reklam gösterebilir.";
+export const KAYNAK_EKLENMEDI_METNI = "Kaynak eklenmedi.";
+export const TAHMIN_NOTU = "Uygulama bir hayvan sesi çalar; hangi hayvan olduğunu tahmin edin. Sonra aynı sesi kendi sesinizle taklit edip perdenizi ölçtürün.";
+export const HAYVAN_PET_NOTU_ILK = "Hayvanınızın sesini mikrofona doğrultun ve";
+export const BES_SANIYE_DINLEYIN_METNI = "5 saniye dinleyin";
+export const PET_HAYVAN_NOTU_SON = ". Uygulama perdeyi, süreyi ve darbeleri ölçüp kalıbı yorumlar: mırlama, havlama, miyav, hırlama, ötüş… Yorumlar olasılıksaldır; bakımı, beden dilini ve bağlamı da gözetin.";
+export const FAVORILER_BASLIGI = "Favoriler";
+export const ACILIYOR_METNI = "Açılıyor…";
+export const OTURUM_KAPATILIYOR_METNI = "Oturum kapatılıyor…";
+export const SES_DURDU_METNI = "Ses durdu.";
+export const PENCERELER_DIZILDI_METNI = "Açık pencereler dizildi.";
+export const TON_KULLANIM_METNI = "Kullanım: ton <1 – 1300000>";
+export const NUMARADA_SONUC_YOK_METNI = "Bu numarada sonuç yok.";
+export const SONUC_YOK_METNI = "Sonuç yok.";
+export const ARAMA_YAPILAMADI_METNI = "Arama yapılamadı.";
+export const dakikaMetni = (dk: number) => `${dk} dk`;
+export const ALINAMADI_NOKTALI_METNI = "Alınamadı.";

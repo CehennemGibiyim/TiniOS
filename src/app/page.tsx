@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { OS } from "@/components/os/OS";
-import { MISAFIR_ADI, STATIK, yolda, yerelHesap } from "@/lib/mode";
+import { ACILIYOR_METNI, MISAFIR_ADI, OS_ADI, STATIK, yolda, yerelHesap } from "@/lib/mode";
 import { cekirdekCanlilar } from "@/lib/localApi";
 import type { Account, Selection } from "@/lib/types";
 
@@ -13,8 +13,8 @@ function Yukleniyor() {
   return (
     <div className="grid min-h-dvh place-items-center bg-[#07110c] text-white">
       <div className="grid justify-items-center gap-3 text-center">
-        <p className="text-[40px] font-bold leading-none" style={{ fontStretch: "125%" }}>TınıOS</p>
-        <p className="text-[13px] text-white/70">Açılıyor…</p>
+        <p className="text-[40px] font-bold leading-none" style={{ fontStretch: "125%" }}>{OS_ADI}</p>
+        <p className="text-[13px] text-white/70">{ACILIYOR_METNI}</p>
       </div>
     </div>
   );

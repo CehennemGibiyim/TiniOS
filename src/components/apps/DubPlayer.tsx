@@ -5,6 +5,7 @@ import { ilerlemeKaydet, ilerlemeOku } from "@/lib/izleme";
 import { speakTurkish, stopSpeech, useVoices } from "@/lib/narration";
 import type { LibraryVideo } from "@/lib/types";
 import { Icon, Loading } from "../bits";
+import { TURKCE_SES_MOTORU_YOK_NOTU } from "@/lib/mode";
 
 type Cue = { start: number; end: number; text: string; tr: string };
 type Dub = { videoUrl: string; sourceLang: string; sourceAuto: boolean; translator: string; translatorNow: string; cues: Cue[] };
@@ -132,7 +133,7 @@ export function DubPlayer({ v }: { v: LibraryVideo }) {
         <span>
           {speaking ? "Türkçe seslendiriliyor" : "Hazır"} · Kaynak dil: {dub.sourceLang.toUpperCase()}{dub.sourceAuto ? " (otomatik altyazı)" : ""} · Çeviri: {dub.translator === "anahtarsiz" ? "anahtarsız servis" : dub.translator === "deepl" ? "DeepL" : "Google Translate"}
         </span>
-        {!hasTr && <span className="w-full rounded-md bg-[#faeadb] px-3 py-2 text-ink">Bu tarayıcıda Türkçe ses motoru yok. Altyazı Türkçe gösteriliyor; ses için Windows’ta “Türkçe (Türkiye)” konuşma sesi ekleyin ya da Chrome/Edge kullanın.</span>}
+        {!hasTr && <span className="w-full rounded-md bg-[#faeadb] px-3 py-2 text-ink">{TURKCE_SES_MOTORU_YOK_NOTU}</span>}
       </div>
     </div>
   );
