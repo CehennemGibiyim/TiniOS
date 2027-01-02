@@ -9,7 +9,7 @@ import { HARITADA_GOSTER_METNI, canliHaritaEtiketi } from "@/lib/harita";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { useOs } from "../os/context";
-import { PORTRE_ACIKLAMASI, FOTOGRAF_IKI_NOKTA_ETIKETI, FREKANS_PORTRESI_SECENEGI, SES_TURU_ETIKETI, SESI_INDIR_METNI, KAYITTA_OLCTUGUMUZ_BASKIN_ETIKETI, KAYIT_ETIKETI, ARALIGI_ETIKETI, INSAN_KULAGI_ARALIGI_NOTU, DUZEYLER_NE_DEMEK_METNI, HANGI_CANLILARI_ETKILIYOR_BASLIGI, SES_ETKISI_GOSTERILMEDI_METNI, NASIL_OLUSUYOR_BASLIGI, SINIFLANDIRMA_KAYITLAR_METNI, SIL_METNI, VAZGEC_METNI, EKLEDIGIM_CANLIYI_SIL_METNI, DINLE_ETIKETI, DURDUR_METNI, ETKI_YOLU_ETIKETI, FREKANS_ETIKETI, FOTOGRAF_ETIKETI, GORUNUM_ETIKETI, INSANA_FAYDASI_ETIKETI, NE_ISE_YARIYOR_ETIKETI, SES_INDIR_BASLIK_METNI, YUKLENIYOR_METNI, canliSilOnayMetni, kacKezDinledinizMetni, yolda } from "@/lib/mode";
+import { BELGESELLER_BASLIGI, PORTRE_ACIKLAMASI, FOTOGRAF_IKI_NOKTA_ETIKETI, FREKANS_PORTRESI_SECENEGI, SES_TURU_ETIKETI, SESI_INDIR_METNI, KAYITTA_OLCTUGUMUZ_BASKIN_ETIKETI, KAYIT_ETIKETI, ARALIGI_ETIKETI, INSAN_KULAGI_ARALIGI_NOTU, DUZEYLER_NE_DEMEK_METNI, HANGI_CANLILARI_ETKILIYOR_BASLIGI, SES_ETKISI_GOSTERILMEDI_METNI, NASIL_OLUSUYOR_BASLIGI, SINIFLANDIRMA_KAYITLAR_METNI, SIL_METNI, VAZGEC_METNI, EKLEDIGIM_CANLIYI_SIL_METNI, DINLE_ETIKETI, DURDUR_METNI, ETKI_YOLU_ETIKETI, FREKANS_ETIKETI, FOTOGRAF_ETIKETI, GORUNUM_ETIKETI, INSANA_FAYDASI_ETIKETI, NE_ISE_YARIYOR_ETIKETI, SES_INDIR_BASLIK_METNI, YUKLENIYOR_METNI, canliSilOnayMetni, kacKezDinledinizMetni, yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
 import { FavButton, Literature, Notes, RangeBar, YakinCanlilar } from "./parts";
 import { SesliAnlatim } from "./SesliAnlatim";
@@ -38,7 +38,7 @@ export function Creature({ o }: { o: Organism }) {
           <p className="mt-1 text-soft"><i>{o.latin}</i>{o.latin && " · "}{o.group} · {o.habitat}</p>
         </div>
         <button type="button" className="btn bg-needle! shrink-0 hover:bg-[#b92f0f]!" onClick={() => os.openDocumentary({ kind: "arsiv", slug: o.slug, label: o.name })}>
-          <Icon name="play" size={14} fill /> Belgeseller
+          <Icon name="play" size={14} fill /> {BELGESELLER_BASLIGI}
         </button>
         <SesliAnlatim metin={canliAnlatimi(o)} />
         <PaylasQR baslik={o.name} url={`${window.location.origin}${yolda(`/?canli=${o.slug}`)}`} />

@@ -940,3 +940,12 @@ export const GUNLUK_HEDEF_ILERLEMESI_ETIKETI = "Günlük hedef ilerlemesi";
 export const gunlukHedefSecenegi = (n: number) => (n === 0 ? KAPALI_SECENEGI : `${n} dinleme`);
 export const gunlukHedefDurumu = (bugun: number, hedef: number) => (bugun >= hedef ? `Hedef tamam — bugün ${bugun} dinleme yaptınız.` : `Bugün ${bugun}/${hedef} dinleme`);
 export const gunlukHedefOrani = (bugun: number, hedef: number) => (hedef <= 0 ? 0 : Math.min(1, Math.max(0, bugun / hedef)));
+
+export const PAYLASIM_KARTI_INDIR_METNI = "Paylaşım kartı indir";
+export const KART_URETILIYOR_METNI = "Kart hazırlanıyor…";
+export const KART_ZIRVE_ETIKETI = "Zirve frekansı:";
+export const SITE_KOKU_METNI = "cehennemgibiyim.github.io/TiniOS";
+export const BELGESELLER_BASLIGI = "Belgeseller";
+export const DINLET_ETIKETI = "Dinlet:";
+export const PERDESINDE_SESINIZ_METNI = "perdesinde sesiniz";
+export const hazirDinleMetni = (cagri: string) => `Hazır ${cagri} dinle`;
