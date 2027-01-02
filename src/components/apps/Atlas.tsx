@@ -5,7 +5,7 @@ import { playBuffer, loadUrl, stop, useAudio } from "@/lib/audio";
 import { count, fmt, toHz, toPos, ZONES, zoneOf } from "@/lib/freq";
 import { ATLAS_GROUPS } from "@/lib/groups";
 import { proxied } from "@/lib/media-hosts";
-import { ISLENECEK_GRUP_ETIKETI, STATIK } from "@/lib/mode";
+import { ATLAS_BASLIGI, ATLAS_ACIKLAMASI_ILK, ATLAS_STATIK_NOTU, ATLAS_SUNUCU_NOTU, DURAKLAT_METNI, ISLEMEYI_BASLAT_METNI, TUR_OLCULDU_METNI, TUR_INCELENDI_METNI, ATLAS_YUKLENIYOR_METNI, ATLAS_BOS_NOTU, ATLAS_DIPNOT_ILK, TARAYICININ_METNI, SUNUCUNUN_METNI, ACAMADIGI_KAYITLAR_NOTU, dahaFazlaGosterMetni, hataMetni, kaydiniCalEtiketi, ISLENECEK_GRUP_ETIKETI, STATIK, TUR_METNI } from "@/lib/mode";
 import { Icon, Loading, Thumb } from "../bits";
 import { useOs } from "../os/context";
 
@@ -97,8 +97,8 @@ export function Atlas() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 @3xl:p-6">
       <header>
-        <h2 className="text-[26px] font-bold leading-tight">Frekans Atlası</h2>
-        <p className="mt-1 max-w-[68ch] text-[14px]">Bir grup seçin; sistem sesli türlerin kayıtlarını tek tek indirip ölçer ve atlasa yazar. {STATIK ? "Statik sürümde kayıtlar sunucuda değil, bu cihazda saklanır; ölçüm yalnızca bu sekme açıkken sürer." : "Atlas herkes için saklanır. Pencere açık kaldıkça sürer: tür başına birkaç saniye, günde en çok 4.000 tür."}</p>
+        <h2 className="text-[26px] font-bold leading-tight">{ATLAS_BASLIGI}</h2>
+        <p className="mt-1 max-w-[68ch] text-[14px]">{ATLAS_ACIKLAMASI_ILK} {STATIK ? ATLAS_STATIK_NOTU : ATLAS_SUNUCU_NOTU}</p>
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -106,23 +106,23 @@ export function Atlas() {
           {ATLAS_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
         </select>
         {run ? (
-          <button type="button" className="btn" onClick={pause}><Icon name="stop" size={14} fill />Duraklat</button>
+          <button type="button" className="btn" onClick={pause}><Icon name="stop" size={14} fill />{DURAKLAT_METNI}</button>
         ) : (
-          <button type="button" className="btn" onClick={() => void start()}><Icon name="play" size={14} fill />İşlemeyi başlat</button>
+          <button type="button" className="btn" onClick={() => void start()}><Icon name="play" size={14} fill />{ISLEMEYI_BASLAT_METNI}</button>
         )}
-        {rows && <p className="ml-auto text-[13px] text-soft"><b className="text-ink tabular-nums">{count(measured.length)}</b> tür ölçüldü · {count(rows.length)} tür incelendi</p>}
+        {rows && <p className="ml-auto text-[13px] text-soft"><b className="text-ink tabular-nums">{count(measured.length)}</b> {TUR_OLCULDU_METNI} {count(rows.length)} {TUR_INCELENDI_METNI}</p>}
       </div>
 
       {run && (
         <div role="status" className="rounded-lg bg-wash p-3">
           <div className="h-2 overflow-hidden rounded-full bg-line"><div className="h-full bg-needle transition-[width]" style={{ width: `${(run.done / Math.max(1, run.total)) * 100}%` }} /></div>
-          <p className="mt-2 flex flex-wrap justify-between gap-2 text-[13px]"><span className="min-w-0 truncate">{run.current}</span><span className="tabular-nums">{count(run.done)} / {count(run.total)} tür{run.errors ? ` · ${run.errors} hata` : ""}</span></p>
+          <p className="mt-2 flex flex-wrap justify-between gap-2 text-[13px]"><span className="min-w-0 truncate">{run.current}</span><span className="tabular-nums">{count(run.done)} / {count(run.total)} {TUR_METNI}{run.errors ? hataMetni(run.errors) : ""}</span></p>
         </div>
       )}
       {message && <p role="status" className="rounded-lg bg-wash px-3 py-2 text-[14px]">{message}</p>}
 
-      {!rows && !message && <Loading text="Atlas yükleniyor…" />}
-      {rows && !measured.length && !run && <p className="max-w-[60ch]">Atlas henüz boş. “İşlemeyi başlat” ile ilk ölçümleri üretin.</p>}
+      {!rows && !message && <Loading text={ATLAS_YUKLENIYOR_METNI} />}
+      {rows && !measured.length && !run && <p className="max-w-[60ch]">{ATLAS_BOS_NOTU}</p>}
       {measured.length > 0 && (
         <>
           <Map rows={measured} onPick={open} bins={18} className="@xl:hidden" />
@@ -130,7 +130,7 @@ export function Atlas() {
           <ul className="divide-y divide-line border-y border-line">
             {measured.slice(0, shown).map((r) => (
               <li key={r.taxonId} className="flex items-center gap-3 py-2">
-                <button type="button" onClick={() => play(r)} aria-label={`${r.name ?? r.latin} kaydını çal`} className={`grid size-10 shrink-0 place-items-center rounded-full text-white ${au.key === `dunya:${r.sound?.url}` ? "bg-needle" : "bg-ink"}`}>
+                <button type="button" onClick={() => play(r)} aria-label={kaydiniCalEtiketi(r.name ?? r.latin)} className={`grid size-10 shrink-0 place-items-center rounded-full text-white ${au.key === `dunya:${r.sound?.url}` ? "bg-needle" : "bg-ink"}`}>
                   <Icon name={au.key === `dunya:${r.sound?.url}` ? "stop" : "play"} size={14} fill />
                 </button>
                 <button type="button" onClick={() => open(r)} className="flex min-w-0 flex-1 items-center gap-3 text-left hover:underline">
@@ -144,8 +144,8 @@ export function Atlas() {
               </li>
             ))}
           </ul>
-          {shown < measured.length && <button type="button" className="btn btn-line justify-self-start" onClick={() => setShown((n) => n + 100)}>Daha fazla göster ({count(measured.length - shown)})</button>}
-          <p className="text-[12px] text-soft">Değerler tek bir gönüllü kaydından otomatik ölçülür ve yayımlanmış tür değeri değildir: kayıtta başka bir canlı baskınsa yanlış çıkabilir. Sesi uğultudan ayrışmayan türler ve {STATIK ? "tarayıcının" : "sunucunun"} açamadığı (ör. M4A) kayıtlar haritaya alınmaz.</p>
+          {shown < measured.length && <button type="button" className="btn btn-line justify-self-start" onClick={() => setShown((n) => n + 100)}>{dahaFazlaGosterMetni(count(measured.length - shown))}</button>}
+          <p className="text-[12px] text-soft">{ATLAS_DIPNOT_ILK} {STATIK ? TARAYICININ_METNI : SUNUCUNUN_METNI} {ACAMADIGI_KAYITLAR_NOTU}</p>
         </>
       )}
     </div>

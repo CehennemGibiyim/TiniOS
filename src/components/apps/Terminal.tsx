@@ -5,7 +5,7 @@ import type { Selection, Stats, TaxonLite } from "@/lib/types";
 import { count, fmt, short, zoneOf } from "@/lib/freq";
 import { playOrganism, stop, sweep } from "@/lib/audio";
 import { useOs, type AppId } from "../os/context";
-import { KOMUT_ETIKETI } from "@/lib/mode";
+import { CALISIYOR_METNI, KOMUT_ETIKETI } from "@/lib/mode";
 import { matchOrganisms, norm } from "./search";
 
 const HELP = `ara <ad>      bütün canlılarda ara      (ara karınca)
@@ -122,7 +122,7 @@ export function Terminal() {
     <div className="min-h-full bg-[#07110c] p-3 font-mono text-[13px] leading-relaxed text-[#bfe8cf]" onClick={() => input.current?.focus({ preventScroll: true })}>
       <div role="log">
         {lines.map((l, i) => <pre key={i} className={`whitespace-pre-wrap break-words font-mono ${l.t === "in" ? "mt-2 text-white" : l.t === "err" ? "text-[#ff9f86]" : ""}`}>{l.s}</pre>)}
-        {busy && <p>çalışıyor…</p>}
+        {busy && <p>{CALISIYOR_METNI}</p>}
       </div>
       <form
         className="mt-2 flex items-center gap-2"
