@@ -749,3 +749,18 @@ export const VAZGEC_METNI = "Vazgeç";
 export const EKLEDIGIM_CANLIYI_SIL_METNI = "Eklediğim bu canlıyı sil";
 export const kacKezDinledinizMetni = (sayi: number) => `Bu canlıyı ${sayi} kez dinlediniz.`;
 export const canliSilOnayMetni = (ad: string) => `${ad} ve notları silinsin mi?`;
+
+export const YASAM_AGACI_BASLIGI = "Yaşam Ağacı";
+export const ADI_KONMUS_ILK = "Adı konmuş";
+export const TUR_ACILABILIR_NOTU = "tür açılabilir; bunların";
+export const TANESININ_SES_KAYDI_NOTU = "tanesinin ses kaydı var.";
+export const AGAC_ACIKLAMASI = "Ağaçtan hayvana, karıncadan bakteriye bilinen her canlıyı buradan açın.";
+export const BUTUN_CANLILARDA_ARA_ETIKETI = "Bütün canlılarda ara";
+export const TUM_YASAM_METNI = "Tüm yaşam";
+export const BELGESELLERI_IZLE_METNI = "Belgeselleri izle";
+export const FREKANS_DOSYASINI_AC_METNI = "Frekans dosyasını aç";
+export const ALT_DALLAR_BASLIGI = "Alt dallar";
+export const BU_DALDA_DINLENEBILENLER_BASLIGI = "Bu dalda sesi dinlenebilenler";
+export const FREKANS_YAZANLAR_NOTU = "Yanında frekans yazanlar Frekans Atlası’nda ölçüldü.";
+export const enCokGozlenenMetni = (n: number) => `, en çok gözlenen ${n} tanesi`;
+export const kayitEtiketi = (sayiMetni: string) => `${sayiMetni} kayıt`;

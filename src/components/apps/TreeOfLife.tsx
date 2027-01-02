@@ -5,7 +5,7 @@ import type { Branch, TaxonLite } from "@/lib/types";
 import { count, fmt, RANKS, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Thumb } from "../bits";
 import { useOs } from "../os/context";
-import { BU_DALDAN_FREKANSI_ISLENENLER_BASLIGI, DAL_YOLU_ETIKETI, YASAM_AGACI_ARA_YER_TUTUCU } from "@/lib/mode";
+import { YASAM_AGACI_BASLIGI, ADI_KONMUS_ILK, TUR_ACILABILIR_NOTU, TANESININ_SES_KAYDI_NOTU, AGAC_ACIKLAMASI, BUTUN_CANLILARDA_ARA_ETIKETI, TUM_YASAM_METNI, BELGESELLERI_IZLE_METNI, FREKANS_DOSYASINI_AC_METNI, ALT_DALLAR_BASLIGI, BU_DALDA_DINLENEBILENLER_BASLIGI, FREKANS_YAZANLAR_NOTU, enCokGozlenenMetni, kayitEtiketi, YENIDEN_DENE_METNI, BU_DALDAN_FREKANSI_ISLENENLER_BASLIGI, DAL_YOLU_ETIKETI, YASAM_AGACI_ARA_YER_TUTUCU } from "@/lib/mode";
 import { Results } from "./search";
 import { Members, membersOf } from "./Members";
 import lineages from "@/data/lineage.json";
@@ -51,13 +51,13 @@ export function TreeOfLife() {
     <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 @3xl:p-6">
       <header className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-72">
-          <h2 className="text-[28px] font-bold leading-tight" style={{ fontStretch: "115%" }}>Yaşam Ağacı</h2>
+          <h2 className="text-[28px] font-bold leading-tight" style={{ fontStretch: "115%" }}>{YASAM_AGACI_BASLIGI}</h2>
           <p className="mt-1 max-w-[62ch] text-[14px]">
-            {stats ? <>Adı konmuş <b className="tabular-nums">{count(stats.known)}</b> tür açılabilir; bunların <b className="tabular-nums">{count(stats.recorded)}</b> tanesinin ses kaydı var.</> : "Ağaçtan hayvana, karıncadan bakteriye bilinen her canlıyı buradan açın."}
+            {stats ? <>{ADI_KONMUS_ILK} <b className="tabular-nums">{count(stats.known)}</b> {TUR_ACILABILIR_NOTU} <b className="tabular-nums">{count(stats.recorded)}</b> {TANESININ_SES_KAYDI_NOTU}</> : AGAC_ACIKLAMASI}
           </p>
         </div>
         <label className="relative block w-full @2xl:w-80">
-          <span className="sr-only">Bütün canlılarda ara</span>
+          <span className="sr-only">{BUTUN_CANLILARDA_ARA_ETIKETI}</span>
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-soft"><Icon name="search" size={16} /></span>
           <input className="field pl-9!" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={YASAM_AGACI_ARA_YER_TUTUCU} />
         </label>
@@ -68,7 +68,7 @@ export function TreeOfLife() {
       ) : (
         <>
           <nav aria-label={DAL_YOLU_ETIKETI} className="flex flex-wrap items-center gap-1 text-[13px]">
-            <button type="button" className={`rounded px-1.5 py-1 hover:bg-wash ${id === ROOT ? "font-bold" : ""}`} onClick={() => setId(ROOT)}>Tüm yaşam</button>
+            <button type="button" className={`rounded px-1.5 py-1 hover:bg-wash ${id === ROOT ? "font-bold" : ""}`} onClick={() => setId(ROOT)}>{TUM_YASAM_METNI}</button>
             {b && id !== ROOT &&
               [...b.path, b.node].filter((p, i, all) => p.id !== ROOT && (p.id === id || p.latin !== all[i + 1]?.latin)).map((p) => (
                 <span key={p.id} className="flex items-center gap-1">
@@ -82,7 +82,7 @@ export function TreeOfLife() {
           {cur?.error && (
             <div className="grid justify-items-start gap-2">
               <p role="alert">{cur.error}</p>
-              <button type="button" className="btn" onClick={() => { setState(null); setRetry((n) => n + 1); }}>Yeniden dene</button>
+              <button type="button" className="btn" onClick={() => { setState(null); setRetry((n) => n + 1); }}>{YENIDEN_DENE_METNI}</button>
             </div>
           )}
 
@@ -120,9 +120,9 @@ export function TreeOfLife() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="btn bg-needle! hover:bg-[#b92f0f]!" onClick={() => os.openDocumentary({ kind: "dunya", id: b.node.id!, label: b.node.name ?? b.node.latin })}>
-                    <Icon name="play" size={14} fill /> Belgeselleri izle
+                    <Icon name="play" size={14} fill /> {BELGESELLERI_IZLE_METNI}
                   </button>
-                  <button type="button" className="btn" onClick={() => openTaxon(b.node)}>Frekans dosyasını aç</button>
+                  <button type="button" className="btn" onClick={() => openTaxon(b.node)}>{FREKANS_DOSYASINI_AC_METNI}</button>
                 </div>
               </section>
 
@@ -130,15 +130,15 @@ export function TreeOfLife() {
 
               {b.children.length > 0 && (
                 <section>
-                  <h3 className="text-[17px] font-bold">Alt dallar <span className="font-medium text-soft">({count(b.childTotal)}{b.childTotal > b.children.length ? `, en çok gözlenen ${b.children.length} tanesi` : ""})</span></h3>
+                  <h3 className="text-[17px] font-bold">{ALT_DALLAR_BASLIGI} <span className="font-medium text-soft">({count(b.childTotal)}{b.childTotal > b.children.length ? enCokGozlenenMetni(b.children.length) : ""})</span></h3>
                   <Grid items={b.children} onPick={visit} sub={(t) => RANKS[t.rank] ?? t.rank} />
                 </section>
               )}
               {b.sounds.length > 0 && (
                 <section>
-                  <h3 className="text-[17px] font-bold">Bu dalda sesi dinlenebilenler</h3>
-                  {b.sounds.some((t) => t.hz) && <p className="text-[12px] text-soft">Yanında frekans yazanlar Frekans Atlası’nda ölçüldü.</p>}
-                  <Grid items={b.sounds} onPick={openTaxon} sub={(t) => `${count(t.count ?? 0)} kayıt`} />
+                  <h3 className="text-[17px] font-bold">{BU_DALDA_DINLENEBILENLER_BASLIGI}</h3>
+                  {b.sounds.some((t) => t.hz) && <p className="text-[12px] text-soft">{FREKANS_YAZANLAR_NOTU}</p>}
+                  <Grid items={b.sounds} onPick={openTaxon} sub={(t) => kayitEtiketi(count(t.count ?? 0))} />
                 </section>
               )}
             </>
