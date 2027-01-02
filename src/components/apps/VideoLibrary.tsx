@@ -7,7 +7,7 @@ import type { DocTarget, LibraryVideo, Provider, SourceState, SpeciesVideos, Vid
 import { Icon } from "../bits";
 import { DubPlayer } from "./DubPlayer";
 import { useOs } from "../os/context";
-import { VIDEO_HAK_NOTU, katalogdaYokMetni, SINIFINDAN_ETIKETI, tumuMetni, videoArsivindeBasligi, BELGESEL_ARA_ETIKETI, BELGESEL_ARA_YER_TUTUCU, CANLI_SINIFLARI_ETIKETI, DIL_ETIKETI, OYINATICI_ETIKETI, SON_IZLEDIKLERIN_ETIKETI, VIDEO_BAGLANTISI_ETIKETI, VIDEO_BAGLANTISI_YER_TUTUCU, VIDEO_KAYNAGI_ETIKETI, TURKCE_SES_ALTYAZIYLA_IZLE_METNI, KAPAT_METNI, BUTUN_DILLER_SECENEGI, TURKCE_SES_ALTYAZI_SECENEGI, INGILIZCE_SECENEGI, BUTUN_KAYNAKLAR_SECENEGI, BAGLANTIYLA_EKLE_METNI, BUTUN_SINIFLAR_METNI, YENIDEN_DENE_METNI, BELGESELLER_YUKLENIYOR_METNI, VIDEO_ARSIVLERINDE_ARANIYOR_METNI, AKRABA_BELGESELLER_NOTU, YAKIN_AKRABALARI_BASLIGI, SUZGECLE_VIDEO_YOK_METNI, ARSIVLERDE_CANLI_ARA_METNI, ARANIYOR_METNI, YENI_BELGESEL_BULUNAMADI_METNI, YOUTUBE_ARAMA_KAPALI_METNI, YOUTUBE_DAHA_FAZLASI_METNI, YOUTUBE_DA_ARA_METNI, IZLENDI_ROZETI_METNI, SINIFI_ETIKETI, SECIN_SECENEGI, DILI_ETIKETI, TURKCE_SECENEGI, TURKCE_ALTYAZI_SECENEGI, BILMIYORUM_SECENEGI, DENETLENIYOR_METNI, EKLE_IZLE_METNI, VIDEO_EKLE_ACIKLAMASI, OYNATMA_LISTESI_ETIKETI, videoListedenCikarEtiketi } from "@/lib/mode";
+import { sinifaEklendiMetni, VIDEO_LISTEDEN_CIKARILDI_METNI, VIDEO_HAK_NOTU, katalogdaYokMetni, SINIFINDAN_ETIKETI, tumuMetni, videoArsivindeBasligi, BELGESEL_ARA_ETIKETI, BELGESEL_ARA_YER_TUTUCU, CANLI_SINIFLARI_ETIKETI, DIL_ETIKETI, OYINATICI_ETIKETI, SON_IZLEDIKLERIN_ETIKETI, VIDEO_BAGLANTISI_ETIKETI, VIDEO_BAGLANTISI_YER_TUTUCU, VIDEO_KAYNAGI_ETIKETI, TURKCE_SES_ALTYAZIYLA_IZLE_METNI, KAPAT_METNI, BUTUN_DILLER_SECENEGI, TURKCE_SES_ALTYAZI_SECENEGI, INGILIZCE_SECENEGI, BUTUN_KAYNAKLAR_SECENEGI, BAGLANTIYLA_EKLE_METNI, BUTUN_SINIFLAR_METNI, YENIDEN_DENE_METNI, BELGESELLER_YUKLENIYOR_METNI, VIDEO_ARSIVLERINDE_ARANIYOR_METNI, AKRABA_BELGESELLER_NOTU, YAKIN_AKRABALARI_BASLIGI, SUZGECLE_VIDEO_YOK_METNI, ARSIVLERDE_CANLI_ARA_METNI, ARANIYOR_METNI, YENI_BELGESEL_BULUNAMADI_METNI, YOUTUBE_ARAMA_KAPALI_METNI, YOUTUBE_DAHA_FAZLASI_METNI, YOUTUBE_DA_ARA_METNI, IZLENDI_ROZETI_METNI, SINIFI_ETIKETI, SECIN_SECENEGI, DILI_ETIKETI, TURKCE_SECENEGI, TURKCE_ALTYAZI_SECENEGI, BILMIYORUM_SECENEGI, DENETLENIYOR_METNI, EKLE_IZLE_METNI, VIDEO_EKLE_ACIKLAMASI, OYNATMA_LISTESI_ETIKETI, videoListedenCikarEtiketi } from "@/lib/mode";
 import { norm } from "./search";
 
 const PROVIDERS: Record<Provider, string> = { youtube: "YouTube", dailymotion: "Dailymotion", archive: "Archive.org", vimeo: "Vimeo" };
@@ -188,7 +188,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
     try {
       await api(`/api/video/${v.dbId}`, { method: "DELETE" });
       setAll((l) => (l ?? []).filter((x) => x.dbId !== v.dbId));
-      os.say("Video listenizden çıkarıldı.");
+      os.say(VIDEO_LISTEDEN_CIKARILDI_METNI);
     } catch (e) {
       os.say((e as Error).message);
     }
@@ -258,7 +258,7 @@ export function VideoLibrary({ target }: { target: DocTarget }) {
         <button type="button" className="btn bg-needle! hover:bg-[#b92f0f]!" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>{BAGLANTIYLA_EKLE_METNI}</button>
       </div>
 
-      {adding && <AddVideo classId={classId || sp?.data?.classId || ""} onAdded={(v) => { setAll((l) => [...(l ?? []).filter((x) => keyOf(x) !== keyOf(v) || !x.own), v]); setAdding(false); play(v); os.say(`“${labelOf(v.classId)}” sınıfına eklendi.`); }} />}
+      {adding && <AddVideo classId={classId || sp?.data?.classId || ""} onAdded={(v) => { setAll((l) => [...(l ?? []).filter((x) => keyOf(x) !== keyOf(v) || !x.own), v]); setAdding(false); play(v); os.say(sinifaEklendiMetni(labelOf(v.classId))); }} />}
 
       <nav aria-label={CANLI_SINIFLARI_ETIKETI} className="flex gap-1.5 overflow-x-auto pb-1 @3xl:flex-wrap">
         <button type="button" aria-pressed={!classId && !query} className={chip(!classId && !query)} onClick={() => openClass("")}>{BUTUN_SINIFLAR_METNI} <span className="font-normal opacity-75">{shown.length}</span></button>

@@ -13,7 +13,7 @@ function olcumCsv(liste: readonly Measurement[]): string {
 import { fmt, short, ZONES, zoneOf } from "@/lib/freq";
 import { playTone } from "@/lib/audio";
 import { cubukYukseklikleri } from "@/lib/cizim";
-import { AC_METNI, DUVAR_YAP_METNI, KLASOR_NOTU, OLCUMLERI_INDIR_CSV_METNI, TONU_CAL_METNI, KLASORLER_ETIKETI, OLCUMU_SIL_ETIKETI, ozelDuvarYaz } from "@/lib/mode";
+import { DUVAR_KAYDEDILEMEDI_METNI, spektrumDuvarMetni, AC_METNI, DUVAR_YAP_METNI, KLASOR_NOTU, OLCUMLERI_INDIR_CSV_METNI, TONU_CAL_METNI, KLASORLER_ETIKETI, OLCUMU_SIL_ETIKETI, ozelDuvarYaz } from "@/lib/mode";
 import { Icon, Thumb } from "../bits";
 import { selectionOf, useOs } from "../os/context";
 import { NoteItem, when } from "./parts";
@@ -51,8 +51,8 @@ export function Files() {
     c.fillText(m.label.slice(0, 42), 40, 682);
     if (ozelDuvarYaz(cv.toDataURL("image/jpeg", 0.82))) {
       os.setSettings({ wallpaper: "ozel" });
-      os.say(`“${m.label}” spektrumu duvar kağıdınız oldu.`);
-    } else os.say("Duvar kağıdı kaydedilemedi; tarayıcı deposu dolu olabilir.");
+      os.say(spektrumDuvarMetni(m.label));
+    } else os.say(DUVAR_KAYDEDILEMEDI_METNI);
   };
 
   const empty = (text: string, action: string, run: () => void) => (
