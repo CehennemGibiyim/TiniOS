@@ -13,7 +13,7 @@ function olcumCsv(liste: readonly Measurement[]): string {
 import { fmt, short, ZONES, zoneOf } from "@/lib/freq";
 import { playTone } from "@/lib/audio";
 import { cubukYukseklikleri } from "@/lib/cizim";
-import { KLASORLER_ETIKETI, OLCUMU_SIL_ETIKETI, ozelDuvarYaz } from "@/lib/mode";
+import { AC_METNI, DUVAR_YAP_METNI, KLASOR_NOTU, OLCUMLERI_INDIR_CSV_METNI, TONU_CAL_METNI, KLASORLER_ETIKETI, OLCUMU_SIL_ETIKETI, ozelDuvarYaz } from "@/lib/mode";
 import { Icon, Thumb } from "../bits";
 import { selectionOf, useOs } from "../os/context";
 import { NoteItem, when } from "./parts";
@@ -111,7 +111,7 @@ export function Files() {
                 a.download = `tinios-olcumler-${new Date().toISOString().slice(0, 10)}.csv`;
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(url), 4000);
-              }}>Ölçümleri indir (CSV)</button>
+              }}>{OLCUMLERI_INDIR_CSV_METNI}</button>
             </div>
             <ul className="divide-y divide-line">
               {os.measurements.map((m) => (
@@ -124,9 +124,9 @@ export function Files() {
                     <p className="text-[13px] tabular-nums"><b style={{ color: ZONES[zoneOf(m.peak)].color }}>{fmt(m.peak)}</b> · {fmt(m.low)} – {fmt(m.high)}</p>
                     <p className="text-[12px] text-soft">{SOURCE[m.source]} · {when(m.createdAt)}</p>
                   </div>
-                  <button type="button" className="btn btn-line" onClick={() => playTone(m.peak, `olcum:${m.id}`, m.label)}>Tonu çal</button>
-                  <button type="button" className="btn btn-line" onClick={() => duvarYap(m)}>Duvar yap</button>
-                  {m.ref && <button type="button" className="btn btn-line" onClick={() => openRef(m.ref!, m.label)}>Aç</button>}
+                  <button type="button" className="btn btn-line" onClick={() => playTone(m.peak, `olcum:${m.id}`, m.label)}>{TONU_CAL_METNI}</button>
+                  <button type="button" className="btn btn-line" onClick={() => duvarYap(m)}>{DUVAR_YAP_METNI}</button>
+                  {m.ref && <button type="button" className="btn btn-line" onClick={() => openRef(m.ref!, m.label)}>{AC_METNI}</button>}
                   <button type="button" aria-label={OLCUMU_SIL_ETIKETI} onClick={() => os.deleteMeasurement(m.id)} className="grid size-9 place-items-center rounded text-soft hover:bg-wash"><Icon name="close" size={16} /></button>
                 </li>
               ))}
@@ -142,7 +142,7 @@ export function Files() {
               ))}
             </ul>
           ) : empty("Kendi canlınızı ekleyin; frekans portresi ve ses modeli kendiliğinden oluşur.", "Canlı ekle", () => os.open("ekle")))}
-        <p className="mt-6 text-[12px] text-soft">Bu klasörler bu tarayıcıya bağlıdır; başka cihazda görünmez.</p>
+        <p className="mt-6 text-[12px] text-soft">{KLASOR_NOTU}</p>
       </div>
     </div>
   );

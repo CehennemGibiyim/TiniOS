@@ -13,7 +13,7 @@ import { Icon, Loading, Seg } from "../bits";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { refOf, useOs } from "../os/context";
-import { YASAM_AGACINA_DON_METNI, ARSIVDE_ISLENDI_ETIKETI, ARSIV_DOSYASINI_AC_METNI, KAYIT_COZULEMEDI_METNI, KAYITTA_SES_YOK_METNI, ULTRASONIK_KAYIT_NOTU, BASKIN_FREKANS_ETIKETI, EN_GUCLU_FREKANS_ETIKETI, ARASINDA_DOLASIYOR_ETIKETI, SES_ARKA_PLAN_NOTU, OLCUMU_KAYDET_METNI, TEK_FREKANSI_YOK_METNI, OLCULUYOR_METNI, FREKANS_VERISI_YOK_METNI, GRUP_NOTU_METNI, GUVENILIR_OLCUM_YOK_METNI, ISTASYONU_AC_METNI, AKRABALARINDAN_BILINENLER_BASLIGI, AKRABA_BULGULAR_NOTU, INSAN_FAYDA_YOK_NOTU, ANSIKLOPEDI_OZETI_BASLIGI, VIKIPEDI_DE_OKU_METNI, KAYIT_INDIRILIYOR_METNI, TUR_METNI, BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI, FREKANS_ETIKETI, GOZLEM_KAYDINI_AC_ETIKETI, INSANA_FAYDASI_ETIKETI, KAYITLAR_ETIKETI, SECILI_KAYDIN_ANALIZI_ETIKETI, SINIFLANDIRMA_ETIKETI, YENIDEN_DENE_METNI, yolda } from "@/lib/mode";
+import { BITKI_MANTAR_NOTU, DUNYADAN_KAYITLAR_BASLIGI, FOTO_LISANS_NOTU, FOTOGRAF_ETIKETI, FOTOGRAF_IKI_NOKTA_ETIKETI, FREKANS_PORTRESI_NOTU, FREKANS_PORTRESI_SECENEGI, GORUNUM_ETIKETI, KORUMA_DURUMU_ETIKETI, PORTRE_NOTR_NOTU, gozlemMetni, YASAM_AGACINA_DON_METNI, ARSIVDE_ISLENDI_ETIKETI, ARSIV_DOSYASINI_AC_METNI, KAYIT_COZULEMEDI_METNI, KAYITTA_SES_YOK_METNI, ULTRASONIK_KAYIT_NOTU, BASKIN_FREKANS_ETIKETI, EN_GUCLU_FREKANS_ETIKETI, ARASINDA_DOLASIYOR_ETIKETI, SES_ARKA_PLAN_NOTU, OLCUMU_KAYDET_METNI, TEK_FREKANSI_YOK_METNI, OLCULUYOR_METNI, FREKANS_VERISI_YOK_METNI, GRUP_NOTU_METNI, GUVENILIR_OLCUM_YOK_METNI, ISTASYONU_AC_METNI, AKRABALARINDAN_BILINENLER_BASLIGI, AKRABA_BULGULAR_NOTU, INSAN_FAYDA_YOK_NOTU, ANSIKLOPEDI_OZETI_BASLIGI, VIKIPEDI_DE_OKU_METNI, KAYIT_INDIRILIYOR_METNI, TUR_METNI, BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI, FREKANS_ETIKETI, GOZLEM_KAYDINI_AC_ETIKETI, INSANA_FAYDASI_ETIKETI, KAYITLAR_ETIKETI, SECILI_KAYDIN_ANALIZI_ETIKETI, SINIFLANDIRMA_ETIKETI, YENIDEN_DENE_METNI, yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
 import { FavButton, Literature, Notes, RangeBar, YakinCanlilar } from "./parts";
 import { Members, membersOf } from "./Members";
@@ -143,8 +143,8 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
           <h2 className="text-balance text-[30px] font-bold leading-[1.1] @3xl:text-[40px]" style={{ fontStretch: stretch(hz ?? 400) }}>{title}</h2>
           <p className="mt-1 text-soft">
             <i>{d.latin}</i> · {RANKS[d.rank] ?? d.rank}
-            {d.status && <> · Koruma durumu: {d.status}</>}
-            {d.observations != null && <> · {count(d.observations)} gözlem</>}
+            {d.status && <> · {KORUMA_DURUMU_ETIKETI} {d.status}</>}
+            {d.observations != null && <> · {gozlemMetni(count(d.observations))}</>}
           </p>
         </div>
         <button
@@ -178,18 +178,18 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
           </div>
           <figcaption className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
             <p className="min-w-0 flex-1 basis-52 text-[12px] leading-snug text-soft">
-              {d.image && !d.portraitOk ? "Fotoğrafın lisansı değiştirmeye izin vermediği için portre çizilmedi. " : view === "portre" ? (hz ? "Frekans portresi: dalga sıklığı aşağıdaki değere göre. " : "Frekans henüz bilinmediği için portre nötr çizildi. ") : ""}
-              {d.imageCredit && <>Fotoğraf: {d.imageCredit}</>}
+              {d.image && !d.portraitOk ? FOTO_LISANS_NOTU : view === "portre" ? (hz ? FREKANS_PORTRESI_NOTU : PORTRE_NOTR_NOTU) : ""}
+              {d.imageCredit && <>{FOTOGRAF_IKI_NOKTA_ETIKETI} {d.imageCredit}</>}
             </p>
             {d.image && d.portraitOk && (
-              <Seg label="Görünüm" value={view} onChange={setView} options={[{ id: "portre", label: "Frekans portresi" }, { id: "foto", label: "Fotoğraf" }]} />
+              <Seg label={GORUNUM_ETIKETI} value={view} onChange={setView} options={[{ id: "portre", label: FREKANS_PORTRESI_SECENEGI }, { id: "foto", label: FOTOGRAF_ETIKETI }]} />
             )}
           </figcaption>
         </figure>
 
         <section aria-label={KAYITLAR_ETIKETI}>
-          <h3 className="text-[19px] font-bold">Dünyadan kayıtlar {d.sounds.length > 0 && <span className="font-medium text-soft">({d.sounds.length})</span>}</h3>
-          {notOwnVoice && d.sounds.length > 0 && <p className="mt-1 rounded-md bg-[#faeadb] px-3 py-2 text-[13px]">Bitki ve mantar gözlemlerine eklenen kayıtlar çoğunlukla ortam sesidir; canlının kendi sesi olduğu doğrulanmadı. Frekans kodu olarak sayılmıyor.</p>}
+          <h3 className="text-[19px] font-bold">{DUNYADAN_KAYITLAR_BASLIGI} {d.sounds.length > 0 && <span className="font-medium text-soft">({d.sounds.length})</span>}</h3>
+          {notOwnVoice && d.sounds.length > 0 && <p className="mt-1 rounded-md bg-[#faeadb] px-3 py-2 text-[13px]">{BITKI_MANTAR_NOTU}</p>}
           {d.sounds.length ? (
             <ul className="mt-2 max-h-72 divide-y divide-line overflow-y-auto rounded-lg border border-line">
               {d.sounds.map((s) => {
