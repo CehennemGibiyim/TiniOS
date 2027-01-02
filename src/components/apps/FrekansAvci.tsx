@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { getBuffer, playBuffer, stop } from "@/lib/audio";
 import { fmt } from "@/lib/freq";
-import { BOLGE_SECENEKLERI_ETIKETI, DUELLO_SECENEKLERI_ETIKETI, OYUN_KIPI_ETIKETI, PUAN_DURUMU_ETIKETI, ROZETLER_ETIKETI, SECENEKLER_ETIKETI } from "@/lib/mode";
+import { AVCI_BASLIGI, AVCI_ACIKLAMASI, AVCI_SORU_YOK_NOTU, DOGRU_ETIKETI, YANLIS_ETIKETI, SERI_ETIKETI, EN_IYI_SERI_ETIKETI, PUANI_SIFIRLA_METNI, A_SESINI_CAL_METNI, B_SESINI_CAL_METNI, DUELLO_A_SESI, DUELLO_B_SESI, DURDUR_METNI, DUELLO_SORUSU_METNI, DOGRU_UNLEMI_METNI, DEGIL_METNI, SONRAKI_SORU_METNI, BOLGE_SECENEKLERI_ETIKETI, DUELLO_SECENEKLERI_ETIKETI, OYUN_KIPI_ETIKETI, PUAN_DURUMU_ETIKETI, ROZETLER_ETIKETI, SECENEKLER_ETIKETI } from "@/lib/mode";
 import { ZONES, type Zone } from "@/lib/freq";
 import {
   ROZETLER,
@@ -74,8 +74,8 @@ export function FrekansAvci() {
   if (hazirDegil) {
     return (
       <div className="grid content-start gap-4 p-4 @md:p-6">
-        <h2 className="text-[20px] font-bold">Frekans Avcısı</h2>
-        <p>Kaydı ve görseli olan yeterli canlı bulunamadığı için soru üretilemiyor.</p>
+        <h2 className="text-[20px] font-bold">{AVCI_BASLIGI}</h2>
+        <p>{AVCI_SORU_YOK_NOTU}</p>
       </div>
     );
   }
@@ -93,11 +93,11 @@ export function FrekansAvci() {
     <div className="grid content-start gap-4 p-4 @md:p-6">
       <header className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[20px] font-bold leading-tight">Frekans Avcısı</h2>
-          <p className="text-[13px] text-soft">Sesi dinleyin, canlıyı ya da bölgesini tahmin edin. Kulak + hafıza çalışır.</p>
+          <h2 className="text-[20px] font-bold leading-tight">{AVCI_BASLIGI}</h2>
+          <p className="text-[13px] text-soft">{AVCI_ACIKLAMASI}</p>
         </div>
         <dl className="flex gap-2 text-center text-[12px]" aria-label={PUAN_DURUMU_ETIKETI}>
-          {([["Doğru", puan.dogru], ["Yanlış", puan.yanlis], ["Seri", puan.seri], ["En iyi seri", puan.enIyi]] as const).map(([etiket, v]) => (
+          {([[DOGRU_ETIKETI, puan.dogru], [YANLIS_ETIKETI, puan.yanlis], [SERI_ETIKETI, puan.seri], [EN_IYI_SERI_ETIKETI, puan.enIyi]] as const).map(([etiket, v]) => (
             <div key={etiket} className="rounded-lg bg-wash px-2.5 py-1.5">
               <dd className="text-[16px] font-bold leading-none tabular-nums">{v}</dd>
               <dt className="mt-0.5 font-semibold text-soft">{etiket}</dt>
@@ -107,7 +107,7 @@ export function FrekansAvci() {
       </header>
 
       <div className="flex flex-wrap items-center gap-1.5" aria-label={ROZETLER_ETIKETI}>
-        <span className="mr-1 text-[12px] font-bold uppercase tracking-wide text-soft">Rozetler</span>
+        <span className="mr-1 text-[12px] font-bold uppercase tracking-wide text-soft">{ROZETLER_ETIKETI}</span>
         {ROZETLER.map((r) => {
           const acik = acilanRozetler(puan).some((x) => x.id === r.id);
           return (
@@ -135,20 +135,20 @@ export function FrekansAvci() {
             {etiket}
           </button>
         ))}
-        <button type="button" className="link ml-auto text-[13px] font-semibold" onClick={sifirla}>Puanı sıfırla</button>
+        <button type="button" className="link ml-auto text-[13px] font-semibold" onClick={sifirla}>{PUANI_SIFIRLA_METNI}</button>
       </div>
 
       {mod === "duello" && duello ? (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className="btn px-4 py-2.5" onClick={() => cal(duello.a, "Düello — A sesi")} disabled={caliniyor}>
-              <Icon name="play" /> A sesini çal
+            <button type="button" className="btn px-4 py-2.5" onClick={() => cal(duello.a, DUELLO_A_SESI)} disabled={caliniyor}>
+              <Icon name="play" /> {A_SESINI_CAL_METNI}
             </button>
-            <button type="button" className="btn px-4 py-2.5" onClick={() => cal(duello.b, "Düello — B sesi")} disabled={caliniyor}>
-              <Icon name="play" /> B sesini çal
+            <button type="button" className="btn px-4 py-2.5" onClick={() => cal(duello.b, DUELLO_B_SESI)} disabled={caliniyor}>
+              <Icon name="play" /> {B_SESINI_CAL_METNI}
             </button>
-            <button type="button" className="btn btn-line" onClick={() => stop()}>Durdur</button>
-            <p className="text-[13px] text-soft">İki sesi de dinleyin: hangisi daha pes?</p>
+            <button type="button" className="btn btn-line" onClick={() => stop()}>{DURDUR_METNI}</button>
+            <p className="text-[13px] text-soft">{DUELLO_SORUSU_METNI}</p>
           </div>
           <div className="grid grid-cols-2 gap-2" role="group" aria-label={DUELLO_SECENEKLERI_ETIKETI}>
             {([["A", duello.a], ["B", duello.b]] as const).map(([harf, o]) => (
@@ -171,7 +171,7 @@ export function FrekansAvci() {
             <button type="button" className="btn px-5 py-3 text-[15px]" onClick={() => cal(soru.dogru, "Frekans Avcısı — bilinmeyen ses")} disabled={caliniyor}>
               <Icon name="play" /> {caliniyor ? "Çalınıyor…" : "Sesi çal"}
             </button>
-            <button type="button" className="btn btn-line" onClick={() => stop()}>Durdur</button>
+            <button type="button" className="btn btn-line" onClick={() => stop()}>{DURDUR_METNI}</button>
             <p className="text-[13px] text-soft">
               {mod === "tani" ? "Bu ses hangi canlıya ait?" : "Bu ses hangi frekans bölgesinde?"}
             </p>
@@ -219,7 +219,7 @@ export function FrekansAvci() {
       {secim !== null && (
         <div className="grid gap-3" role="status">
           <p className={`rounded-xl px-4 py-3 text-[15px] font-semibold ${dogruMu ? "bg-[#d5ecdf] text-[#0a4f35]" : "bg-[#fbdcd3] text-[#8b2209]"}`}>
-            {dogruMu ? "Doğru! " : "Değil. "}
+            {dogruMu ? DOGRU_UNLEMI_METNI : DEGIL_METNI}
             {mod === "duello" && duello ? (
               <>
                 A: <strong>{duello.a.name}</strong> ({fmt(duello.a.peak)}) · B: <strong>{duello.b.name}</strong> ({fmt(duello.b.peak)}). Daha pes olan:{" "}
@@ -233,7 +233,7 @@ export function FrekansAvci() {
             ) : null}
           </p>
           <div>
-            <button type="button" className="btn" onClick={() => yeni(mod)}>Sonraki soru</button>
+            <button type="button" className="btn" onClick={() => yeni(mod)}>{SONRAKI_SORU_METNI}</button>
           </div>
         </div>
       )}
