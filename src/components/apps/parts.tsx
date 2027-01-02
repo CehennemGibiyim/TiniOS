@@ -7,7 +7,7 @@ import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { yakinCanlilar } from "@/lib/yakin";
 import { Icon, Thumb } from "../bits";
 import { useOs } from "../os/context";
-import { NOTU_SIL_ETIKETI, YENI_NOT_ETIKETI, YENI_NOT_YER_TUTUCU } from "@/lib/mode";
+import { KAYNAKLAR_ARASTIRMALAR_BASLIGI, NOTLARIM_BASLIGI, SES_YAYINI_YOK_NOTU, YAKIN_CANLILAR_BASLIGI, YAKIN_CANLILAR_NOTU, NOTU_SIL_ETIKETI, YENI_NOT_ETIKETI, YENI_NOT_YER_TUTUCU } from "@/lib/mode";
 
 export function FavButton({ fav }: { fav: Favorite }) {
   const os = useOs();
@@ -54,7 +54,7 @@ export function Notes({ refKey, label }: { refKey: string; label: string }) {
   const [err, setErr] = useState<string | null>(null);
   return (
     <section>
-      <h3 className="text-[19px] font-bold">Notlarım</h3>
+      <h3 className="text-[19px] font-bold">{NOTLARIM_BASLIGI}</h3>
       <form
         className="mt-2 grid justify-items-start gap-2"
         onSubmit={async (e) => {
@@ -103,7 +103,7 @@ export function Literature({ latin, sources }: { latin: string; sources: Source[
   };
   return (
     <section>
-      <h3 className="text-[19px] font-bold">Kaynaklar ve araştırmalar</h3>
+      <h3 className="text-[19px] font-bold">{KAYNAKLAR_ARASTIRMALAR_BASLIGI}</h3>
       {sources.length > 0 && (
         <ul className="mt-1 grid gap-1.5">
           {sources.map((s) => (
@@ -134,7 +134,7 @@ export function Literature({ latin, sources }: { latin: string; sources: Source[
                 </ol>
               </>
             ) : (
-              <p className="mt-3 text-[14px]">Europe PMC’de bu ad için ses yayını bulunamadı. Google Scholar’ı deneyin.</p>
+              <p className="mt-3 text-[14px]">{SES_YAYINI_YOK_NOTU}</p>
             ))}
         </div>
       ) : (
@@ -152,8 +152,8 @@ export function YakinCanlilar({ peak, haricSlug }: { peak: number; haricSlug?: s
   if (!liste.length) return null;
   return (
     <section>
-      <h3 className="text-[19px] font-bold">Yakın frekanslı canlılar</h3>
-      <p className="mt-1 text-[13px] text-soft">Zirve frekansı bu canlıya en yakın arşiv canlıları; adlarını tıklayarak dosyalarına geçin.</p>
+      <h3 className="text-[19px] font-bold">{YAKIN_CANLILAR_BASLIGI}</h3>
+      <p className="mt-1 text-[13px] text-soft">{YAKIN_CANLILAR_NOTU}</p>
       <ul className="mt-1 divide-y divide-line">
         {liste.map((o) => {
           const on = !!au.key?.endsWith(`:${o.slug}`);
