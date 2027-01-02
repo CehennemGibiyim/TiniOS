@@ -10,7 +10,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 
 ### Frekans atlası
 - **56 canlı** için elle işlenmiş, kaynak bağlantıları verilmiş frekans dosyası: yarasa, yunus, fil, balina, arı, karınca, termit, bakteri, maya, bitki ve daha fazlası. Arşiv grupları: Memeli, **Evcil Hayvan**, Kuş, Böcek, **Eklembacaklı**, Amfibi, Sürüngen, **Balık**, Deniz canlısı, Bitki, Mantar, Mikroorganizma.
-- **454 tür** için gönüllü saha kayıtlarından sunucuda yapılan otomatik ölçüm (Frekans Atlası; işlenecek grup etiketi ve ölçüm başlığı tek kaynaktan beslenir).
+- **454 tür** için gönüllü saha kayıtlarından sunucuda yapılan otomatik ölçüm (Frekans Atlası; başlık, durum, dipnot metinleri ve ölçüm başlığı tek kaynaktan beslenir).
 - Ölçüm, kaydın her anında uğultudan ayrışan baskın sesi bulur; arka plandan ayrışmayan türler haritaya alınmaz.
 
 ### Ses

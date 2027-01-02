@@ -1,4 +1,5 @@
 "use client";
+import { DUYULAN_METNI, FREKANS_KODU_ILK, FREKANS_KODU_SON, GERCEK_METNI, SES_COZULEMEDI_METNI, SES_COZUMLENIYOR_METNI } from "@/lib/mode";
 import { useEffect, useRef, useState } from "react";
 import { fmt } from "@/lib/freq";
 import { COLS, ROWS, spectrogram, type Spec } from "@/lib/analyse";
@@ -101,12 +102,12 @@ export function Spectrogram({ id, load, toneHz, color, scale = 1, heard, playing
         </div>
         <div className="relative h-28 flex-1 overflow-hidden rounded-md bg-wash">
           <canvas ref={cv} className={`block size-full ${ready && !ready.error ? "" : "opacity-0"}`} />
-          {!ready && <p className="absolute inset-0 grid place-items-center text-[13px] text-soft">Ses çözümleniyor…</p>}
-          {ready?.error && <p className="absolute inset-0 grid place-items-center px-4 text-center text-[13px]">Bu ses bu tarayıcıda çözümlenemedi.</p>}
+          {!ready && <p className="absolute inset-0 grid place-items-center text-[13px] text-soft">{SES_COZUMLENIYOR_METNI}</p>}
+          {ready?.error && <p className="absolute inset-0 grid place-items-center px-4 text-center text-[13px]">{SES_COZULEMEDI_METNI}</p>}
           {playing && dur ? <div ref={head} className="absolute inset-y-0 w-0.5 bg-needle" /> : null}
         </div>
       </div>
-      <figcaption className="mt-1.5 pl-16 text-[12px] leading-snug text-soft">Frekans kodu: soldan sağa zaman, aşağıdan yukarı {heard ? "duyulan" : "gerçek"} frekans. Koyu yerler gür.</figcaption>
+      <figcaption className="mt-1.5 pl-16 text-[12px] leading-snug text-soft">{FREKANS_KODU_ILK} {heard ? DUYULAN_METNI : GERCEK_METNI} {FREKANS_KODU_SON}</figcaption>
     </figure>
   );
 }
