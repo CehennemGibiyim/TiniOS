@@ -6,7 +6,7 @@ import { playOrganism, stop, sweep, useAudio, waveform } from "@/lib/audio";
 import { audibleShift } from "@/lib/synth";
 import { Icon } from "../bits";
 import { useOs } from "../os/context";
-import { CEVRESINDE_YASAYANLAR_METNI, FREKANS_KADRANI_ETIKETI, KAPALI_SECENEGI, KALAN_ETIKETI, RADYO_HZ_YER_TUTUCU, RADYO_UYKU_NOTU, UYKU_ZAMANLAYICISI_ETIKETI } from "@/lib/mode";
+import { DINLE_METNI, dakikaMetni, CEVRESINDE_YASAYANLAR_METNI, FREKANS_KADRANI_ETIKETI, KAPALI_SECENEGI, KALAN_ETIKETI, RADYO_HZ_YER_TUTUCU, RADYO_UYKU_NOTU, UYKU_ZAMANLAYICISI_ETIKETI } from "@/lib/mode";
 import { Near } from "./Near";
 
 const MARKS = [10, 100, 1000, 10000, 100000, 1000000];
@@ -74,7 +74,7 @@ export function Radio() {
           <input className="field w-36!" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder={RADYO_HZ_YER_TUTUCU} />
           Hz
         </label>
-        <button className="btn bg-white! text-ink!">Dinle</button>
+        <button className="btn bg-white! text-ink!">{DINLE_METNI}</button>
         <p className="basis-full text-[12px] text-white/75">{fmt(F_MIN)} ile {fmt(F_MAX)} arasını seçebilirsiniz. Kulağın duyamadıkları ikiye katlanarak ya da bölünerek duyulur yapılır.</p>
       </form>
 
@@ -83,10 +83,10 @@ export function Radio() {
           Uyku zamanlayıcısı
           <select className="field w-auto py-1" value={uyku} onChange={(e) => setUyku(Number(e.target.value))} aria-label={UYKU_ZAMANLAYICISI_ETIKETI}>
             <option value={0}>{KAPALI_SECENEGI}</option>
-            <option value={5}>5 dk</option>
-            <option value={10}>10 dk</option>
-            <option value={15}>15 dk</option>
-            <option value={30}>30 dk</option>
+            <option value={5}>{dakikaMetni(5)}</option>
+            <option value={10}>{dakikaMetni(10)}</option>
+            <option value={15}>{dakikaMetni(15)}</option>
+            <option value={30}>{dakikaMetni(30)}</option>
           </select>
         </label>
         {uyku > 0 && <span className="tabular-nums text-white/80">{KALAN_ETIKETI} {Math.floor((kalan || uyku * 60) / 60)}:{String((kalan || uyku * 60) % 60).padStart(2, "0")}</span>}

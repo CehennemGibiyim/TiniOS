@@ -5,7 +5,7 @@ import type { Selection, Stats, TaxonLite } from "@/lib/types";
 import { count, fmt, short, zoneOf } from "@/lib/freq";
 import { playOrganism, stop, sweep } from "@/lib/audio";
 import { useOs, type AppId } from "../os/context";
-import { CALISIYOR_METNI, KOMUT_ETIKETI } from "@/lib/mode";
+import { ALINAMADI_NOKTALI_METNI, ARAMA_YAPILAMADI_METNI, CALISIYOR_METNI, KOMUT_ETIKETI, NUMARADA_SONUC_YOK_METNI, OTURUM_KAPATILIYOR_METNI, PENCERELER_DIZILDI_METNI, SES_DURDU_METNI, SONUC_YOK_METNI, TON_KULLANIM_METNI } from "@/lib/mode";
 import { matchOrganisms, norm } from "./search";
 
 const HELP = `ara <ad>      bütün canlılarda ara      (ara karınca)
@@ -49,19 +49,19 @@ export function Terminal() {
     if (!word) return;
     if (word === "yardım" || word === "yardim" || word === "help") return print(HELP);
     if (word === "temizle") return setLines([]);
-    if (word === "çıkış" || word === "cikis") { print("Oturum kapatılıyor…"); void os.logout(); return; }
+    if (word === "çıkış" || word === "cikis") { print(OTURUM_KAPATILIYOR_METNI); void os.logout(); return; }
     if (APPS[word]) return os.open(APPS[word]);
     if (word === "dur") {
       stop();
-      return print("Ses durdu.");
+      return print(SES_DURDU_METNI);
     }
     if (word === "diz") {
       os.dizPencereler();
-      return print("Açık pencereler dizildi.");
+      return print(PENCERELER_DIZILDI_METNI);
     }
     if (word === "ton") {
       const v = Number(arg.replace(",", "."));
-      if (!(v >= 1 && v <= 1_300_000)) return print("Kullanım: ton <1 – 1300000>", "err");
+      if (!(v >= 1 && v <= 1_300_000)) return print(TON_KULLANIM_METNI, "err");
       sweep(v);
       return print(`${fmt(v)} çalınıyor (${{ infra: "infrases", ses: "duyulabilir", ultra: "ultrases" }[zoneOf(v)]}). Durdurmak için “dur”.`);
     }
@@ -80,7 +80,7 @@ export function Terminal() {
       if (!arg) return print(`Kullanım: ${word} <ad>`, "err");
       if (word !== "ara" && /^\d+$/.test(arg)) {
         const hit = found.current[Number(arg) - 1];
-        if (!hit) return print("Bu numarada sonuç yok.", "err");
+        if (!hit) return print(NUMARADA_SONUC_YOK_METNI, "err");
         os.show(hit.sel);
         return print(`${hit.label} açıldı.`);
       }
@@ -92,14 +92,14 @@ export function Terminal() {
         const world = r.ok ? (d as TaxonLite[]).slice(0, 10).map((t) => ({ label: `${t.name ?? t.latin} (${t.latin})${t.hz ? ` · ${fmt(t.hz)}` : ""}`, sel: (t.id ? { kind: "dunya", id: t.id, label: t.name ?? t.latin } : { kind: "dunya", latin: t.latin }) as Selection })) : [];
         found.current = [...local, ...world];
         if (!r.ok) print(d.error, "err");
-        if (!found.current.length) print("Sonuç yok.", "err");
+        if (!found.current.length) print(SONUC_YOK_METNI, "err");
         else if (word === "ara") print(`${found.current.map((f, i) => `${String(i + 1).padStart(2)}. ${f.label}`).join("\n")}\nAçmak için: aç <no>`);
         else {
           os.show(found.current[0].sel);
           print(`${found.current[0].label} açıldı.`);
         }
       } catch {
-        print("Arama yapılamadı.", "err");
+        print(ARAMA_YAPILAMADI_METNI, "err");
       }
       return setBusy(false);
     }
@@ -111,7 +111,7 @@ export function Terminal() {
         if (!r.ok) print(s.error ?? "Alınamadı.", "err");
         else print(s.kingdoms.map((k) => `${k.name.padEnd(12)} ${count(k.known).padStart(10)} tür ${count(k.recorded).padStart(7)} sesli`).join("\n") + `\nToplam ${count(s.known)} tür adı, ${count(s.recorded)} sesli, ${count(s.measured ?? 0)} tanesi atlasta ölçüldü.`);
       } catch {
-        print("Alınamadı.", "err");
+        print(ALINAMADI_NOKTALI_METNI, "err");
       }
       return setBusy(false);
     }

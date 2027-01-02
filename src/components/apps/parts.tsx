@@ -7,7 +7,7 @@ import { playOrganism, stop, useAudio } from "@/lib/audio";
 import { yakinCanlilar } from "@/lib/yakin";
 import { Icon, Thumb } from "../bits";
 import { useOs } from "../os/context";
-import { KAYNAKLAR_ARASTIRMALAR_BASLIGI, NOTLARIM_BASLIGI, SES_YAYINI_YOK_NOTU, YAKIN_CANLILAR_BASLIGI, YAKIN_CANLILAR_NOTU, NOTU_SIL_ETIKETI, YENI_NOT_ETIKETI, YENI_NOT_YER_TUTUCU } from "@/lib/mode";
+import { KAYNAK_EKLENMEDI_METNI, KAYNAKLAR_ARASTIRMALAR_BASLIGI, NOTLARIM_BASLIGI, SES_YAYINI_YOK_NOTU, YAKIN_CANLILAR_BASLIGI, YAKIN_CANLILAR_NOTU, NOTU_SIL_ETIKETI, YENI_NOT_ETIKETI, YENI_NOT_YER_TUTUCU } from "@/lib/mode";
 
 export function FavButton({ fav }: { fav: Favorite }) {
   const os = useOs();
@@ -138,7 +138,7 @@ export function Literature({ latin, sources }: { latin: string; sources: Source[
             ))}
         </div>
       ) : (
-        !sources.length && <p className="mt-1 text-soft">Kaynak eklenmedi.</p>
+        !sources.length && <p className="mt-1 text-soft">{KAYNAK_EKLENMEDI_METNI}</p>
       )}
     </section>
   );

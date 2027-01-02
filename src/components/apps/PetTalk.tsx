@@ -9,7 +9,7 @@ import { fmt } from "@/lib/freq";
 import { renderSynth } from "@/lib/synth";
 import { Icon, Loading, Seg } from "../bits";
 import { useOs } from "../os/context";
-import { BASKIN_PERDE_PARENTEZ_ETIKETI, DARBE_ETIKETI, DOGRU_UNLEM_METNI, EGITSEL_CIKARIMLAR_METNI, HAYVAN_DILI_ACIKLAMA_ILK, HAYVAN_DILI_ACIKLAMA_ORTA, HAYVAN_DILI_ACIKLAMA_SON, HAYVANLAR_KELIMELER_METNI, HAYVAN_DILI_BASLIGI, HAYVAN_DINLENIYOR_METNI, KALIP_UYGUNLUGU_ETIKETI, PERDE_YONU_ETIKETI, SES_YOK_METNI, SESLI_ORAN_ETIKETI, SN_ETIKETI, SU_AN_ETIKETI, SURE_ETIKETI, yanitMetni, HANGI_HAYVANA_SESLENIYORSUNUZ_METNI, NE_SOYLEMEK_ISTIYORSUNUZ_METNI, KAYDI_BITIR_METNI, KONUSMANIZI_KAYDEDIN_METNI, DINLENIYOR_PERDE_ETIKETI, KAYDIN_ORTANCA_PERDESI_ETIKETI, BANDINA_ORANI_METNI, NOTUNUZ_ETIKETI, NIYET_NOTU_DEVAMI, DINLEMEYI_BITIR_METNI, HAYVANI_DINLE_METNI, DOSYA_OLCMEK_ISTASYON_METNI, OLCUM_BASKIN_PERDE_ETIKETI, IPUCU_ETIKETI, PUANINIZ_ETIKETI, DOGRU_METNI, ILK_SORUYU_BASLAT_METNI, SESI_YENIDEN_DINLE_METNI, YENI_SORU_METNI, SIRA_SENDE_ETIKETI, TAKLIT_CUMLESI, TAKLIDIMI_OLC_METNI, SIZIN_ORTANCA_PERDENIZ_ETIKETI, HEDEF_ETIKETI, PERDE_NEREDEYSE_AYNI_METNI, PERDE_YAKIN_METNI, PERDE_UZAK_METNI, HEDEF_HAYVAN_ETIKETI, NIYET_YER_TUTUCU, taklitPuanEtiketi } from "@/lib/mode";
+import { BES_SANIYE_DINLEYIN_METNI, HAYVAN_PET_NOTU_ILK, PET_HAYVAN_NOTU_SON, TAHMIN_NOTU, BASKIN_PERDE_PARENTEZ_ETIKETI, DARBE_ETIKETI, DOGRU_UNLEM_METNI, EGITSEL_CIKARIMLAR_METNI, HAYVAN_DILI_ACIKLAMA_ILK, HAYVAN_DILI_ACIKLAMA_ORTA, HAYVAN_DILI_ACIKLAMA_SON, HAYVANLAR_KELIMELER_METNI, HAYVAN_DILI_BASLIGI, HAYVAN_DINLENIYOR_METNI, KALIP_UYGUNLUGU_ETIKETI, PERDE_YONU_ETIKETI, SES_YOK_METNI, SESLI_ORAN_ETIKETI, SN_ETIKETI, SU_AN_ETIKETI, SURE_ETIKETI, yanitMetni, HANGI_HAYVANA_SESLENIYORSUNUZ_METNI, NE_SOYLEMEK_ISTIYORSUNUZ_METNI, KAYDI_BITIR_METNI, KONUSMANIZI_KAYDEDIN_METNI, DINLENIYOR_PERDE_ETIKETI, KAYDIN_ORTANCA_PERDESI_ETIKETI, BANDINA_ORANI_METNI, NOTUNUZ_ETIKETI, NIYET_NOTU_DEVAMI, DINLEMEYI_BITIR_METNI, HAYVANI_DINLE_METNI, DOSYA_OLCMEK_ISTASYON_METNI, OLCUM_BASKIN_PERDE_ETIKETI, IPUCU_ETIKETI, PUANINIZ_ETIKETI, DOGRU_METNI, ILK_SORUYU_BASLAT_METNI, SESI_YENIDEN_DINLE_METNI, YENI_SORU_METNI, SIRA_SENDE_ETIKETI, TAKLIT_CUMLESI, TAKLIDIMI_OLC_METNI, SIZIN_ORTANCA_PERDENIZ_ETIKETI, HEDEF_ETIKETI, PERDE_NEREDEYSE_AYNI_METNI, PERDE_YAKIN_METNI, PERDE_UZAK_METNI, HEDEF_HAYVAN_ETIKETI, NIYET_YER_TUTUCU, taklitPuanEtiketi } from "@/lib/mode";
 
 type Mod = "cevir" | "dinle" | "alistirma";
 const PUAN_KEY = "tinios-dil-puan";
@@ -275,8 +275,8 @@ export function PetTalk() {
       {mod === "dinle" && (
         <div className="grid gap-4">
           <p className="max-w-[68ch] text-[14px]">
-            Hayvanınızın sesini mikrofona doğrultun ve <b>5 saniye dinleyin</b>. Uygulama perdeyi, süreyi ve darbeleri ölçüp kalıbı yorumlar:
-            mırlama, havlama, miyav, hırlama, ötüş… Yorumlar olasılıksaldır; bakımı, beden dilini ve bağlamı da gözetin.
+            {HAYVAN_PET_NOTU_ILK} <b>{BES_SANIYE_DINLEYIN_METNI}</b>{PET_HAYVAN_NOTU_SON}
+            
           </p>
           <div className="flex flex-wrap items-center gap-3">
             {kayit === "kaydediliyor" ? (
@@ -321,7 +321,7 @@ export function PetTalk() {
           <p className="text-[13px] text-soft">{PUANINIZ_ETIKETI} <b className="text-ink">{puan.d}/{puan.t}</b> {DOGRU_METNI}{puan.t ? ` (%${Math.round((puan.d / puan.t) * 100)})` : ""}</p>
           {!soru ? (
             <div>
-              <p className="max-w-[68ch] text-[14px]">Uygulama bir hayvan sesi çalar; hangi hayvan olduğunu tahmin edin. Sonra aynı sesi kendi sesinizle taklit edip perdenizi ölçtürün.</p>
+              <p className="max-w-[68ch] text-[14px]">{TAHMIN_NOTU}</p>
               <button type="button" className="btn bg-needle! mt-3" onClick={yeniSoru}><Icon name="play" size={14} fill /> {ILK_SORUYU_BASLAT_METNI}</button>
             </div>
           ) : (

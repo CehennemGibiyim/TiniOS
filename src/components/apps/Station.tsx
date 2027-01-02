@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { measure, type Measure } from "@/lib/analyse";
 import { spektrumNoktalari } from "@/lib/cizim";
 import { olayKaydet } from "@/lib/olay";
-import { DUYAMAZ_NOTU, DUVAR_KAYDEDILEMEDI_METNI, ISTASYON_NOT_ILK, MIKROFON_HATA_METNI, ISTASYON_BASLIGI, SPEKTRUMU_INDIR_METNI, DUVAR_KAGIDI_YAP_METNI, SES_DOSYASI_SECIN_METNI, DOSYADA_SES_YOK_METNI, CANLI_OLARAK_EKLE_METNI, OLCUM_AKTARILDI_METNI, AYNI_FREKANS_BASLIGI, AYNI_FREKANS_NOTU, KAYDEDILMIS_OLCUM_BASLIGI, OLCUM_SECIN_SECENEGI, KIRMIZI_BU_OLCUM_ETIKETI, KESIKLI_GRI_ETIKETI, CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, OLCUM_ADI_YER_TUTUCU, OLCUMU_KAYDET_METNI, ozelDuvarYaz, SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI, taslakCanliYaz } from "@/lib/mode";
+import { ISTASYON_ACIKLAMA_METNI, ISTASYON_DOSYA_NOTU, KARSILASTIRMA_NOTU, DUYAMAZ_NOTU, DUVAR_KAYDEDILEMEDI_METNI, ISTASYON_NOT_ILK, MIKROFON_HATA_METNI, ISTASYON_BASLIGI, SPEKTRUMU_INDIR_METNI, DUVAR_KAGIDI_YAP_METNI, SES_DOSYASI_SECIN_METNI, DOSYADA_SES_YOK_METNI, CANLI_OLARAK_EKLE_METNI, OLCUM_AKTARILDI_METNI, AYNI_FREKANS_BASLIGI, AYNI_FREKANS_NOTU, KAYDEDILMIS_OLCUM_BASLIGI, OLCUM_SECIN_SECENEGI, KIRMIZI_BU_OLCUM_ETIKETI, KESIKLI_GRI_ETIKETI, CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, OLCUM_ADI_YER_TUTUCU, OLCUMU_KAYDET_METNI, ozelDuvarYaz, SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI, taslakCanliYaz } from "@/lib/mode";
 import { decode, playBuffer, stop, useAudio } from "@/lib/audio";
 import { fmt, hzParts, stretch, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Seg } from "../bits";
@@ -144,7 +144,7 @@ export function Station() {
     <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 @3xl:p-6">
       <header>
         <h2 className="text-[26px] font-bold leading-tight">{ISTASYON_BASLIGI}</h2>
-        <p className="mt-1 max-w-[65ch] text-[14px]">Yanınızdaki canlıyı mikrofonla dinleyin ya da bir ses dosyası açın; frekansını ölçüp defterinize kaydedin.</p>
+        <p className="mt-1 max-w-[65ch] text-[14px]">{ISTASYON_ACIKLAMA_METNI}</p>
       </header>
       <Seg label="Kaynak" value={mode} onChange={(m) => { setMode(m); if (m === "dosya") { shut(); setMic("kapali"); } }} options={[{ id: "mikrofon", label: "Mikrofon" }, { id: "dosya", label: "Ses dosyası" }]} />
 
@@ -203,7 +203,7 @@ export function Station() {
           <label className="grid gap-1">
             <span className="text-[14px] font-semibold">{SES_DOSYASI_SECIN_METNI}</span>
             <input className="field" type="file" accept="audio/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) void analyseFile(f); }} />
-            <span className="text-[12px] text-soft">Dosya yüklenmez, tarayıcınızda çözümlenir. Ultrases kayıtları tarayıcı tarafından 44,1 kHz’e indirildiği için 22 kHz üstü görünmez.</span>
+            <span className="text-[12px] text-soft">{ISTASYON_DOSYA_NOTU}</span>
           </label>
           {file?.busy && <Loading text="Çözümleniyor…" />}
           {file?.error && <p role="alert" className="text-[14px] text-needle">{file.error}</p>}
@@ -261,7 +261,7 @@ function Karsilastirma({ suanki, olcumler, secili, onSec }: { suanki: number[]; 
   return (
     <div>
       <h3 className="mb-1 text-[15px] font-bold">{KAYDEDILMIS_OLCUM_BASLIGI}</h3>
-      <p className="mb-2 text-[12px] text-soft">İki eğri de kendi zirvesine ölçeklenir; şekillerin benzemesi aynı ses düzenine işaret eder. Noktalar zirve frekansını gösterir.</p>
+      <p className="mb-2 text-[12px] text-soft">{KARSILASTIRMA_NOTU}</p>
       <select className="field" value={secili} onChange={(e) => onSec(e.target.value)} aria-label={KARSILASTIRILACAK_OLCUM_ETIKETI}>
         <option value="">{OLCUM_SECIN_SECENEGI}</option>
         {olcumler.map((m) => (

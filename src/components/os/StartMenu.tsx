@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { BASLAT_ARA_YER_TUTUCU, BASLAT_MENUSU_ETIKETI, CANLI_ARA_ETIKETI, CIKIS_YAP_METNI, EKRAN_KORUYUCU_METNI, GIRIS_YAP_METNI, MENUYU_KAPAT_ETIKETI, SON_KULLANILANLAR_BASLIGI, YENIDEN_BASLAT_METNI, yolda } from "@/lib/mode";
+import { FAVORILER_BASLIGI, BASLAT_ARA_YER_TUTUCU, BASLAT_MENUSU_ETIKETI, CANLI_ARA_ETIKETI, CIKIS_YAP_METNI, EKRAN_KORUYUCU_METNI, GIRIS_YAP_METNI, MENUYU_KAPAT_ETIKETI, SON_KULLANILANLAR_BASLIGI, YENIDEN_BASLAT_METNI, yolda } from "@/lib/mode";
 import { Results } from "../apps/search";
 import { Icon, Thumb } from "../bits";
 import { AppIcon, APPS, DESKTOP } from "./apps";
@@ -53,7 +53,7 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
             </ul>
             {os.favorites.length > 0 && (
               <section>
-                <h3 className="text-[13px] font-bold">Favoriler</h3>
+                <h3 className="text-[13px] font-bold">{FAVORILER_BASLIGI}</h3>
                 <ul className="mt-1 flex flex-wrap gap-2">
                   {os.favorites.slice(0, 12).map((f) => (
                     <li key={f.ref}>
