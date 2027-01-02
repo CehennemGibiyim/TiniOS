@@ -6,7 +6,7 @@ import { playOrganism, stop, sweep, useAudio, waveform } from "@/lib/audio";
 import { audibleShift } from "@/lib/synth";
 import { Icon } from "../bits";
 import { useOs } from "../os/context";
-import { FREKANS_KADRANI_ETIKETI, RADYO_HZ_YER_TUTUCU, UYKU_ZAMANLAYICISI_ETIKETI } from "@/lib/mode";
+import { CEVRESINDE_YASAYANLAR_METNI, FREKANS_KADRANI_ETIKETI, KAPALI_SECENEGI, KALAN_ETIKETI, RADYO_HZ_YER_TUTUCU, RADYO_UYKU_NOTU, UYKU_ZAMANLAYICISI_ETIKETI } from "@/lib/mode";
 import { Near } from "./Near";
 
 const MARKS = [10, 100, 1000, 10000, 100000, 1000000];
@@ -82,19 +82,19 @@ export function Radio() {
         <label className="flex items-center gap-2 font-semibold">
           Uyku zamanlayıcısı
           <select className="field w-auto py-1" value={uyku} onChange={(e) => setUyku(Number(e.target.value))} aria-label={UYKU_ZAMANLAYICISI_ETIKETI}>
-            <option value={0}>Kapalı</option>
+            <option value={0}>{KAPALI_SECENEGI}</option>
             <option value={5}>5 dk</option>
             <option value={10}>10 dk</option>
             <option value={15}>15 dk</option>
             <option value={30}>30 dk</option>
           </select>
         </label>
-        {uyku > 0 && <span className="tabular-nums text-white/80">Kalan: {Math.floor((kalan || uyku * 60) / 60)}:{String((kalan || uyku * 60) % 60).padStart(2, "0")}</span>}
-        <span className="basis-full text-[12px] text-white/60">Süre dolunca ses durur. Zamanlayıcı bu pencere açıkken işler.</span>
+        {uyku > 0 && <span className="tabular-nums text-white/80">{KALAN_ETIKETI} {Math.floor((kalan || uyku * 60) / 60)}:{String((kalan || uyku * 60) % 60).padStart(2, "0")}</span>}
+        <span className="basis-full text-[12px] text-white/60">{RADYO_UYKU_NOTU}</span>
       </div>
 
       <section>
-        <h3 className="mb-2 text-[15px] font-bold">{fmt(hz)} çevresinde yaşayanlar</h3>
+        <h3 className="mb-2 text-[15px] font-bold">{fmt(hz)} {CEVRESINDE_YASAYANLAR_METNI}</h3>
         <Near hz={hz} dark />
       </section>
     </div>

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { measure, type Measure } from "@/lib/analyse";
 import { spektrumNoktalari } from "@/lib/cizim";
 import { olayKaydet } from "@/lib/olay";
-import { ISTASYON_BASLIGI, SPEKTRUMU_INDIR_METNI, DUVAR_KAGIDI_YAP_METNI, SES_DOSYASI_SECIN_METNI, DOSYADA_SES_YOK_METNI, CANLI_OLARAK_EKLE_METNI, OLCUM_AKTARILDI_METNI, AYNI_FREKANS_BASLIGI, AYNI_FREKANS_NOTU, KAYDEDILMIS_OLCUM_BASLIGI, OLCUM_SECIN_SECENEGI, KIRMIZI_BU_OLCUM_ETIKETI, KESIKLI_GRI_ETIKETI, CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, OLCUM_ADI_YER_TUTUCU, OLCUMU_KAYDET_METNI, ozelDuvarYaz, SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI, taslakCanliYaz } from "@/lib/mode";
+import { DUYAMAZ_NOTU, DUVAR_KAYDEDILEMEDI_METNI, ISTASYON_NOT_ILK, MIKROFON_HATA_METNI, ISTASYON_BASLIGI, SPEKTRUMU_INDIR_METNI, DUVAR_KAGIDI_YAP_METNI, SES_DOSYASI_SECIN_METNI, DOSYADA_SES_YOK_METNI, CANLI_OLARAK_EKLE_METNI, OLCUM_AKTARILDI_METNI, AYNI_FREKANS_BASLIGI, AYNI_FREKANS_NOTU, KAYDEDILMIS_OLCUM_BASLIGI, OLCUM_SECIN_SECENEGI, KIRMIZI_BU_OLCUM_ETIKETI, KESIKLI_GRI_ETIKETI, CANLI_SPEKTROGRAM_ETIKETI, KARSILASTIRILACAK_OLCUM_ETIKETI, OLCUM_ADI_ETIKETI, OLCUM_ADI_YER_TUTUCU, OLCUMU_KAYDET_METNI, ozelDuvarYaz, SPEKTRUM_SEKLI_KARSILASTIRMASI_ETIKETI, taslakCanliYaz } from "@/lib/mode";
 import { decode, playBuffer, stop, useAudio } from "@/lib/audio";
 import { fmt, hzParts, stretch, ZONES, zoneOf } from "@/lib/freq";
 import { Icon, Loading, Seg } from "../bits";
@@ -190,13 +190,13 @@ export function Station() {
                 if (ozelDuvarYaz(duv.toDataURL("image/jpeg", 0.85))) {
                   os.setSettings({ wallpaper: "ozel" });
                   os.say("Duvar kağıdınız bu spektrum oldu.");
-                } else os.say("Duvar kağıdı kaydedilemedi; tarayıcı deposu dolu olabilir.");
+                } else os.say(DUVAR_KAYDEDILEMEDI_METNI);
               };
               img.src = url;
             }, "image/png");
           }}>{DUVAR_KAGIDI_YAP_METNI}</button>
-          {mic === "hata" && <p role="alert" className="rounded-md bg-[#fbdcd3] px-3 py-2 text-[14px]">Mikrofona erişilemedi. Tarayıcıda izin verin; önizleme penceresi izin vermiyorsa uygulamayı yeni sekmede açın ya da “Ses dosyası”nı kullanın.</p>}
-          <p className="text-[12px] text-soft">Ses cihazınızdan çıkmaz; yalnızca kaydettiğiniz ölçüm saklanır (statik sürümde bu cihazda). Sıradan mikrofonlar yaklaşık {fmt(Math.round(live.sr / 2))} üstünü duyamaz: yarasa ve bitki ultrasesi için özel mikrofon gerekir.</p>
+          {mic === "hata" && <p role="alert" className="rounded-md bg-[#fbdcd3] px-3 py-2 text-[14px]">{MIKROFON_HATA_METNI}</p>}
+          <p className="text-[12px] text-soft">{ISTASYON_NOT_ILK} {fmt(Math.round(live.sr / 2))} {DUYAMAZ_NOTU}</p>
         </section>
       ) : (
         <section className="grid gap-3">

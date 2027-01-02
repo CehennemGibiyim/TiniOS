@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { getBuffer, playBuffer, stop } from "@/lib/audio";
 import { fmt } from "@/lib/freq";
-import { AVCI_BASLIGI, AVCI_ACIKLAMASI, AVCI_SORU_YOK_NOTU, DOGRU_ETIKETI, YANLIS_ETIKETI, SERI_ETIKETI, EN_IYI_SERI_ETIKETI, PUANI_SIFIRLA_METNI, A_SESINI_CAL_METNI, B_SESINI_CAL_METNI, DUELLO_A_SESI, DUELLO_B_SESI, DURDUR_METNI, DUELLO_SORUSU_METNI, DOGRU_UNLEMI_METNI, DEGIL_METNI, SONRAKI_SORU_METNI, BOLGE_SECENEKLERI_ETIKETI, DUELLO_SECENEKLERI_ETIKETI, OYUN_KIPI_ETIKETI, PUAN_DURUMU_ETIKETI, ROZETLER_ETIKETI, SECENEKLER_ETIKETI } from "@/lib/mode";
+import { BOLGESINDE_ETIKETI, BU_SES_ETIKETI, DAHA_PES_OLAN_ETIKETI, DUELLO_A_ETIKETI, DUELLO_B_ETIKETI, ZIRVESI_ETIKETI, AVCI_BASLIGI, AVCI_ACIKLAMASI, AVCI_SORU_YOK_NOTU, DOGRU_ETIKETI, YANLIS_ETIKETI, SERI_ETIKETI, EN_IYI_SERI_ETIKETI, PUANI_SIFIRLA_METNI, A_SESINI_CAL_METNI, B_SESINI_CAL_METNI, DUELLO_A_SESI, DUELLO_B_SESI, DURDUR_METNI, DUELLO_SORUSU_METNI, DOGRU_UNLEMI_METNI, DEGIL_METNI, SONRAKI_SORU_METNI, BOLGE_SECENEKLERI_ETIKETI, DUELLO_SECENEKLERI_ETIKETI, OYUN_KIPI_ETIKETI, PUAN_DURUMU_ETIKETI, ROZETLER_ETIKETI, SECENEKLER_ETIKETI } from "@/lib/mode";
 import { ZONES, type Zone } from "@/lib/freq";
 import {
   ROZETLER,
@@ -222,13 +222,13 @@ export function FrekansAvci() {
             {dogruMu ? DOGRU_UNLEMI_METNI : DEGIL_METNI}
             {mod === "duello" && duello ? (
               <>
-                A: <strong>{duello.a.name}</strong> ({fmt(duello.a.peak)}) · B: <strong>{duello.b.name}</strong> ({fmt(duello.b.peak)}). Daha pes olan:{" "}
+                {DUELLO_A_ETIKETI} <strong>{duello.a.name}</strong> ({fmt(duello.a.peak)}) {DUELLO_B_ETIKETI} <strong>{duello.b.name}</strong> ({fmt(duello.b.peak)}. {DAHA_PES_OLAN_ETIKETI}{" "}
                 <strong>{duello.dahaPesId === duello.a.id ? duello.a.name : duello.b.name}</strong>.
               </>
             ) : soru ? (
               <>
-                Bu ses <strong>{soru.dogru.name}</strong> ({soru.dogru.latin}) — zirvesi {fmt(soru.dogru.peak)},{" "}
-                {ZONES[soru.bant].label.toLocaleLowerCase("tr")} bölgesinde.
+                {BU_SES_ETIKETI} <strong>{soru.dogru.name}</strong> ({soru.dogru.latin}) {ZIRVESI_ETIKETI} {fmt(soru.dogru.peak)},{" "}
+                {ZONES[soru.bant].label.toLocaleLowerCase("tr")} {BOLGESINDE_ETIKETI}
               </>
             ) : null}
           </p>
