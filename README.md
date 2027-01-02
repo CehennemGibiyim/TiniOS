@@ -44,7 +44,7 @@ Arayüz bir masaüstü işletim sistemi gibi çalışır: masaüstü simgeleri, 
 - **Ölçüm dışa aktarımı**: Dosyalarım > Ölçümler bölümünden kayıtlarınız CSV olarak indirilebilir.
 - **Frekans Avcısı rozetleri**: ilk isabet, seri ve ustalık rozetleri puanınızdan türetilir.
 - **Kurulabilir uygulama (PWA)**: tarayıcıda "uygulamayı yükle" ile telefona/masaüstüne kurulabilir; servis işçisi sayfa gezinmelerinde güncel sürümü, statik varlıklarda önbelleği sunar.
-- **QR ile paylaşma**: her canlı dosyasında kamera ile okutulabilen QR kod ve kopyalanabilir bağlantı (kod tarayıcıda üretilir, veri dışarı gitmez; paylaşım penceresi metinleri tek kaynaktan beslenir).
+- **QR ile paylaşma**: her canlı dosyasında kamera ile okutulabilen QR kod ve kopyalanabilir bağlantı (kod tarayıcıda üretilir, veri dışarı gitmez; paylaşım penceresi metinleri tek kaynaktan beslenir; canlı dosyasındaki paylaşım kartı (PNG) de aynı kaynaktan üretilir).
 - **Hayvan Dili** uygulaması (masaüstü simgesi): konuşmanızı seçtiğiniz hayvanın frekans aralığına perde taşıyarak dinletir; hayvanınızın sesini 5 saniye dinleyip mırlama/havlama/miyav/ötüş gibi kalıpları olasılıksal olarak yorumlar; dinle-tahmin et ve ses taklidi puanlamalı dil alıştırmaları sunar. Bunlar perde+ritim temelli eğitsel çıkarımlardır, gerçek çeviri değildir; hedef hayvan etiketi, niyet yer tutucusu, açıklama paragrafları ve düğme/etiket metinleri tek kaynaktan beslenir.
 
 ### Belgesel arşivi

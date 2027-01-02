@@ -13,8 +13,9 @@ import { Icon, Loading, Seg } from "../bits";
 import { Portrait } from "../viz/Portrait";
 import { Spectrogram } from "../viz/Spectrogram";
 import { refOf, useOs } from "../os/context";
-import { ARSIV_ISLENMIS_DEGER_ETIKETI, FREKANS_ATLASI_OLCUMU_BASLIGI, KAYIT_OLCUM_NOTU, KAYITTAN_OTOMATIK_OLCUM_ETIKETI, tekKayitOlcuMetni, SES_KAYDI_YOK_NOTU, BITKI_MANTAR_NOTU, DUNYADAN_KAYITLAR_BASLIGI, FOTO_LISANS_NOTU, FOTOGRAF_ETIKETI, FOTOGRAF_IKI_NOKTA_ETIKETI, FREKANS_PORTRESI_NOTU, FREKANS_PORTRESI_SECENEGI, GORUNUM_ETIKETI, KORUMA_DURUMU_ETIKETI, PORTRE_NOTR_NOTU, gozlemMetni, YASAM_AGACINA_DON_METNI, ARSIVDE_ISLENDI_ETIKETI, ARSIV_DOSYASINI_AC_METNI, KAYIT_COZULEMEDI_METNI, KAYITTA_SES_YOK_METNI, ULTRASONIK_KAYIT_NOTU, BASKIN_FREKANS_ETIKETI, EN_GUCLU_FREKANS_ETIKETI, ARASINDA_DOLASIYOR_ETIKETI, SES_ARKA_PLAN_NOTU, OLCUMU_KAYDET_METNI, TEK_FREKANSI_YOK_METNI, OLCULUYOR_METNI, FREKANS_VERISI_YOK_METNI, GRUP_NOTU_METNI, GUVENILIR_OLCUM_YOK_METNI, ISTASYONU_AC_METNI, AKRABALARINDAN_BILINENLER_BASLIGI, AKRABA_BULGULAR_NOTU, INSAN_FAYDA_YOK_NOTU, ANSIKLOPEDI_OZETI_BASLIGI, VIKIPEDI_DE_OKU_METNI, KAYIT_INDIRILIYOR_METNI, TUR_METNI, BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI, FREKANS_ETIKETI, GOZLEM_KAYDINI_AC_ETIKETI, INSANA_FAYDASI_ETIKETI, KAYITLAR_ETIKETI, SECILI_KAYDIN_ANALIZI_ETIKETI, SINIFLANDIRMA_ETIKETI, YENIDEN_DENE_METNI, yolda } from "@/lib/mode";
+import { BELGESELLER_BASLIGI, BOLGESINDE_ETIKETI, KART_URETILIYOR_METNI, PAYLASIM_KARTI_INDIR_METNI, ARSIV_ISLENMIS_DEGER_ETIKETI, FREKANS_ATLASI_OLCUMU_BASLIGI, KAYIT_OLCUM_NOTU, KAYITTAN_OTOMATIK_OLCUM_ETIKETI, tekKayitOlcuMetni, SES_KAYDI_YOK_NOTU, BITKI_MANTAR_NOTU, DUNYADAN_KAYITLAR_BASLIGI, FOTO_LISANS_NOTU, FOTOGRAF_ETIKETI, FOTOGRAF_IKI_NOKTA_ETIKETI, FREKANS_PORTRESI_NOTU, FREKANS_PORTRESI_SECENEGI, GORUNUM_ETIKETI, KORUMA_DURUMU_ETIKETI, PORTRE_NOTR_NOTU, gozlemMetni, YASAM_AGACINA_DON_METNI, ARSIVDE_ISLENDI_ETIKETI, ARSIV_DOSYASINI_AC_METNI, KAYIT_COZULEMEDI_METNI, KAYITTA_SES_YOK_METNI, ULTRASONIK_KAYIT_NOTU, BASKIN_FREKANS_ETIKETI, EN_GUCLU_FREKANS_ETIKETI, ARASINDA_DOLASIYOR_ETIKETI, SES_ARKA_PLAN_NOTU, OLCUMU_KAYDET_METNI, TEK_FREKANSI_YOK_METNI, OLCULUYOR_METNI, FREKANS_VERISI_YOK_METNI, GRUP_NOTU_METNI, GUVENILIR_OLCUM_YOK_METNI, ISTASYONU_AC_METNI, AKRABALARINDAN_BILINENLER_BASLIGI, AKRABA_BULGULAR_NOTU, INSAN_FAYDA_YOK_NOTU, ANSIKLOPEDI_OZETI_BASLIGI, VIKIPEDI_DE_OKU_METNI, KAYIT_INDIRILIYOR_METNI, TUR_METNI, BU_GRUPTAN_FREKANSI_ISLENENLER_BASLIGI, FREKANS_ETIKETI, GOZLEM_KAYDINI_AC_ETIKETI, INSANA_FAYDASI_ETIKETI, KAYITLAR_ETIKETI, SECILI_KAYDIN_ANALIZI_ETIKETI, SINIFLANDIRMA_ETIKETI, YENIDEN_DENE_METNI, yolda } from "@/lib/mode";
 import { PaylasQR } from "./Paylas";
+import { kartDosyaAdi, kartOlustur } from "@/lib/kart";
 import { FavButton, Literature, Notes, RangeBar, YakinCanlilar } from "./parts";
 import { Members, membersOf } from "./Members";
 import { SesliAnlatim } from "./SesliAnlatim";
@@ -117,6 +118,24 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
   const z = hz ? ZONES[zoneOf(hz)] : null;
   const ref = curated ? `o:${curated.slug}` : refOf(d);
   const title = d.name ?? d.latin;
+  const [kartBusy, setKartBusy] = useState(false);
+  const kartIndir = async () => {
+    if (kartBusy) return;
+    setKartBusy(true);
+    try {
+      const url = await kartOlustur({ ad: title, latin: d.latin, hz, bolgeEtiketi: hz != null ? `${ZONES[zoneOf(hz)].label} ${BOLGESINDE_ETIKETI}` : null, fotoUrl: d.image ?? null, renk: hz != null ? ZONES[zoneOf(hz)].color : undefined });
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = kartDosyaAdi(curated?.slug ?? d.latin ?? title);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch {
+      // Kart üretilemezse sessizce geçilir.
+    } finally {
+      setKartBusy(false);
+    }
+  };
   const playKey = picked ? `dunya:${picked.url}` : "";
   const image = d.image && d.portraitOk ? proxied(d.image) : null;
 
@@ -152,10 +171,11 @@ function Body({ d, untitled }: { d: Data; untitled: Extract<Selection, { kind: "
           className="btn bg-needle! shrink-0 hover:bg-[#b92f0f]!"
           onClick={() => os.openDocumentary(d.id ? { kind: "dunya", id: d.id, label: title } : { kind: "dunya", latin: d.latin, label: title })}
         >
-          <Icon name="play" size={14} fill /> Belgeseller
+          <Icon name="play" size={14} fill /> {BELGESELLER_BASLIGI}
         </button>
         <SesliAnlatim metin={dunyaAnlatimi({ ad: title, latin: d.latin, hz, durum: d.status, gozlem: d.observations })} />
         <PaylasQR baslik={title} url={`${window.location.origin}${yolda(d.id ? `/?tur=${d.id}` : `/?ad=${encodeURIComponent(d.latin)}`)}`} />
+        <button type="button" className="btn btn-line" onClick={() => void kartIndir()} disabled={kartBusy}>{kartBusy ? KART_URETILIYOR_METNI : PAYLASIM_KARTI_INDIR_METNI}</button>
         <FavButton fav={{ ref, label: title, latin: d.latin, thumb: d.image }} />
       </header>
 
